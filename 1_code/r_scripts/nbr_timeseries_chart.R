@@ -1,6 +1,6 @@
 library(readr)
 
-nbr<-read_csv("ee-chart.csv")
+nbr<-read_csv("0_data/manual/ee-chart.csv")
 
 
 library(ggplot2)
@@ -15,8 +15,9 @@ p <- ggplot(nbr, aes(x=Year)) +
   theme(legend.position="bottom") +
   theme(panel.grid.major = element_blank(), panel.grid.minor = element_blank())+
   theme(axis.title.y = element_text(margin = unit(c(0, 5, 0, 0), "mm")))+
-  theme(axis.title.x = element_text(margin = unit(c(5, 0, 0, 0), "mm")))
-ggsave("nbr_2.png", plot=last_plot(), width=6, height = 4)
+  theme(axis.title.x = element_text(margin = unit(c(5, 0, 0, 0), "mm")))+
+  theme(text=element_text(family="CMU Serif"))
+ggsave("3_output/figures/nbr_7.png", plot=last_plot(), width=6, height = 2.75)
 
 
 
