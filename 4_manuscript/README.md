@@ -3,6 +3,15 @@
 Bookdown project for the manuscript *"Predicting avian response to forest
 harvesting using the Normalized Burn Ratio"*.
 
+## Objective
+
+This project assembles and renders the manuscript, which evaluates the impact of
+variable retention forestry on the taxonomic and functional diversity of boreal
+birds. It uses remote sensing, point count and acoustic data, and mixed-effects
+models to assess Normalized Burn Ratio (NBR) time-series metrics as a continuous
+alternative to categorical harvest-intensity classes for predicting post-harvest
+bird communities and their recovery over time.
+
 ## Structure
 
 - `index.rmd` — front matter only (title, abstract, YAML/LaTeX config). **Not the
