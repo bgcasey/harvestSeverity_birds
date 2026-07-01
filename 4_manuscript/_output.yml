@@ -1,4 +1,5 @@
 bookdown::pdf_document2:
+    toc: false
     keep_tex: true
     citation_package: default
     includes:
