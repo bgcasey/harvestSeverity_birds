@@ -112,13 +112,18 @@
 \usepackage{float}
 \floatplacement{figure}{H}
 \usepackage{mathtools}
+\usepackage{orcidlink}
+\usepackage{etoolbox}
+% Print keywords immediately after the abstract environment
+\AtEndEnvironment{abstract}{%
+  \par\medskip\noindent\textbf{Keywords:} boreal forest; functional diversity; Landsat time series; retention forestry; songbird communities; spectral recovery}
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
 \hypersetup{
   pdftitle={Predicting avian response to forest harvesting using the Normalized Burn Ratio},
-  pdfauthor={Brendan Casey},
-  pdfkeywords={Avian, Boreal, Forestry, LiDAR},
+  pdfauthor={Brendan Casey,; Erin Bayne,},
+  pdfkeywords={boreal forest, functional diversity, Landsat time series, retention forestry, songbird communities, spectral recovery},
   colorlinks=true,
   linkcolor={Maroon},
   filecolor={Maroon},
@@ -127,20 +132,15 @@
   pdfcreator={LaTeX via pandoc}}
 
 \title{Predicting avian response to forest harvesting using the Normalized Burn Ratio}
-\author{Brendan Casey}
+\author{Brendan Casey,\orcidlink{0000-0003-4524-2364}\footnote{Alberta Biodiversity Monitoring Institute, Edmonton, AB, Canada. Email: \href{mailto:brendan.casey@ualberta.ca}{\nolinkurl{brendan.casey@ualberta.ca}}} \and Erin Bayne,\orcidlink{0000-0002-0679-4521}\footnote{University of Alberta, Edmonton, AB, Canada.}}
 \date{2026-07-01}
 
 \begin{document}
 \maketitle
 \begin{abstract}
-Understanding the effects of forestry activities on bird populations is essential for the conservation of boreal forest birds. Forest change detection algorithms can help by deriving continuous measures of harvest intensity and recovery from publicly available satellite imagery. We used remote sensing, point count data, acoustic monitoring tools, and mixed-effects regression models to evaluate the impact of variable retention forestry on the taxonomic and functional diversity of birds. Our findings suggest that spectral measures of harvest intensity, post-harvest recovery time, and fractional land cover variables related to low-lying vegetation and water are key drivers of post-harvest bird communities, and harvest residuals can alleviate the effects of forest harvesting on bird communities over time. Across harvest intensities, taxonomic richness, functional richness, functional dispersion, and functional evenness recovered to unharvested levels in less than 25 years post-harvest. Furthermore, we demonstrate that metrics derived from a time-series of Normalized Burn Ratio (NBR) are a promising alternative to conventional categorical harvest intensity metrics from classified land cover maps. Our study highlights the potential of remote sensing algorithms and community functional indices to uncover subtle relationships between forestry practices and bird communities.
+Forest harvesting is a dominant pressure in the boreal and can contribute to forest degradation, yet its effects on bird communities are difficult to measure consistently across broad areas. Remote sensing offers one solution: continuous measures of harvest intensity and recovery can be derived from the Normalized Burn Ratio (NBR), a spectral index calculated from publicly available satellite imagery. We combined these satellite-derived measures with bird point count data from human observers and autonomous recording units, and mixed-effects regression models, to evaluate the impact of variable retention forestry on the taxonomic and functional diversity of birds, relative to unharvested mature forest reference areas. Our findings suggest that spectral measures of harvest intensity, post-harvest recovery time, and fractional land cover variables related to low-lying vegetation and water are key predictors of post-harvest bird communities, and that harvest residuals can alleviate the effects of forest harvesting on bird communities over time. Across harvest intensities, taxonomic richness, functional richness, functional dispersion, and functional evenness recovered to unharvested levels in less than 25 years post-harvest. We demonstrate that metrics derived from a time series of NBR are a promising alternative to conventional categorical harvest intensity metrics from classified land cover maps.
 \end{abstract}
 
-{
-\hypersetup{linkcolor=}
-\setcounter{tocdepth}{2}
-\tableofcontents
-}
 \setstretch{1.5}
 \section{Introduction}\label{introduction}
 
