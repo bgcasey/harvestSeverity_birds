@@ -9,3 +9,8 @@
 \usepackage{float}
 \floatplacement{figure}{H}
 \usepackage{mathtools}
+\usepackage{orcidlink}
+\usepackage{etoolbox}
+% Print keywords immediately after the abstract environment
+\AtEndEnvironment{abstract}{%
+  \par\medskip\noindent\textbf{Keywords:} boreal forest; functional diversity; Landsat time series; retention forestry; songbird communities; spectral recovery}
