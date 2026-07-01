@@ -40,6 +40,8 @@ library(knitr)
 library(tinytex)
 library(kableExtra)
 library(roxygen2)
+library(dplyr)
+library(readxl)
 
 
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, signif = 3,
@@ -48,10 +50,7 @@ knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, signif = 3
                       fig.retina = 2,
                       fig.pos = 'htb')
 
-knitr::read_chunk("code/figures_tables.R")
-```
-
-```{r loadPackages, include=FALSE}
+knitr::read_chunk("scripts_and_filters/figures_tables.R")
 ```
 
 
