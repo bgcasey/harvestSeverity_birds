@@ -377,12 +377,11 @@ add_covar_means <- function(grid, resp) {
 }
 
 # Convergence year: first timelag (per dNBR level) at which the
-# predicted response reaches the unharvested reference mean. The
-# reference is MODEL-BASED and effort-matched (see
-# ref_at_mean_effort): each unharvested row is predicted through the
-# SAME replicate's model with si_z = si_z_ref, so curve and
-# reference share effort, link, and marginal-FE footing. Only effort
-# is neutralized; each reference site keeps its real covariates.
+# predicted response reaches the baseline reference (see
+# ref_baseline). Baseline = the model's dNBR = 0 prediction averaged
+# ACROSS the timelag grid, at mean covariates and mean effort -- the
+# zero-severity member of the curve family, collapsed to one number
+# the SAME way the original "pre-harvest" line was built.
 convergence_years <- function(pred_df, ref_mean) {
   pred_df %>%
     group_by(dnbr_raw) %>%
@@ -397,20 +396,29 @@ convergence_years <- function(pred_df, ref_mean) {
     )
 }
 
-# Effort-matched, model-based reference: predict every unharvested
-# row through `model` with effort held at si_z_ref (the SAME mean
-# the recovery curves use), fixed effects only, then average. Puts
-# the reference on identical footing to the curve
-# (effort/link/marginal FE), leaving only habitat/disturbance state
-# to differ. Returns NA if no reference rows present.
-ref_at_mean_effort <- function(model, dat) {
-  rr <- dat %>%
-    filter(.data[[ref_flag]] == ref_level) %>%
-    mutate(si_z = si_z_ref)
-  if (!nrow(rr)) {
-    return(NA_real_)
-  }
-  mean(predict(model, newdata = rr, re.form = NA, type = "response"))
+# Baseline reference (matches the ORIGINAL "pre-harvest" line):
+# predict the model along the dNBR = 0 edge across the full timelag
+# grid, at mean covariates and mean effort (si_z = si_z_ref), then
+# average over timelag. This is the zero-severity member of the same
+# curve family, collapsed to one number the same way the curves are
+# built -- i.e. averaged ACROSS timelags, not taken at timelag 0.
+# NOTE: the timelag axis is meaningless for never-harvested sites, so
+# this baseline embeds the poly(timelag) main effect by construction
+# (that is what the original figures did). Range = timelag_grid; the
+# original spanned the full observed range (~0-31 yr).
+ref_baseline <- function(model, resp) {
+  ce_t <- scale_attrs$ss_dst_timelag_nbr["center"]
+  sc_t <- scale_attrs$ss_dst_timelag_nbr["scale"]
+  ce_n <- scale_attrs$dNBR_perc["center"]
+  sc_n <- scale_attrs$dNBR_perc["scale"]
+  g0 <- tidyr::expand_grid(timelag_raw = timelag_grid, dnbr_raw = 0) %>%
+    mutate(
+      ss_dst_timelag_nbr = (timelag_raw - ce_t) / sc_t,
+      dNBR_perc = (0 - ce_n) / sc_n, # dNBR = 0 (never-harvested edge)
+      si_z = si_z_ref
+    ) %>%
+    add_covar_means(resp)
+  mean(predict(model, newdata = g0, re.form = NA, type = "response"))
 }
 
 boot_ci <- function(resp, positive, n_boot = n_boot_ci) {
@@ -423,8 +431,8 @@ boot_ci <- function(resp, positive, n_boot = n_boot_ci) {
     if (is.null(m)) {
       return(NULL)
     }
-    # per-replicate, effort-matched to the curve
-    ref_mean <- ref_at_mean_effort(m, bd)
+    # per-replicate baseline: dNBR = 0 curve averaged over timelag
+    ref_mean <- ref_baseline(m, resp)
     p <- grid %>%
       mutate(pred = predict(m, newdata = ., re.form = NA, type = "response"))
     list(
@@ -447,7 +455,7 @@ boot_ci <- function(resp, positive, n_boot = n_boot_ci) {
     ) %>%
     mutate(response = resp)
 
-  # ref_* = effort-matched reference (summarised over replicates)
+  # ref_* = baseline (dNBR=0, timelag-averaged; summarised over reps)
   conv_ci <- bind_rows(map(draws, "conv")) %>%
     group_by(dnbr_raw) %>%
     summarise(
@@ -486,9 +494,10 @@ section_msg(5, "Cluster-bootstrap CIs (Part B)", "DONE")
 section_msg(6, "Bootstrap recovery figures", "START")
 # One PNG per response. Each shows, per NBR level: the median
 # recovery curve (geom_line) with its 95% bootstrap band
-# (geom_ribbon), the effort-matched reference (dashed line + grey
-# band, constant across NBR level), and a point on the reference
-# line at the median convergence year. Style follows 5_GLMMs.Rmd.
+# (geom_ribbon), the pre-harvest baseline (dNBR=0 curve averaged
+# over timelag; dashed line + grey band, constant across NBR level),
+# and a point on the baseline at the median convergence year.
+# Style follows 5_GLMMs.Rmd.
 fig_dir <- "3_output/figures/validation"
 dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
 
@@ -538,7 +547,7 @@ plot_recovery <- function(resp) {
       fill = factor(dnbr_raw)
     )
   )
-  # effort-matched reference band (only if interval is finite)
+  # pre-harvest baseline band (only if interval is finite)
   if (is.finite(ref$ref_lwr) && is.finite(ref$ref_upr)) {
     p <- p +
       annotate(
@@ -743,9 +752,9 @@ section_msg(8, "Session info", "DONE")
 #     selected _m2 structure.
 #   - Part B figures       -> 3_output/figures/validation/
 #     recovery_<resp>_m2_<date>.png: median recovery curve + 95%
-#     bootstrap band per NBR level, effort-matched reference (dashed
-#     line/grey band), convergence-year point. Candidate
-#     supplementary/validation figures.
+#     bootstrap band per NBR level, pre-harvest baseline (dNBR=0
+#     curve averaged over timelag; dashed line/grey band),
+#     convergence-year point. Candidate supplementary figures.
 #   - Part C stability_all -> pre-empts "all-subsets dredge is
 #     unstable"; report inclusion freqs; predictors near 100% are
 #     robust, mid-range ones are not.
