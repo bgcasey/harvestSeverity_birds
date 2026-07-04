@@ -66,7 +66,7 @@
 # ---- section banner helper -----------------------------------------
 # Announce the START / DONE of each numbered section (with a
 # timestamp) so a long source() run is easy to follow in the console.
-n_sections <- 8L
+n_sections <- 9L
 section_msg <- function(n, title, phase = c("START", "DONE")) {
   phase <- match.arg(phase)
   cat(sprintf(
@@ -144,7 +144,30 @@ data <- data %>%
 
 ## Run controls
 set.seed(2026)
-run_stability <- FALSE # Part C (Section 7): set FALSE to skip it
+run_cv <- FALSE # Part A (Section 4): grouped CV; FALSE to skip
+run_bootci <- FALSE # Part B (Section 5): bootstrap CIs; FALSE ->
+# load saved CIs from `boot_ci_file` instead of refitting
+run_stability <- FALSE # Part C (Section 8): set FALSE to skip it
+run_multipanel <- TRUE # Section 7: composite shared-legend figures
+## When run_bootci = FALSE, load pred_ci_all/conv_ci_all from here.
+## Defaults to the most recent saved boot_ci_m2_*.rData in the
+## validation folder; set an explicit path to load a specific run.
+boot_ci_file <- {
+  saved <- sort(list.files(
+    file.path("3_output", "validation"),
+    pattern = "^boot_ci_m2_.*\\.rData$",
+    full.names = TRUE
+  ))
+  if (length(saved)) {
+    tail(saved, 1)
+  } else {
+    file.path(
+      "3_output",
+      "validation",
+      paste0("boot_ci_m2_", Sys.Date(), ".rData")
+    )
+  }
+}
 k_folds <- 10 # grouped CV folds (folds are groups of blocks)
 n_boot_ci <- 100 # cluster-bootstrap replicates for Part B
 n_boot_stab <- 100 # dredge-inside-bootstrap replicates for Part C
@@ -300,18 +323,22 @@ cv_metrics <- function(cv_df) {
     )
 }
 
-cv_results <- responses %>%
-  transmute(resp, positive) %>%
-  pmap_dfr(function(resp, positive) {
-    cv_metrics(cv_block(resp, positive)) %>%
-      mutate(response = resp, .before = 1)
-  })
+if (run_cv) {
+  cv_results <- responses %>%
+    transmute(resp, positive) %>%
+    pmap_dfr(function(resp, positive) {
+      cv_metrics(cv_block(resp, positive)) %>%
+        mutate(response = resp, .before = 1)
+    })
 
-print(cv_results)
-save(
-  cv_results,
-  file = paste0("3_output/validation/cv_results_m2_", Sys.Date(), ".rData")
-)
+  print(cv_results)
+  save(
+    cv_results,
+    file = paste0("3_output/validation/cv_results_m2_", Sys.Date(), ".rData")
+  )
+} else {
+  cat("  run_cv = FALSE -> Part A skipped\n")
+}
 # Given in-sample marginal R2 of 0.05-0.24 (Table 3), expect modest
 # r2_oos. Positive, non-trivial r2_oos supports "predictive";
 # near-zero argues for reframing as explanatory.
@@ -465,21 +492,34 @@ boot_ci <- function(resp, positive, n_boot = n_boot_ci) {
   list(pred_ci = pred_ci, conv_ci = conv_ci)
 }
 
-boot_out <- responses %>%
-  transmute(resp, positive) %>%
-  pmap(function(resp, positive) boot_ci(resp, positive))
-names(boot_out) <- responses$resp
+if (run_bootci) {
+  boot_out <- responses %>%
+    transmute(resp, positive) %>%
+    pmap(function(resp, positive) boot_ci(resp, positive))
+  names(boot_out) <- responses$resp
 
-pred_ci_all <- map_dfr(boot_out, "pred_ci")
-conv_ci_all <- map_dfr(boot_out, "conv_ci")
+  pred_ci_all <- map_dfr(boot_out, "pred_ci")
+  conv_ci_all <- map_dfr(boot_out, "conv_ci")
 
-# headline: convergence year with 95% CI per response x NBR level
-print(conv_ci_all)
-save(
-  pred_ci_all,
-  conv_ci_all,
-  file = paste0("3_output/validation/boot_ci_m2_", Sys.Date(), ".rData")
-)
+  # headline: convergence year with 95% CI per response x NBR level
+  print(conv_ci_all)
+  save(
+    pred_ci_all,
+    conv_ci_all,
+    file = paste0("3_output/validation/boot_ci_m2_", Sys.Date(), ".rData")
+  )
+} else {
+  # Load previously saved bootstrap CIs so Sections 6-7 can run
+  # standalone without refitting the (expensive) bootstrap.
+  if (!file.exists(boot_ci_file)) {
+    stop(
+      "run_bootci = FALSE but boot_ci_file not found: ",
+      boot_ci_file
+    )
+  }
+  load(boot_ci_file) # restores pred_ci_all, conv_ci_all
+  cat("  run_bootci = FALSE -> loaded CIs from", boot_ci_file, "\n")
+}
 section_msg(5, "Cluster-bootstrap CIs (Part B)", "DONE")
 
 # 6. Bootstrap recovery figures --------------------------------------
@@ -498,7 +538,7 @@ nbr_pal <- setNames(
   as.character(dnbr_levels)
 )
 y_labels <- c(
-  richness = "Songbird richness",
+  richness = "Richness",
   shan = "Shannon diversity",
   FRic = "Functional richness (FRic)",
   FEve = "Functional evenness (FEve)",
@@ -528,6 +568,10 @@ plot_recovery <- function(resp) {
   ref <- cdat %>%
     distinct(ref_med, ref_lwr, ref_upr) %>%
     slice(1)
+
+  # in-range y for the off-view legend-seeding points, so they never
+  # expand this panel's y-axis (they are clipped horizontally anyway)
+  y_seed <- median(pdat$pred_med, na.rm = TRUE)
 
   p <- ggplot(
     pdat,
@@ -559,15 +603,38 @@ plot_recovery <- function(resp) {
     ) +
     geom_ribbon(aes(ymin = lwr, ymax = upr), colour = NA, alpha = 0.20) +
     geom_line(linewidth = 0.7) +
+    # actual convergence points (kept OUT of the legend so partial
+    # coverage across panels can't create mismatched keys)
     geom_point(
       data = cdat %>% filter(!is.na(conv_med)),
       aes(x = conv_med, y = ref_med, colour = factor(dnbr_raw)),
       inherit.aes = FALSE,
+      size = 2.4,
+      show.legend = FALSE
+    ) +
+    # legend-seeding points: all NBR levels drawn off-view (clipped by
+    # coord_cartesian) so EVERY panel's legend shows a line + dot for
+    # all levels -> identical legends -> a single collected legend.
+    # y is held at an in-range value so the y-axis is not distorted.
+    geom_point(
+      data = tibble(dnbr_raw = dnbr_levels, y_seed = y_seed),
+      aes(x = -50, y = y_seed, colour = factor(dnbr_raw)),
+      inherit.aes = FALSE,
       size = 2.4
     ) +
-    scale_colour_manual(values = nbr_pal, name = "NBR disturbance (%)") +
-    scale_fill_manual(values = nbr_pal, guide = "none") +
-    xlim(0, 25) +
+    scale_colour_manual(
+      values = nbr_pal,
+      name = "NBR disturbance (%)",
+      limits = as.character(dnbr_levels),
+      drop = FALSE
+    ) +
+    scale_fill_manual(
+      values = nbr_pal,
+      guide = "none",
+      limits = as.character(dnbr_levels),
+      drop = FALSE
+    ) +
+    coord_cartesian(xlim = c(0, 25)) +
     labs(
       x = "Time since harvest (yr)",
       y = if (resp %in% names(y_labels)) {
@@ -602,8 +669,74 @@ n_written <- sum(!vapply(recovery_figs, is.null, logical(1)))
 cat("  wrote", n_written, "figure(s) to", fig_dir, "\n")
 section_msg(6, "Bootstrap recovery figures", "DONE")
 
-# 7. Selection stability (Part C) ------------------------------------
-section_msg(7, "Selection stability (Part C)", "START")
+# 7. Multipanel recovery figures (optional) --------------------------
+section_msg(7, "Multipanel recovery figures (optional)", "START")
+# Combine the per-response recovery panels (Section 6) into two
+# composite figures that SHARE A SINGLE LEGEND:
+#   - taxonomic  : richness + Shannon diversity
+#   - functional : FRic + FEve + FDiv + FDis
+# Requires the `patchwork` package. Toggle with `run_multipanel`.
+if (run_multipanel && requireNamespace("patchwork", quietly = TRUE)) {
+  library(patchwork)
+
+  panel_groups <- list(
+    taxonomic = c("richness", "shan"),
+    functional = c("FRic", "FEve", "FDiv", "FDis")
+  )
+
+  # Assemble one group into a shared-legend multipanel. Drop any
+  # NULL panels (responses with no bootstrap output), collect the
+  # (identical) NBR legends into a single legend, and tag panels
+  # a, b, c, ...
+  build_multipanel <- function(resps, ncol = 2) {
+    figs <- recovery_figs[resps]
+    figs <- figs[!vapply(figs, is.null, logical(1))]
+    if (!length(figs)) {
+      return(NULL)
+    }
+    patchwork::wrap_plots(figs, ncol = ncol) +
+      patchwork::plot_layout(guides = "collect") +
+      patchwork::plot_annotation(tag_levels = "a") &
+      theme(legend.position = "right")
+  }
+
+  multipanel_figs <- lapply(panel_groups, build_multipanel)
+
+  # width x height (in) per group: functional has more panels.
+  panel_dims <- list(
+    taxonomic = c(width = 10, height = 4),
+    functional = c(width = 10, height = 8)
+  )
+  for (grp in names(multipanel_figs)) {
+    g <- multipanel_figs[[grp]]
+    if (is.null(g)) {
+      next
+    }
+    fname <- paste0(
+      "recovery_",
+      grp,
+      "_multipanel_m2_",
+      Sys.Date(),
+      ".png"
+    )
+    ggsave(
+      filename = file.path(fig_dir, fname),
+      plot = g,
+      width = panel_dims[[grp]]["width"],
+      height = panel_dims[[grp]]["height"],
+      dpi = 300
+    )
+    cat("  wrote", fname, "\n")
+  }
+} else if (run_multipanel) {
+  cat("  patchwork not installed -> multipanel figures skipped\n")
+} else {
+  cat("  run_multipanel = FALSE -> multipanel figures skipped\n")
+}
+section_msg(7, "Multipanel recovery figures (optional)", "DONE")
+
+# 8. Selection stability (Part C) ------------------------------------
+section_msg(8, "Selection stability (Part C)", "START")
 # Global model per response, effort as si_z covariate (consistent
 # with the m2 confirmatory models). Forced interaction matches the
 # manuscript dredge. NOTE: the original manuscript dredge was
@@ -725,12 +858,12 @@ if (run_stability) {
 # objects from 5_GLMMs.Rmd:
 #   load("2_pipeline/store/models/richness_dredge_<date>.rData")
 #   as.data.frame(MuMIn::sw(richness_dredge))
-section_msg(7, "Selection stability (Part C)", "DONE")
+section_msg(8, "Selection stability (Part C)", "DONE")
 
-# 8. Session info ----------------------------------------------------
-section_msg(8, "Session info", "START")
+# 9. Session info ----------------------------------------------------
+section_msg(9, "Session info", "START")
 sessionInfo()
-section_msg(8, "Session info", "DONE")
+section_msg(9, "Session info", "DONE")
 
 # ====================================================================
 # REPORTING CHECKLIST (maps outputs to the audit)
