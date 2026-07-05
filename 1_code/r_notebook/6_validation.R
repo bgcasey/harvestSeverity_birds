@@ -144,9 +144,8 @@ data <- data %>%
 
 ## Run controls
 set.seed(2026)
-run_cv <- FALSE # Part A (Section 4): grouped CV; FALSE to skip
-run_bootci <- FALSE # Part B (Section 5): bootstrap CIs; FALSE ->
-# load saved CIs from `boot_ci_file` instead of refitting
+run_cv <- TRUE # Part A (Section 4): grouped CV; FALSE to skip
+run_bootci <- TRUE # Part B (Section 5): bootstrap CIs; FALSE ->
 run_stability <- FALSE # Part C (Section 8): set FALSE to skip it
 run_multipanel <- TRUE # Section 7: composite shared-legend figures
 ## When run_bootci = FALSE, load pred_ci_all/conv_ci_all from here.
@@ -169,10 +168,15 @@ boot_ci_file <- {
   }
 }
 k_folds <- 10 # grouped CV folds (folds are groups of blocks)
-n_boot_ci <- 100 # cluster-bootstrap replicates for Part B
+n_boot_ci <- 500 # cluster-bootstrap replicates for Part B
 n_boot_stab <- 100 # dredge-inside-bootstrap replicates for Part C
 timelag_grid <- seq(0, 25, by = 0.5) # yr since harvest, curves
-dnbr_levels <- c(25, 45, 65, 85, 100) # NBR disturbance (%) curves
+# Severity groupings mirror 8_community_ordination.R: five equal 20%
+# dNBR bins (0-20, 20-40, 40-60, 60-80, 80-100 %). Each recovery curve
+# is drawn at its bin MIDPOINT (10, 30, 50, 70, 90 %) and labelled by
+# the bin range, so both scripts use the same severity groupings.
+dnbr_levels <- c(10, 30, 50, 70, 90) # dNBR bin midpoints (%), one curve each
+dnbr_labels <- c("0-20", "20-40", "40-60", "60-80", "80-100")
 si_z_ref <- 0 # effort at full-data mean for curves (si_z = 0)
 section_msg(2, "Parameters & data setup", "DONE")
 
@@ -536,12 +540,16 @@ section_msg(6, "Bootstrap recovery figures", "START")
 # recovery curve (geom_line) with its 95% bootstrap band
 # (geom_ribbon), the pre-harvest baseline (dNBR=0 curve averaged
 # over timelag; dashed line + grey band, constant across NBR level),
-# and a point on the baseline at the median convergence year.
+# and a dotted vertical drop-line, dropped from where the PLOTTED
+# median curve first meets the PLOTTED baseline down to the x-axis
+# (curve-based crossing -- so the line sits on the visible
+# intersection; the reported CI still comes from conv_* in
+# conv_ci_all). Legend keys show the coloured line only (no marker).
 # Style follows 5_GLMMs.Rmd.
 fig_dir <- "3_output/figures/validation"
 dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
 
-# Sequential blue palette, low -> high NBR (one per dnbr_levels).
+# Sequential blue palette, low -> high dNBR bin (one per dnbr_levels).
 nbr_pal <- setNames(
   c("#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#08306b"),
   as.character(dnbr_levels)
@@ -578,9 +586,32 @@ plot_recovery <- function(resp) {
     distinct(ref_med, ref_lwr, ref_upr) %>%
     slice(1)
 
-  # in-range y for the off-view legend-seeding points, so they never
-  # expand this panel's y-axis (they are clipped horizontally anyway)
-  y_seed <- median(pdat$pred_med, na.rm = TRUE)
+  # Curve-based crossing for the PLOTTED marker: the timelag at which
+  # the median curve (pred_med) actually INTERSECTS the median
+  # baseline (ref_med), per NBR level, so the drop-line sits on the
+  # visible curve x baseline crossing. We detect a strict SIGN CHANGE
+  # of (curve - baseline) between consecutive grid points, which finds
+  # the true crossing regardless of direction: a recovering curve
+  # rising THROUGH the baseline, or a negative/declining response
+  # (e.g. FDiv) dropping THROUGH it. Using the sign change (not
+  # pred_med >= ref_med) avoids a spurious marker at timelag 0 when the
+  # curve merely STARTS above/below the baseline without crossing
+  # there. Display-only: the reported convergence CI (conv_med /
+  # conv_lwr / conv_upr in conv_ci_all) still comes from the
+  # per-replicate crossings and is unchanged.
+  cross_dat <- pdat %>%
+    group_by(dnbr_raw) %>%
+    arrange(timelag_raw, .by_group = TRUE) %>%
+    summarise(
+      conv_curve = {
+        d <- pred_med - ref$ref_med
+        i <- which(d[-length(d)] * d[-1] < 0)
+        if (length(i)) timelag_raw[min(i) + 1L] else NA_real_
+      },
+      .groups = "drop"
+    ) %>%
+    filter(!is.na(conv_curve)) %>%
+    mutate(ref_med = ref$ref_med)
 
   p <- ggplot(
     pdat,
@@ -612,29 +643,30 @@ plot_recovery <- function(resp) {
     ) +
     geom_ribbon(aes(ymin = lwr, ymax = upr), colour = NA, alpha = 0.20) +
     geom_line(linewidth = 0.7) +
-    # actual convergence points (kept OUT of the legend so partial
-    # coverage across panels can't create mismatched keys)
-    geom_point(
-      data = cdat %>% filter(!is.na(conv_med)),
-      aes(x = conv_med, y = ref_med, colour = factor(dnbr_raw)),
+    # curve-based crossing marker: a vertical drop-line from the
+    # visible curve x baseline intersection down to the x-axis
+    # (yend = -Inf draws to the panel's bottom edge without expanding
+    # the y-scale). Kept OUT of the legend so partial coverage across
+    # panels can't create mismatched keys.
+    geom_segment(
+      data = cross_dat,
+      aes(
+        x = conv_curve,
+        xend = conv_curve,
+        y = ref_med,
+        yend = -Inf,
+        colour = factor(dnbr_raw)
+      ),
       inherit.aes = FALSE,
-      size = 2.4,
+      linewidth = 0.6,
+      linetype = "dotted",
       show.legend = FALSE
-    ) +
-    # legend-seeding points: all NBR levels drawn off-view (clipped by
-    # coord_cartesian) so EVERY panel's legend shows a line + dot for
-    # all levels -> identical legends -> a single collected legend.
-    # y is held at an in-range value so the y-axis is not distorted.
-    geom_point(
-      data = tibble(dnbr_raw = dnbr_levels, y_seed = y_seed),
-      aes(x = -50, y = y_seed, colour = factor(dnbr_raw)),
-      inherit.aes = FALSE,
-      size = 2.4
     ) +
     scale_colour_manual(
       values = nbr_pal,
-      name = "NBR disturbance (%)",
+      name = "dNBR bin (%)",
       limits = as.character(dnbr_levels),
+      labels = dnbr_labels,
       drop = FALSE
     ) +
     scale_fill_manual(
