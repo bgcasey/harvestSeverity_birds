@@ -550,15 +550,16 @@ ord_grid_plot <- function(sc, pal, subtitle) {
     theme_ord
 }
 
-# Compositional area (SEAc) + full-space dispersion (betadisper) vs time
-# for one binning scheme (Section 13), reusable so the SAME measures can
-# be produced for different severity bins. `sc` = severity class per
-# rec_env row (controls = ctrl_label); `pal` its palette; `tag` a
-# filename suffix; `scheme` a subtitle label. Writes the two-panel figure
-# (patchwork if available, else two files) and the per-cell area/
-# dispersion table. Relies on rec_pcoa/rec_D, rec_env, rec_is_ctrl,
-# rec_window_labels, rec_min_cell, rec_n_boot, group_var, ctrl_label,
-# out_fig/out_data, theme_ord.
+# Compositional area (SEAc) + full-space dispersion (betadisper) +
+# overlap-with-uncut vs time for one binning scheme (Section 13),
+# reusable so the SAME measures can be produced for different severity
+# bins. `sc` = severity class per rec_env row (controls = ctrl_label);
+# `pal` its palette; `tag` a filename suffix; `scheme` a subtitle label.
+# Writes the THREE-panel figure (SEAc, betadisper, ellipse overlap;
+# patchwork if available, else three files) and the per-cell area/
+# dispersion/overlap table. Relies on rec_pcoa/rec_D, rec_env,
+# rec_is_ctrl, rec_window_labels, rec_min_cell, rec_n_boot, group_var,
+# ctrl_label, out_fig/out_data, theme_ord.
 area_dispersion <- function(sc, pal, tag, scheme) {
   bins <- setdiff(names(pal), ctrl_label)
   sc <- as.character(sc)
@@ -636,6 +637,77 @@ area_dispersion <- function(sc, pal, tag, scheme) {
   )
   seac_base_lwr <- as.numeric(quantile(bb, 0.025, na.rm = TRUE))
   seac_base_upr <- as.numeric(quantile(bb, 0.975, na.rm = TRUE))
+
+  # ---- (iii) ellipse overlap with the uncut baseline per bin x window
+  # A RECOVERY (not just size) measure: the fraction of each cell's 95%
+  # bivariate ellipse (PCoA1-2) that falls INSIDE the uncut baseline
+  # ellipse. 0 = disjoint from uncut; 1 = the class sits entirely within
+  # the uncut compositional envelope. Rising across windows = the
+  # community moving back into (overlapping) the uncut cloud -- the
+  # location analogue SEAc (size only) cannot show. Overlap is estimated
+  # by Monte Carlo: draw points uniformly inside the class ellipse and
+  # measure the share inside the baseline ellipse (both at the 95%
+  # chi-square radius). Block-bootstrap CIs resample harvest blocks with
+  # the baseline held fixed (as in Section 10).
+  r2_ell <- stats::qchisq(0.95, df = 2)
+  mu_b <- colMeans(cp)
+  S_b <- stats::cov(cp)
+  ellipse_overlap <- function(p1, p2, n_mc = 4000) {
+    n <- length(p1)
+    if (n < 3) {
+      return(NA_real_)
+    }
+    mu1 <- c(mean(p1), mean(p2))
+    S1 <- stats::cov(cbind(p1, p2))
+    ev <- eigen(S1, symmetric = TRUE)
+    if (any(ev$values <= 0)) {
+      return(NA_real_)
+    }
+    A <- ev$vectors %*% diag(sqrt(ev$values))
+    rad <- sqrt(runif(n_mc)) # uniform in the unit disk
+    ang <- 2 * pi * runif(n_mc)
+    z <- cbind(rad * cos(ang), rad * sin(ang))
+    pts <- sweep(sqrt(r2_ell) * (z %*% t(A)), 2, mu1, "+")
+    mean(stats::mahalanobis(pts, mu_b, S_b) <= r2_ell)
+  }
+  overlap_grid <- function(df) {
+    m <- matrix(
+      NA_real_,
+      nrow = length(rec_window_labels),
+      ncol = length(bins),
+      dimnames = list(rec_window_labels, bins)
+    )
+    for (w in rec_window_labels) {
+      for (cl in bins) {
+        ix <- which(df$window == w & df$sev_class == cl)
+        if (length(ix) >= 3) {
+          m[w, cl] <- ellipse_overlap(df$PCo1[ix], df$PCo2[ix])
+        }
+      }
+    }
+    m
+  }
+  ov_tab <- hv %>%
+    dplyr::group_by(window, sev_class) %>%
+    dplyr::summarise(
+      n = dplyr::n(),
+      overlap = ellipse_overlap(PCo1, PCo2),
+      .groups = "drop"
+    ) %>%
+    dplyr::filter(n >= rec_min_cell)
+  ov_arr <- simplify2array(lapply(seq_len(rec_n_boot), function(b) {
+    sb <- sample(names(block_rows), length(block_rows), replace = TRUE)
+    overlap_grid(hv[unlist(block_rows[sb], use.names = FALSE), ])
+  }))
+  o_lwr <- apply(ov_arr, c(1, 2), quantile, probs = 0.025, na.rm = TRUE)
+  o_upr <- apply(ov_arr, c(1, 2), quantile, probs = 0.975, na.rm = TRUE)
+  key_o <- cbind(as.character(ov_tab$window), as.character(ov_tab$sev_class))
+  ov_tab$lwr <- o_lwr[key_o]
+  ov_tab$upr <- o_upr[key_o]
+  ov_tab$window <- factor(
+    as.character(ov_tab$window),
+    levels = rec_window_labels
+  )
 
   p_seac <- ggplot(
     seac_tab,
@@ -757,6 +829,39 @@ area_dispersion <- function(sc, pal, tag, scheme) {
     ) +
     theme_ord
 
+  p_overlap <- ggplot(
+    ov_tab,
+    aes(
+      window,
+      overlap,
+      colour = sev_class,
+      fill = sev_class,
+      group = sev_class
+    )
+  ) +
+    geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50") +
+    geom_ribbon(aes(ymin = lwr, ymax = upr), colour = NA, alpha = 0.15) +
+    geom_line(linewidth = 0.8) +
+    geom_point(size = 2) +
+    scale_colour_manual(
+      values = pal,
+      name = "Severity class\n(% dNBR)",
+      limits = bins,
+      drop = FALSE
+    ) +
+    scale_fill_manual(values = pal, guide = "none", limits = bins) +
+    coord_cartesian(ylim = c(0, 1)) +
+    labs(
+      x = "Time since harvest (yr)",
+      y = "Overlap with uncut ellipse\n(proportion of class ellipse)",
+      subtitle = paste0(
+        "2-axis 95% ellipse overlap with uncut (",
+        scheme,
+        "); dashed 1 = class fully inside uncut envelope"
+      )
+    ) +
+    theme_ord
+
   if (requireNamespace("patchwork", quietly = TRUE)) {
     library(patchwork)
     ggsave(
@@ -764,9 +869,9 @@ area_dispersion <- function(sc, pal, tag, scheme) {
         out_fig,
         paste0("recovery_area_dispersion", tag, "_", Sys.Date(), ".png")
       ),
-      p_seac / p_beta + patchwork::plot_layout(guides = "collect"),
+      p_seac / p_beta / p_overlap + patchwork::plot_layout(guides = "collect"),
       width = 8,
-      height = 8.5,
+      height = 12,
       dpi = 300
     )
   } else {
@@ -783,6 +888,16 @@ area_dispersion <- function(sc, pal, tag, scheme) {
         paste0("recovery_betadisper", tag, "_", Sys.Date(), ".png")
       ),
       p_beta,
+      width = 7.5,
+      height = 4.5,
+      dpi = 300
+    )
+    ggsave(
+      file.path(
+        out_fig,
+        paste0("recovery_overlap", tag, "_", Sys.Date(), ".png")
+      ),
+      p_overlap,
       width = 7.5,
       height = 4.5,
       dpi = 300
@@ -805,6 +920,17 @@ area_dispersion <- function(sc, pal, tag, scheme) {
           window,
           betadisper_mean = mean_dist,
           betadisper_se = se
+        ),
+      by = c("sev_class", "window")
+    ) %>%
+    dplyr::left_join(
+      ov_tab %>%
+        dplyr::select(
+          sev_class,
+          window,
+          overlap_uncut = overlap,
+          overlap_lwr = lwr,
+          overlap_upr = upr
         ),
       by = c("sev_class", "window")
     )
@@ -1890,6 +2016,12 @@ section_msg(13, "Compositional area & dispersion (SEAc + betadisper)", "START")
 #        dimension-complete dispersion the 2-axis SEAc only sketches;
 #        ANCHOR any "compositional area/heterogeneity changes with
 #        recovery" claim on this, not on the ellipse area.
+#   (iii) ellipse overlap with uncut -- the fraction of each cell's 95%
+#        PCoA1-2 ellipse that lies INSIDE the uncut baseline ellipse
+#        (0 = disjoint, 1 = fully within the uncut envelope). Unlike
+#        SEAc (size only), this is a LOCATION/recovery measure: rising
+#        overlap across time windows = the class moving back into the
+#        uncut cloud. Monte-Carlo estimate, block-bootstrap CIs.
 # Both use the default (quantile) severity bins. Cells with fewer than
 # rec_min_cell site-years are dropped.
 if (run_recovery && exists("rec_D")) {
@@ -2177,6 +2309,11 @@ section_msg(15, "Session info", "DONE")
 #     recovery" claim on the betadisper panel (mean distance to centroid
 #     in the FULL Bray-Curtis space), since SEAc is only ~18% of the
 #     signal. Both are relative to the uncut baseline (dashed line/band).
+#     The THIRD panel (ellipse overlap with uncut, 0-1) is the LOCATION/
+#     recovery read: rising toward 1 = the class moving back inside the
+#     uncut envelope. It is a 2-axis Monte-Carlo estimate (block-
+#     bootstrap CIs), so treat it as a picture and cross-check the
+#     full-space distance-to-baseline (Section 10) and PRC (Section 14).
 #   - PRC (Section 14): the formal, publication-standard figure --
 #     each severity class's compositional DEVIATION FROM the uncut
 #     control through time (control = 0 line), with a species-weight
