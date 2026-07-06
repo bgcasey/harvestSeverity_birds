@@ -472,7 +472,11 @@ ord_grid_plot <- function(sc, pal, subtitle) {
   )
   # baseline cloud repeated into every (severity-row, window-col) cell
   ctrl <- df[df$is_ctrl, c("PCo1", "PCo2")]
-  cells <- expand.grid(row = bins, col = rec_window_labels, stringsAsFactors = FALSE)
+  cells <- expand.grid(
+    row = bins,
+    col = rec_window_labels,
+    stringsAsFactors = FALSE
+  )
   cp <- do.call(
     rbind,
     lapply(seq_len(nrow(cells)), function(i) {
@@ -493,7 +497,9 @@ ord_grid_plot <- function(sc, pal, subtitle) {
   gcen <- gdf %>%
     dplyr::group_by(row, col, sev_class) %>%
     dplyr::summarise(PCo1 = mean(PCo1), PCo2 = mean(PCo2), .groups = "drop")
-  gdisp <- gdf[thin_rows(interaction(gdf$row, gdf$col, gdf$sev_class, drop = TRUE)), ]
+  gdisp <- gdf[
+    thin_rows(interaction(gdf$row, gdf$col, gdf$sev_class, drop = TRUE)),
+  ]
 
   ggplot(gdf, aes(PCo1, PCo2, colour = sev_class, fill = sev_class)) +
     geom_hline(yintercept = 0, colour = "grey88", linewidth = 0.25) +
@@ -596,7 +602,11 @@ area_dispersion <- function(sc, pal, tag, scheme) {
   }
   seac_tab <- hv %>%
     dplyr::group_by(window, sev_class) %>%
-    dplyr::summarise(n = dplyr::n(), SEAc = seac_of(PCo1, PCo2), .groups = "drop") %>%
+    dplyr::summarise(
+      n = dplyr::n(),
+      SEAc = seac_of(PCo1, PCo2),
+      .groups = "drop"
+    ) %>%
     dplyr::filter(n >= rec_min_cell)
 
   block_rows <- split(seq_len(nrow(hv)), hv$block)
@@ -609,7 +619,10 @@ area_dispersion <- function(sc, pal, tag, scheme) {
   key <- cbind(as.character(seac_tab$window), as.character(seac_tab$sev_class))
   seac_tab$lwr <- s_lwr[key]
   seac_tab$upr <- s_upr[key]
-  seac_tab$window <- factor(as.character(seac_tab$window), levels = rec_window_labels)
+  seac_tab$window <- factor(
+    as.character(seac_tab$window),
+    levels = rec_window_labels
+  )
 
   cp <- rec_pcoa$points[rec_is_ctrl, , drop = FALSE]
   seac_base <- seac_of(cp[, 1], cp[, 2])
@@ -628,17 +641,38 @@ area_dispersion <- function(sc, pal, tag, scheme) {
     seac_tab,
     aes(window, SEAc, colour = sev_class, fill = sev_class, group = sev_class)
   ) +
-    annotate("rect", xmin = -Inf, xmax = Inf, ymin = seac_base_lwr, ymax = seac_base_upr, fill = "grey70", alpha = 0.30) +
-    geom_hline(yintercept = seac_base, linetype = "dashed", colour = pal[[ctrl_label]]) +
+    annotate(
+      "rect",
+      xmin = -Inf,
+      xmax = Inf,
+      ymin = seac_base_lwr,
+      ymax = seac_base_upr,
+      fill = "grey70",
+      alpha = 0.30
+    ) +
+    geom_hline(
+      yintercept = seac_base,
+      linetype = "dashed",
+      colour = pal[[ctrl_label]]
+    ) +
     geom_ribbon(aes(ymin = lwr, ymax = upr), colour = NA, alpha = 0.15) +
     geom_line(linewidth = 0.8) +
     geom_point(size = 2) +
-    scale_colour_manual(values = pal, name = "Severity class\n(% dNBR)", limits = bins, drop = FALSE) +
+    scale_colour_manual(
+      values = pal,
+      name = "Severity class\n(% dNBR)",
+      limits = bins,
+      drop = FALSE
+    ) +
     scale_fill_manual(values = pal, guide = "none", limits = bins) +
     labs(
       x = "Time since harvest (yr)",
       y = "SEAc (n-corrected ellipse area,\nPCoA1-2)",
-      subtitle = paste0("2-axis compositional area (", scheme, "); dashed = uncut baseline")
+      subtitle = paste0(
+        "2-axis compositional area (",
+        scheme,
+        "); dashed = uncut baseline"
+      )
     ) +
     theme_ord
 
@@ -676,26 +710,60 @@ area_dispersion <- function(sc, pal, tag, scheme) {
 
   p_beta <- ggplot(
     beta_tab,
-    aes(window, mean_dist, colour = sev_class, fill = sev_class, group = sev_class)
+    aes(
+      window,
+      mean_dist,
+      colour = sev_class,
+      fill = sev_class,
+      group = sev_class
+    )
   ) +
-    annotate("rect", xmin = -Inf, xmax = Inf, ymin = beta_base - 1.96 * beta_base_se, ymax = beta_base + 1.96 * beta_base_se, fill = "grey70", alpha = 0.30) +
-    geom_hline(yintercept = beta_base, linetype = "dashed", colour = pal[[ctrl_label]]) +
-    geom_ribbon(aes(ymin = mean_dist - 1.96 * se, ymax = mean_dist + 1.96 * se), colour = NA, alpha = 0.15) +
+    annotate(
+      "rect",
+      xmin = -Inf,
+      xmax = Inf,
+      ymin = beta_base - 1.96 * beta_base_se,
+      ymax = beta_base + 1.96 * beta_base_se,
+      fill = "grey70",
+      alpha = 0.30
+    ) +
+    geom_hline(
+      yintercept = beta_base,
+      linetype = "dashed",
+      colour = pal[[ctrl_label]]
+    ) +
+    geom_ribbon(
+      aes(ymin = mean_dist - 1.96 * se, ymax = mean_dist + 1.96 * se),
+      colour = NA,
+      alpha = 0.15
+    ) +
     geom_line(linewidth = 0.8) +
     geom_point(size = 2) +
-    scale_colour_manual(values = pal, name = "Severity class\n(% dNBR)", limits = bins, drop = FALSE) +
+    scale_colour_manual(
+      values = pal,
+      name = "Severity class\n(% dNBR)",
+      limits = bins,
+      drop = FALSE
+    ) +
     scale_fill_manual(values = pal, guide = "none", limits = bins) +
     labs(
       x = "Time since harvest (yr)",
       y = "Mean distance to centroid\n(full Bray-Curtis space)",
-      subtitle = paste0("Dimension-complete dispersion, ANCHOR (", scheme, "); dashed = uncut baseline")
+      subtitle = paste0(
+        "Dimension-complete dispersion, ANCHOR (",
+        scheme,
+        "); dashed = uncut baseline"
+      )
     ) +
     theme_ord
 
   if (requireNamespace("patchwork", quietly = TRUE)) {
     library(patchwork)
     ggsave(
-      file.path(out_fig, paste0("recovery_area_dispersion", tag, "_", Sys.Date(), ".png")),
+      file.path(
+        out_fig,
+        paste0("recovery_area_dispersion", tag, "_", Sys.Date(), ".png")
+      ),
       p_seac / p_beta + patchwork::plot_layout(guides = "collect"),
       width = 8,
       height = 8.5,
@@ -704,28 +772,57 @@ area_dispersion <- function(sc, pal, tag, scheme) {
   } else {
     ggsave(
       file.path(out_fig, paste0("recovery_seac", tag, "_", Sys.Date(), ".png")),
-      p_seac, width = 7.5, height = 4.5, dpi = 300
+      p_seac,
+      width = 7.5,
+      height = 4.5,
+      dpi = 300
     )
     ggsave(
-      file.path(out_fig, paste0("recovery_betadisper", tag, "_", Sys.Date(), ".png")),
-      p_beta, width = 7.5, height = 4.5, dpi = 300
+      file.path(
+        out_fig,
+        paste0("recovery_betadisper", tag, "_", Sys.Date(), ".png")
+      ),
+      p_beta,
+      width = 7.5,
+      height = 4.5,
+      dpi = 300
     )
   }
 
   area_tab <- seac_tab %>%
-    dplyr::select(sev_class, window, n, SEAc, SEAc_lwr = lwr, SEAc_upr = upr) %>%
+    dplyr::select(
+      sev_class,
+      window,
+      n,
+      SEAc,
+      SEAc_lwr = lwr,
+      SEAc_upr = upr
+    ) %>%
     dplyr::left_join(
-      beta_tab %>% dplyr::select(sev_class, window, betadisper_mean = mean_dist, betadisper_se = se),
+      beta_tab %>%
+        dplyr::select(
+          sev_class,
+          window,
+          betadisper_mean = mean_dist,
+          betadisper_se = se
+        ),
       by = c("sev_class", "window")
     )
   write.csv(
     area_tab,
-    file.path(out_data, paste0("area_dispersion", tag, "_", Sys.Date(), ".csv")),
+    file.path(
+      out_data,
+      paste0("area_dispersion", tag, "_", Sys.Date(), ".csv")
+    ),
     row.names = FALSE
   )
   cat(sprintf(
     "  [%s] baseline SEAc = %.4f [%.4f, %.4f]; betadisper mean = %.4f\n",
-    scheme, seac_base, seac_base_lwr, seac_base_upr, beta_base
+    scheme,
+    seac_base,
+    seac_base_lwr,
+    seac_base_upr,
+    beta_base
   ))
   invisible(area_tab)
 }
@@ -1339,7 +1436,10 @@ if (run_recovery) {
       !is.na(rec_env$window) &
       as.character(rec_env$sev_class) %in% names(sev_pal),
   ]
-  harv_df$window <- factor(as.character(harv_df$window), levels = rec_window_labels)
+  harv_df$window <- factor(
+    as.character(harv_df$window),
+    levels = rec_window_labels
+  )
   harv_df$sev_class <- factor(
     as.character(harv_df$sev_class),
     levels = setdiff(names(sev_pal), ctrl_label)
@@ -1354,7 +1454,11 @@ if (run_recovery) {
   # cell has >= rec_min_cell site-years).
   traj <- harv_df %>%
     dplyr::group_by(window, sev_class) %>%
-    dplyr::summarise(n = dplyr::n(), dist = mean(d_to_ctrl), .groups = "drop") %>%
+    dplyr::summarise(
+      n = dplyr::n(),
+      dist = mean(d_to_ctrl),
+      .groups = "drop"
+    ) %>%
     dplyr::filter(n >= rec_min_cell)
 
   # block bootstrap: resample harvest blocks with replacement, recompute
@@ -1373,8 +1477,14 @@ if (run_recovery) {
   boot_arr <- simplify2array(boot_list) # dims: window x class x boot
   lwr <- apply(boot_arr, c(1, 2), quantile, probs = 0.025, na.rm = TRUE)
   upr <- apply(boot_arr, c(1, 2), quantile, probs = 0.975, na.rm = TRUE)
-  traj$lwr <- lwr[cbind(as.character(traj$window), as.character(traj$sev_class))]
-  traj$upr <- upr[cbind(as.character(traj$window), as.character(traj$sev_class))]
+  traj$lwr <- lwr[cbind(
+    as.character(traj$window),
+    as.character(traj$sev_class)
+  )]
+  traj$upr <- upr[cbind(
+    as.character(traj$window),
+    as.character(traj$sev_class)
+  )]
   traj$window <- factor(as.character(traj$window), levels = rec_window_labels)
 
   # within-control baseline point estimate + bootstrap band (resample
@@ -1450,7 +1560,10 @@ if (run_recovery) {
     baseline_obs,
     baseline_lwr,
     baseline_upr,
-    file = file.path(out_data, paste0("recovery_trajectory_", Sys.Date(), ".rData"))
+    file = file.path(
+      out_data,
+      paste0("recovery_trajectory_", Sys.Date(), ".rData")
+    )
   )
   cat("  wrote recovery-trajectory figure + object\n")
 } else {
@@ -1522,8 +1635,16 @@ if (run_recovery && exists("rec_D")) {
     sb <- sample(names(block_rows), length(block_rows), replace = TRUE)
     rows <- unlist(block_rows[sb], use.names = FALSE)
     list(
-      c1 = tapply(harv$PCo1[rows], list(harv$window[rows], harv$sev_class[rows]), mean),
-      c2 = tapply(harv$PCo2[rows], list(harv$window[rows], harv$sev_class[rows]), mean)
+      c1 = tapply(
+        harv$PCo1[rows],
+        list(harv$window[rows], harv$sev_class[rows]),
+        mean
+      ),
+      c2 = tapply(
+        harv$PCo2[rows],
+        list(harv$window[rows], harv$sev_class[rows]),
+        mean
+      )
     )
   })
   a1 <- simplify2array(lapply(boot, `[[`, "c1"))
@@ -1589,8 +1710,16 @@ if (run_recovery && exists("rec_D")) {
       colour = base_col
     ) +
     # centroid confidence crosses per window x class
-    geom_segment(aes(x = PCo1, xend = PCo1, y = ylo, yend = yhi), alpha = 0.35, linewidth = 0.4) +
-    geom_segment(aes(x = xlo, xend = xhi, y = PCo2, yend = PCo2), alpha = 0.35, linewidth = 0.4) +
+    geom_segment(
+      aes(x = PCo1, xend = PCo1, y = ylo, yend = yhi),
+      alpha = 0.35,
+      linewidth = 0.4
+    ) +
+    geom_segment(
+      aes(x = xlo, xend = xhi, y = PCo2, yend = PCo2),
+      alpha = 0.35,
+      linewidth = 0.4
+    ) +
     # successional path: arrow points early -> late
     geom_path(
       arrow = arrow(length = unit(0.18, "cm"), type = "closed"),
@@ -1626,7 +1755,13 @@ if (run_recovery && exists("rec_D")) {
       )
   } else {
     p_cen <- p_cen +
-      geom_text(aes(label = window), size = 2.5, colour = "grey25", vjust = -0.8, show.legend = FALSE)
+      geom_text(
+        aes(label = window),
+        size = 2.5,
+        colour = "grey25",
+        vjust = -0.8,
+        show.legend = FALSE
+      )
   }
 
   ggsave(
@@ -1640,7 +1775,10 @@ if (run_recovery && exists("rec_D")) {
     cen,
     base_cen,
     pct,
-    file = file.path(out_data, paste0("recovery_centroid_traj_", Sys.Date(), ".rData"))
+    file = file.path(
+      out_data,
+      paste0("recovery_centroid_traj_", Sys.Date(), ".rData")
+    )
   )
   cat("  wrote centroid-trajectory ordination\n")
 } else {
@@ -1721,7 +1859,10 @@ if (run_recovery && exists("rec_D")) {
     )
   )
   ggsave(
-    file.path(out_fig, paste0("recovery_ordination_grid_fixedbins_", Sys.Date(), ".png")),
+    file.path(
+      out_fig,
+      paste0("recovery_ordination_grid_fixedbins_", Sys.Date(), ".png")
+    ),
     p_grid_fx,
     width = 11,
     height = 9,
@@ -1781,8 +1922,10 @@ if (run_recovery && exists("rec_D")) {
       fx_labels
     )
   )
-  fx_pal <- fx_pal[names(fx_pal) %in%
-    c(ctrl_label, names(which(table(fx_class[!rec_is_ctrl]) > 0)))]
+  fx_pal <- fx_pal[
+    names(fx_pal) %in%
+      c(ctrl_label, names(which(table(fx_class[!rec_is_ctrl]) > 0)))
+  ]
   area_dispersion(fx_class, fx_pal, "_fixedbins", "fixed even-width bins")
 
   cat("  wrote area/dispersion figures + tables (quantile + fixed bins)\n")
@@ -1835,7 +1978,10 @@ if (run_recovery && exists("rec_pc")) {
   # treatment level so PRC uses it as the zero reference.
   sel <- !is.na(p_win) & p_trt %in% names(sev_pal)
   resp <- prc_comm[sel, , drop = FALSE]
-  trt <- factor(p_trt[sel], levels = c(ctrl_label, setdiff(names(sev_pal), ctrl_label)))
+  trt <- factor(
+    p_trt[sel],
+    levels = c(ctrl_label, setdiff(names(sev_pal), ctrl_label))
+  )
   tim <- factor(p_win[sel], levels = rec_window_labels)
 
   prc_mod <- vegan::prc(response = resp, treatment = trt, time = tim)
