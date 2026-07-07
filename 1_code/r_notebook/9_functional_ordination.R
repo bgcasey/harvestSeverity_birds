@@ -25,21 +25,23 @@
 #   diversity metrics in 1_birdData.Rmd, so the functional composition
 #   here maps onto the modelled FDis/FDiv/FEve.
 #
-#   Same four analyses as the species script, most- to least-
-#   descriptive:
-#     A. NMDS (unconstrained) on the standardized CWM traits, with
-#        severity/time fitted as vectors. Main functional gradient +
-#        whether severity/age track it. Uncut stands overlaid.
-#     B. RDA (constrained) of CWM traits by severity * time,
-#        conditioning out survey effort. Share of FUNCTIONAL variation
-#        attributable to harvest intensity and its dependence on age.
-#     C. PERMANOVA (adonis2) + dispersion check (betadisper) on the
-#        functional distances -- the formal test of the severity/time
-#        effect on trait composition, guarded against a dispersion
-#        artefact.
-#     D. Trait-severity association -- which TRAITS differ across the
-#        unharvested control + severity bins (the functional analogue
-#        of the species-script indicator-species table).
+#   The analyses run most-descriptive to most-inferential (section #),
+#   mirroring 8_community_ordination.R:
+#     5.  NMDS (unconstrained) on the standardized CWM traits, with
+#         severity/time fitted post-hoc. Main functional gradient.
+#     6.  PERMANOVA (adonis2) + dispersion (betadisper) on the
+#         functional distances: the formal test that trait composition
+#         tracks severity * time and that uncut differs from the
+#         severity classes, guarded against a dispersion artefact.
+#     7.  Trait-severity association -- which TRAITS differ across the
+#         unharvested control + severity bins (functional analogue of
+#         the species-script indicator-species table).
+#     8-11. FUNCTIONAL RECOVERY views (shared functional PCoA): (8)
+#         distance-to-baseline trajectory, (9) centroid trajectories,
+#         (10) faceted ordination grids, (11) SEAc area + betadisper
+#         dispersion + ellipse overlap.
+#     12. PRC (Principal Response Curves): trait-syndrome deviation-
+#         from-control over time + driver traits.
 #
 # WHY CWM + STANDARDIZED EUCLIDEAN (not Hellinger / Bray-Curtis)
 #   The species script uses Hellinger/Bray-Curtis because a site x
@@ -48,28 +50,31 @@
 #   incommensurate scales (body mass in grams vs diet proportions in
 #   0-1), so the community-ecology-correct handling is to Z-SCORE each
 #   trait (equal weighting) and use EUCLIDEAN distance / a correlation-
-#   based RDA/PCA -- exactly the FD-metric footing. Set
+#   based ordination -- exactly the FD-metric footing. Set
 #   `transform_method` / `dist_method` to change.
 #
 # GRAIN & EFFORT
 #   CWM is computed from abundance summed per SS x survey_year (the
 #   same grain as the species matrix and the diversity metrics), on
 #   RELATIVE abundances (so effort differences in total counts do not
-#   inflate the weights). Effort (si_z) is additionally partialled out
-#   via Condition() in the RDA. State both when reporting.
+#   inflate the weights). This relative-abundance weighting is how
+#   effort is handled; state it when reporting.
 #
 # NON-INDEPENDENCE
 #   Repeated site-years nested in harvest blocks (HFI_ID). Permutation
-#   tests (RDA anova, PERMANOVA) restrict shuffling WITHIN blocks via
-#   how(blocks = HFI_ID); bootstrap CIs resample whole blocks.
+#   tests (PERMANOVA, PRC anova) and the recovery-view block bootstraps
+#   restrict resampling WITHIN blocks via how(blocks = HFI_ID) / block
+#   resampling.
 #
-# SCOPE
-#   As in the species script: the constrained RDA (B) is fit on ALL
-#   site-years with unharvested controls encoded as "fully recovered"
-#   (severity 0, time = max observed) so the biplot (Section 9) shows
-#   the uncut group as a FITTED ellipse; the NMDS (A), PERMANOVA (C)
-#   and trait-association (D) analyses keep the controls as their OWN
-#   group so uncut stands are distinguished from the dNBR bins.
+# UNHARVESTED REFERENCE (one definition throughout)
+#   Unharvested controls (`ref_flag` == `ref_level`) are ALWAYS a
+#   single, time-invariant REFERENCE GROUP -- never forced onto the
+#   severity/time gradient. In NMDS/PERMANOVA/trait-association they are
+#   their own group; in the recovery views (Sections 8-11) they are the
+#   fixed uncut baseline pool; in the PRC they are the control level,
+#   spread across windows only because PRC needs a control at each time
+#   (see the PRC caveat). This distinguishes uncut stands from the
+#   harvested severity classes.
 #
 # BEFORE RUNNING (search for `## VERIFY`)
 #   1. Data paths + object names (wide bird matrix; trait table;
@@ -78,17 +83,20 @@
 #      block (HFI_ID), effort (sampling_intensity), reference flag.
 #   3. Species-column identification in the wide matrix.
 #   4. Trait set + body-mass log + transform / distance choice.
+#   5. Severity bins are DATA-DRIVEN quantile classes (n_sev_bins);
+#      unharvested is a separate control group.
 #
 # RUNTIME
-#   NMDS (Section 5) is the slow step; toggle with run_nmds. The CWM
-#   matrix has only ~20 trait columns, so RDA/PERMANOVA/PRC are fast.
-#   Run section by section the first time rather than sourcing blindly.
+#   NMDS (Section 5) and the two betadisper calls (Section 11) are the
+#   slow steps; toggle with run_nmds / run_recovery. The CWM matrix has
+#   only ~20 trait columns, so PERMANOVA/PRC are fast. Run section by
+#   section the first time rather than sourcing blindly.
 # ====================================================================
 
 # ---- section banner helper -----------------------------------------
 # Announce the START / DONE of each numbered section (with a
 # timestamp) so a long source() run is easy to follow in the console.
-n_sections <- 15L
+n_sections <- 14L
 section_msg <- function(n, title, phase = c("START", "DONE")) {
     phase <- match.arg(phase)
     cat(sprintf(
@@ -214,33 +222,35 @@ nzv_tol <- 1e-8 # drop CWM traits with SD <= this (no signal)
 ## Run controls
 set.seed(2026)
 run_nmds <- TRUE # Section 5 (slow); FALSE to skip
-run_rda <- TRUE # Section 6
-run_permanova <- TRUE # Section 7
-run_assoc <- TRUE # Section 8 (trait-severity association)
-run_recovery <- TRUE # Sections 10-13: functional recovery views
+run_permanova <- TRUE # Section 6
+run_assoc <- TRUE # Section 7 (trait-severity association)
+run_recovery <- TRUE # Sections 8-11 (recovery views) + 12 (PRC)
+run_report <- TRUE # Section 13: splice results into manuscript-ready
+#   markdown (reads the in-memory objects from the sections above, so
+#   run the whole script -- skipped sections are simply omitted)
 match_glmm_filter <- TRUE # apply n_count <= 5 as in 5_GLMMs.Rmd
 min_species_occ <- 5 # drop spp in < this many analysis site-years
 # (before CWM, so ultra-rare species do not drive the trait means)
-n_perm <- 999 # permutations for RDA anova / PERMANOVA
+n_perm <- 999 # permutations for PERMANOVA / PRC anova
 nmds_max_sites <- 1500 # cap NMDS sites for speed (NA = use all)
 max_pts_display <- 300 # cap PLOTTED points per class (display only;
 # NA = plot all). Thinning only affects the point layer -- ellipses,
 # centroids, and every statistical test still use ALL site-years.
 
-# Severity classes (Parts C/D and all plots): the harvested dNBR range
-# is cut into `n_sev_bins` DATA-DRIVEN EQUAL-COUNT (quantile) classes
-# so every severity class holds a COMPARABLE number of site-years. The
-# breaks + %-range labels are computed from the analysis data in
-# Section 3. Unharvested site-years form a separate `ctrl_label`
+# Severity classes (all severity-class plots/tests): the harvested dNBR
+# range is cut into `n_sev_bins` DATA-DRIVEN EQUAL-COUNT (quantile)
+# classes so every severity class holds a COMPARABLE number of site-
+# years. The breaks + %-range labels are computed from the analysis
+# data in Section 3. Unharvested site-years form a separate `ctrl_label`
 # control group (ordered first). Identical scheme to the species
 # script, so the two ordinations use the SAME severity binning.
-n_sev_bins <- 4 # number of equal-count harvested severity classes
+n_sev_bins <- 5 # number of equal-count harvested severity classes
 # NOTE: dNBR has a heavy tied mass at low severity, so equal-count
-# binning is imperfect; n_sev_bins = 4 lands very uneven while 5 is
-# more balanced. The printed per-class counts (Section 3) show it.
+# binning is imperfect; 5 is more balanced than 4. The printed per-
+# class counts (Section 3) show the actual split.
 ctrl_label <- "unharvested" # unharvested control group label
 
-# Successional time windows for the recovery views (Sections 10-13):
+# Successional time windows for the recovery views (Sections 8-11):
 # 5-yr bins mirroring the recovery curves in 6_validation.R.
 rec_window_breaks <- c(0, 5, 10, 15, 20, 25)
 rec_window_labels <- c("0-5", "5-10", "10-15", "15-20", "20-25")
@@ -337,10 +347,6 @@ cat(sprintf(
 comm_all <- comm_all[, shared_sp, drop = FALSE]
 traits_mat <- traits_mat[shared_sp, , drop = FALSE]
 
-# Standardized effort (for Condition() in the RDA) computed on the
-# full aligned set BEFORE any per-analysis subsetting.
-env_all$si_z <- as.numeric(scale(env_all[[effort_var]]))
-
 cat(sprintf(
     "  aligned site-years: %d  (harvested: %d, reference: %d)\n",
     nrow(env_all),
@@ -377,7 +383,7 @@ prep_cwm <- function(
     rel <- sweep(as.matrix(comm), 1, rowSums(comm), "/")
     cwm_raw <- rel %*% tr
     # drop traits with (near) zero variance across site-years: no signal
-    # and they would break the Z-score / correlation-based RDA.
+    # and they would break the Z-score / correlation-based ordination.
     keep_tr <- apply(cwm_raw, 2, stats::sd) > nzv
     if (any(!keep_tr)) {
         cat(sprintf(
@@ -507,13 +513,13 @@ thin_rows <- function(grp, n = max_pts_display) {
     )
 }
 
-# Faceted ordination grid (Section 12), reusable across binning
+# Faceted ordination grid (Section 10), reusable across binning
 # schemes. `sc` = severity class per rec_env row (controls =
 # ctrl_label); `pal` the named palette (non-control names set the row
 # order/bins). Grid = severity bin (rows) x time window (cols); the
 # uncut baseline is repeated in every panel; each group gets a
 # translucent 95% ellipse (robust type = "t") + centroid dot. Operates
-# on the FUNCTIONAL PCoA (rec_pcoa) built in Section 11 -- axes are
+# on the FUNCTIONAL PCoA (rec_pcoa) built in Section 9 -- axes are
 # functional-composition axes, not species axes.
 ord_grid_plot <- function(sc, pal, subtitle) {
     if (exists("rec_pcoa")) {
@@ -626,7 +632,7 @@ ord_grid_plot <- function(sc, pal, subtitle) {
 }
 
 # Functional-space area (SEAc) + full-space dispersion (betadisper) +
-# overlap-with-uncut vs time for one binning scheme (Section 13),
+# overlap-with-uncut vs time for one binning scheme (Section 11),
 # reusable so the SAME measures can be produced for different severity
 # bins. `sc` = severity class per rec_env row (controls = ctrl_label);
 # `pal` its palette; `tag` a filename suffix; `scheme` a subtitle
@@ -729,7 +735,7 @@ area_dispersion <- function(sc, pal, tag, scheme) {
     # the uncut functional envelope. Rising across windows = the
     # community moving back into the uncut trait cloud -- the location
     # analogue SEAc (size only) cannot show. Monte-Carlo estimate; block-
-    # bootstrap CIs with the baseline held fixed (as in Section 10).
+    # bootstrap CIs with the baseline held fixed (as in Section 8).
     r2_ell <- stats::qchisq(0.95, df = 2)
     mu_b <- colMeans(cp)
     S_b <- stats::cov(cp)
@@ -1047,12 +1053,22 @@ area_dispersion <- function(sc, pal, tag, scheme) {
         seac_base_upr,
         beta_base
     ))
-    invisible(area_tab)
+    # Return the per-cell table + baseline reference values so the
+    # manuscript-report section can quote them without re-loading.
+    invisible(list(
+        scheme = scheme,
+        area_tab = area_tab,
+        seac_base = seac_base,
+        seac_base_lwr = seac_base_lwr,
+        seac_base_upr = seac_base_upr,
+        beta_base = beta_base,
+        beta_base_se = beta_base_se
+    ))
 }
 section_msg(4, "Plot theme + helpers", "DONE")
 
-# 5. NMDS (unconstrained, Part A) ------------------------------------
-section_msg(5, "NMDS (Part A)", "START")
+# 5. NMDS (unconstrained) ------------------------------------
+section_msg(5, "NMDS", "START")
 # Unconstrained view of the dominant FUNCTIONAL gradient (standardized
 # CWM traits, Euclidean), with severity + time fitted post-hoc
 # (envfit). Harvested + reference site-years together, so the uncut
@@ -1155,126 +1171,12 @@ if (run_nmds) {
     )
     cat("  wrote functional NMDS figure + object\n")
 } else {
-    cat("  run_nmds = FALSE -> Part A skipped\n")
+    cat("  run_nmds = FALSE -> Section 5 (NMDS) skipped\n")
 }
-section_msg(5, "NMDS (Part A)", "DONE")
+section_msg(5, "NMDS", "DONE")
 
-# 6. Constrained RDA (Part B) ----------------------------------------
-section_msg(6, "Constrained RDA (Part B)", "START")
-# Constrain the CWM trait composition by severity * time, partialling
-# out survey effort (si_z) via Condition(). Because the traits are
-# Z-scored, this is a CORRELATION-based (standardized) RDA. anova.cca
-# tests each term with permutations RESTRICTED WITHIN harvest blocks;
-# RsquareAdj gives the adjusted share of FUNCTIONAL variation explained.
-if (run_rda) {
-    # Fit on ALL site-years: unharvested controls encoded as "fully
-    # recovered" (severity 0, time = max observed) so the biplot
-    # (Section 9) shows the uncut group as a FITTED ellipse.
-    is_ref <- env_all[[ref_flag]] == ref_level
-    env_rda_in <- env_all
-    max_time <- max(env_rda_in[[time_var]][!is_ref], na.rm = TRUE)
-    env_rda_in[[sev_var]][is_ref] <- 0
-    env_rda_in[[time_var]][is_ref] <- max_time
-    cat(sprintf(
-        "  encoded %d unharvested controls as severity 0 / time %.1f\n",
-        sum(is_ref),
-        max_time
-    ))
-
-    pc <- prep_cwm(comm_all, env_rda_in)
-    env_r <- pc$env
-    func <- pc$cwm
-
-    rda_form <- as.formula(paste0(
-        "func ~ ",
-        sev_var,
-        " * ",
-        time_var,
-        " + Condition(si_z)"
-    ))
-    rda_mod <- vegan::rda(rda_form, data = env_r)
-
-    r2 <- vegan::RsquareAdj(rda_mod)
-    cat(sprintf(
-        "  RDA constrained R2 = %.4f (adj = %.4f)\n",
-        r2$r.squared,
-        r2$adj.r.squared
-    ))
-    n_ax <- min(4, ncol(rda_mod$CCA$u))
-    print(summary(rda_mod)$cont$importance[, seq_len(n_ax)])
-
-    blk_r <- ifelse(
-        is.na(env_r[[group_var]]),
-        paste0("ctrl_", seq_len(nrow(env_r))),
-        as.character(env_r[[group_var]])
-    )
-    ctrl <- permute::how(nperm = n_perm, blocks = factor(blk_r))
-    rda_anova <- anova(rda_mod, by = "term", permutations = ctrl)
-    print(rda_anova)
-
-    # triplot: sites coloured by time-since-harvest, severity/time
-    # biplot arrows overlaid
-    sit <- as.data.frame(vegan::scores(rda_mod, display = "sites", scaling = 2))
-    names(sit) <- c("RDA1", "RDA2")
-    sit$time <- env_r[[time_var]]
-    sit_disp <- sit[thin_rows(env_r$sev_class), ]
-    bp <- as.data.frame(vegan::scores(rda_mod, display = "bp", scaling = 2))
-    names(bp) <- c("RDA1", "RDA2")
-    bp$term <- rownames(bp)
-    arr_scale <- 0.9 *
-        max(abs(sit$RDA1), abs(sit$RDA2)) /
-        max(abs(c(bp$RDA1, bp$RDA2)))
-
-    p_rda <- ggplot(sit, aes(RDA1, RDA2)) +
-        geom_point(
-            data = sit_disp,
-            aes(colour = time),
-            size = 0.5,
-            alpha = 0.4
-        ) +
-        scale_colour_viridis_c(name = "Years since\nharvest", option = "D") +
-        geom_segment(
-            data = bp,
-            aes(x = 0, y = 0, xend = RDA1 * arr_scale, yend = RDA2 * arr_scale),
-            arrow = arrow(length = unit(0.2, "cm")),
-            colour = "black",
-            inherit.aes = FALSE
-        ) +
-        geom_text(
-            data = bp,
-            aes(
-                x = RDA1 * arr_scale * 1.08,
-                y = RDA2 * arr_scale * 1.08,
-                label = term
-            ),
-            colour = "black",
-            size = 3,
-            inherit.aes = FALSE
-        ) +
-        labs(x = "RDA1", y = "RDA2") +
-        theme_ord
-
-    ggsave(
-        file.path(out_fig, paste0("func_rda_triplot_", Sys.Date(), ".png")),
-        p_rda,
-        width = 7,
-        height = 5,
-        dpi = 300
-    )
-    save(
-        rda_mod,
-        rda_anova,
-        r2,
-        file = file.path(out_data, paste0("func_rda_", Sys.Date(), ".rData"))
-    )
-    cat("  wrote functional RDA figure + object\n")
-} else {
-    cat("  run_rda = FALSE -> Part B skipped\n")
-}
-section_msg(6, "Constrained RDA (Part B)", "DONE")
-
-# 7. PERMANOVA + dispersion (Part C) ---------------------------------
-section_msg(7, "PERMANOVA + dispersion (Part C)", "START")
+# 6. PERMANOVA + dispersion ---------------------------------
+section_msg(6, "PERMANOVA + dispersion", "START")
 # adonis2 tests whether functional centroids differ along
 # severity * time; betadisper checks whether a significant result could
 # instead be driven by unequal within-group dispersion in trait space.
@@ -1348,12 +1250,12 @@ if (run_permanova) {
     )
     cat("  wrote functional PERMANOVA object\n")
 } else {
-    cat("  run_permanova = FALSE -> Part C skipped\n")
+    cat("  run_permanova = FALSE -> Section 6 (PERMANOVA) skipped\n")
 }
-section_msg(7, "PERMANOVA + dispersion (Part C)", "DONE")
+section_msg(6, "PERMANOVA + dispersion", "DONE")
 
-# 8. Trait-severity association (Part D) -----------------------------
-section_msg(8, "Trait-severity association (Part D)", "START")
+# 7. Trait-severity association -----------------------------
+section_msg(7, "Trait-severity association", "START")
 # The functional analogue of the species-script indicator-species
 # table: which TRAITS differ across the unharvested control + severity
 # bins? For each CWM trait, a Kruskal-Wallis test across the severity
@@ -1430,160 +1332,12 @@ if (run_assoc) {
         sum(assoc$p.adj <= 0.05, na.rm = TRUE)
     ))
 } else {
-    cat("  run_assoc = FALSE -> Part D skipped\n")
+    cat("  run_assoc = FALSE -> Section 7 (trait association) skipped\n")
 }
-section_msg(8, "Trait-severity association (Part D)", "DONE")
+section_msg(7, "Trait-severity association", "DONE")
 
-# 9. Functional biplot (trait vectors) -------------------------------
-section_msg(9, "Functional biplot (trait vectors)", "START")
-# The headline functional figure. Reuses the constrained RDA from
-# Section 6 (axes severity/time-constrained):
-#   - site scores grouped by severity class with 95% confidence
-#     ELLIPSES (the circles = functional communities),
-#   - unharvested controls are FITTED in the RDA (encoded as severity
-#     0 / max time), so the uncut group is a real ellipse,
-#   - TRAIT VECTORS (arrows) for the n_trait_label traits with the
-#     largest loadings, labelled at their RDA scores -- these name the
-#     diet / foraging / body-size axes that drive the separation
-#     (the functional counterpart to the species labels in the species
-#     biplot).
-# Uses ggrepel for non-overlapping labels if installed.
-n_trait_label <- 12 # top traits to draw as vectors (by |RDA score|)
-if (run_rda && exists("rda_mod")) {
-    sit <- as.data.frame(
-        vegan::scores(rda_mod, display = "sites", scaling = 2)
-    )
-    names(sit) <- c("RDA1", "RDA2")
-    sit$sev_class <- env_r$sev_class
-    sit <- sit[!is.na(sit$sev_class), ]
-    cat("  biplot site-years per class (harvested bins + control):\n")
-    print(table(sit$sev_class))
-    cls_freq <- table(sit$sev_class)
-    sit <- sit[order(-as.integer(cls_freq[as.character(sit$sev_class)])), ]
-
-    cent <- aggregate(cbind(RDA1, RDA2) ~ sev_class, data = sit, FUN = mean)
-
-    # trait (response) scores = loadings; keep the most extreme as vectors
-    tr_sc <- as.data.frame(
-        vegan::scores(rda_mod, display = "species", scaling = 2)
-    )
-    names(tr_sc) <- c("RDA1", "RDA2")
-    tr_sc$trait <- rownames(tr_sc)
-    tr_sc$mag <- sqrt(tr_sc$RDA1^2 + tr_sc$RDA2^2)
-    tr_top <- tr_sc[order(-tr_sc$mag), ][
-        seq_len(min(n_trait_label, nrow(tr_sc))),
-    ]
-    # scale arrows to the site-score cloud
-    tr_scale <- 0.9 *
-        max(abs(sit$RDA1), abs(sit$RDA2)) /
-        max(abs(c(tr_top$RDA1, tr_top$RDA2)))
-
-    sit_disp <- sit[thin_rows(sit$sev_class), ]
-
-    base_p <- ggplot(sit, aes(RDA1, RDA2, colour = sev_class)) +
-        geom_hline(yintercept = 0, colour = "grey85", linewidth = 0.3) +
-        geom_vline(xintercept = 0, colour = "grey85", linewidth = 0.3) +
-        geom_point(data = sit_disp, size = 0.4, alpha = 0.12) +
-        stat_ellipse(
-            aes(fill = sev_class),
-            geom = "polygon",
-            type = "t",
-            level = 0.95,
-            alpha = 0.15,
-            colour = NA
-        ) +
-        stat_ellipse(
-            aes(group = sev_class),
-            type = "t",
-            level = 0.95,
-            linewidth = 0.8
-        ) +
-        geom_point(
-            data = cent,
-            aes(RDA1, RDA2, fill = sev_class),
-            inherit.aes = FALSE,
-            shape = 21,
-            size = 3,
-            colour = "grey20",
-            stroke = 0.6
-        ) +
-        geom_segment(
-            data = tr_top,
-            aes(x = 0, y = 0, xend = RDA1 * tr_scale, yend = RDA2 * tr_scale),
-            inherit.aes = FALSE,
-            arrow = arrow(length = unit(0.18, "cm")),
-            colour = "grey25",
-            linewidth = 0.4
-        )
-
-    lab_aes <- aes(
-        x = RDA1 * tr_scale * 1.05,
-        y = RDA2 * tr_scale * 1.05,
-        label = trait
-    )
-    lab_layer <- if (requireNamespace("ggrepel", quietly = TRUE)) {
-        ggrepel::geom_text_repel(
-            data = tr_top,
-            mapping = lab_aes,
-            inherit.aes = FALSE,
-            size = 3,
-            colour = "grey20",
-            max.overlaps = Inf,
-            segment.colour = "grey80"
-        )
-    } else {
-        geom_text(
-            data = tr_top,
-            mapping = lab_aes,
-            inherit.aes = FALSE,
-            size = 3,
-            colour = "grey20",
-            vjust = -0.6
-        )
-    }
-
-    p_biplot <- base_p +
-        lab_layer +
-        scale_colour_manual(
-            values = sev_pal,
-            name = "Severity class\n(% dNBR)",
-            limits = names(sev_pal),
-            drop = FALSE,
-            na.translate = FALSE
-        ) +
-        scale_fill_manual(
-            values = sev_pal,
-            name = "Severity class\n(% dNBR)",
-            limits = names(sev_pal),
-            drop = FALSE,
-            na.translate = FALSE
-        ) +
-        labs(
-            x = "RDA1 (severity / time-constrained)",
-            y = "RDA2",
-            subtitle = paste(
-                "Filled 95% CI ellipses + centroids per group (unharvested",
-                "control fitted as severity 0 / max time + dNBR bins); arrows =",
-                "trait loadings"
-            )
-        ) +
-        theme_ord
-
-    ggsave(
-        file.path(out_fig, paste0("func_severity_biplot_", Sys.Date(), ".png")),
-        p_biplot,
-        width = 7.5,
-        height = 5.5,
-        dpi = 300
-    )
-    cat("  wrote functional severity biplot\n")
-} else {
-    cat("  need run_rda = TRUE (rda_mod in memory) -> biplot skipped\n")
-}
-section_msg(9, "Functional biplot (trait vectors)", "DONE")
-
-# 10. Functional recovery trajectory (distance-to-baseline) ----------
-section_msg(10, "Recovery trajectory (distance-to-baseline)", "START")
+# 8. Functional recovery trajectory (distance-to-baseline) ----------
+section_msg(8, "Recovery trajectory (distance-to-baseline)", "START")
 # Functional analogue of the recovery curves in 6_validation.R: for
 # each time window (5-yr bins) and severity class, HOW FUNCTIONALLY
 # DISSIMILAR is the post-harvest community from the UNHARVESTED
@@ -1600,7 +1354,7 @@ section_msg(10, "Recovery trajectory (distance-to-baseline)", "START")
 #   mirroring 6_validation.R. Cells with < rec_min_cell site-years are
 #   dropped.
 if (run_recovery) {
-    # Shared functional distance for Sections 10-13 (standardized CWM,
+    # Shared functional distance for the recovery views (standardized CWM,
     # Euclidean). Computed once and reused.
     rec_pc <- prep_cwm(comm_all, env_all)
     rec_env <- rec_pc$env
@@ -1762,13 +1516,13 @@ if (run_recovery) {
     )
     cat("  wrote functional recovery-trajectory figure + object\n")
 } else {
-    cat("  run_recovery = FALSE -> Section 10 skipped\n")
+    cat("  run_recovery = FALSE -> Section 8 skipped\n")
 }
-section_msg(10, "Recovery trajectory (distance-to-baseline)", "DONE")
+section_msg(8, "Recovery trajectory (distance-to-baseline)", "DONE")
 
-# 11. Centroid trajectories in shared functional PCoA ----------------
-section_msg(11, "Centroid trajectories (shared PCoA)", "START")
-# The legible visual companion to Section 10. ONE ordination (PCoA on
+# 9. Centroid trajectories in shared functional PCoA ----------------
+section_msg(9, "Centroid trajectories (shared PCoA)", "START")
+# The legible visual companion to Section 8. ONE ordination (PCoA on
 # the same functional distances, so axes are SHARED). Plot only each
 # severity class's CENTROID per time window, connected by arrows in
 # time order (early -> late). Functional recovery reads as a path
@@ -1968,13 +1722,13 @@ if (run_recovery && exists("rec_D")) {
     )
     cat("  wrote functional centroid-trajectory ordination\n")
 } else {
-    cat("  need run_recovery = TRUE (rec_D in memory) -> Section 11 skipped\n")
+    cat("  need run_recovery = TRUE (rec_D in memory) -> Section 9 skipped\n")
 }
-section_msg(11, "Centroid trajectories (shared PCoA)", "DONE")
+section_msg(9, "Centroid trajectories (shared PCoA)", "DONE")
 
-# 12. Faceted ordination grids (severity x time) --------------------
-section_msg(12, "Faceted ordination grids (severity x time)", "START")
-# Small-multiples companion to Sections 10-11 on the SAME shared
+# 10. Faceted ordination grids (severity x time) --------------------
+section_msg(10, "Faceted ordination grids (severity x time)", "START")
+# Small-multiples companion to Sections 8-9 on the SAME shared
 # functional PCoA axes. GRID: one ROW per severity bin, one COLUMN per
 # time window; the uncut baseline cloud repeated in EVERY panel (green)
 # as the fixed reference. Read ACROSS a row for a bin's functional
@@ -2055,12 +1809,12 @@ if (run_recovery && exists("rec_D")) {
     )
     cat("  wrote functional ordination grids (quantile + fixed bins)\n")
 } else {
-    cat("  need run_recovery = TRUE (rec_D in memory) -> Section 12 skipped\n")
+    cat("  need run_recovery = TRUE (rec_D in memory) -> Section 10 skipped\n")
 }
-section_msg(12, "Faceted ordination grids (severity x time)", "DONE")
+section_msg(10, "Faceted ordination grids (severity x time)", "DONE")
 
-# 13. Functional area & dispersion vs time ---------------------------
-section_msg(13, "Functional area & dispersion (SEAc + betadisper)", "START")
+# 11. Functional area & dispersion vs time ---------------------------
+section_msg(11, "Functional area & dispersion (SEAc + betadisper)", "START")
 # QUANTITATIVE companion to the ordination grids: three complementary
 # measures of how much functional space each severity class occupies
 # per time window, and whether it changes with recovery.
@@ -2086,7 +1840,8 @@ if (run_recovery && exists("rec_D")) {
         )
     }
 
-    area_dispersion(rec_env$sev_class, sev_pal, "", "quantile bins")
+    # Captured so the report section (Section 13) can quote baselines.
+    area_res <- area_dispersion(rec_env$sev_class, sev_pal, "", "quantile bins")
 
     fx_labels <- c("0-20", "20-40", "40-60", "60-80", "80-100")
     fx_class <- as.character(cut(
@@ -2113,12 +1868,12 @@ if (run_recovery && exists("rec_D")) {
 
     cat("  wrote functional area/dispersion figures + tables\n")
 } else {
-    cat("  need run_recovery = TRUE (rec_D in memory) -> Section 13 skipped\n")
+    cat("  need run_recovery = TRUE (rec_D in memory) -> Section 11 skipped\n")
 }
-section_msg(13, "Functional area & dispersion (SEAc + betadisper)", "DONE")
+section_msg(11, "Functional area & dispersion (SEAc + betadisper)", "DONE")
 
-# 14. Principal Response Curves (PRC, formal) ------------------------
-section_msg(14, "Principal Response Curves (PRC)", "START")
+# 12. Principal Response Curves (PRC, formal) ------------------------
+section_msg(12, "Principal Response Curves (PRC)", "START")
 # The publication-standard, INFERENTIAL version of the recovery
 # question, on the CWM traits: PRC is an RDA of trait composition on
 # treatment x time that PARTIALS OUT the overall temporal trend, so
@@ -2272,14 +2027,308 @@ if (run_recovery && exists("rec_pc")) {
     )
     cat("  wrote functional PRC figure + object\n")
 } else {
-    cat("  need run_recovery = TRUE (rec_pc in memory) -> Section 14 skipped\n")
+    cat("  need run_recovery = TRUE (rec_pc in memory) -> Section 12 skipped\n")
 }
-section_msg(14, "Principal Response Curves (PRC)", "DONE")
+section_msg(12, "Principal Response Curves (PRC)", "DONE")
 
-# 15. Session info ---------------------------------------------------
-section_msg(15, "Session info", "START")
+# 13. Manuscript results (markdown) ---------------------------------
+section_msg(13, "Manuscript results (markdown)", "START")
+# Splices the numeric FUNCTIONAL results from the sections above into
+# manuscript-ready markdown prose, with links to the corresponding
+# figures, and writes one .md file to out_data. Reads the IN-MEMORY
+# objects produced above (nmds/ef, permanova/permanova_class/disp_test,
+# assoc, baseline_obs, prc_anova/sp_df, area_res, rec_pct), each guarded
+# by exists() so a partial run degrades gracefully. Functional twin of
+# the report section in 8_community_ordination.R.
+if (run_report) {
+    d_tag <- Sys.Date()
+
+    ## helpers ----
+    fmt_p <- function(p) {
+        if (length(p) == 0 || is.na(p)) {
+            "NA"
+        } else if (p < 0.001) {
+            "< 0.001"
+        } else {
+            sprintf("%.3f", p)
+        }
+    }
+    col_val <- function(df, tries, row = 1) {
+        for (cn in tries) if (cn %in% names(df)) return(df[[cn]][row])
+        NA_real_
+    }
+    adonis_term <- function(tab, term) {
+        i <- which(rownames(tab) == term)
+        if (!length(i)) {
+            return(list(r2 = NA_real_, F = NA_real_, p = NA_real_))
+        }
+        list(
+            r2 = col_val(tab, "R2", i),
+            F = col_val(tab, c("F", "F.Model"), i),
+            p = col_val(tab, "Pr(>F)", i)
+        )
+    }
+    md_tab <- function(df, digits = 3) {
+        if (is.null(df) || nrow(df) == 0) {
+            return("_(no rows)_")
+        }
+        fmt <- function(x) {
+            if (is.numeric(x)) {
+                formatC(x, digits = digits, format = "f")
+            } else {
+                as.character(x)
+            }
+        }
+        body <- as.data.frame(lapply(df, fmt), stringsAsFactors = FALSE)
+        cols <- colnames(df)
+        c(
+            paste0("| ", paste(cols, collapse = " | "), " |"),
+            paste0("| ", paste(rep("---", length(cols)), collapse = " | "), " |"),
+            vapply(
+                seq_len(nrow(body)),
+                function(i) {
+                    paste0("| ", paste(body[i, ], collapse = " | "), " |")
+                },
+                character(1)
+            )
+        )
+    }
+    fig_link <- function(fname, cap) {
+        p <- file.path(out_fig, paste0(fname, "_", d_tag, ".png"))
+        if (file.exists(p)) {
+            sprintf("![%s](%s)", cap, p)
+        } else {
+            sprintf("_(figure not written: %s)_", p)
+        }
+    }
+    join_and <- function(x) {
+        x <- x[nzchar(x)]
+        if (length(x) == 0) {
+            ""
+        } else if (length(x) == 1) {
+            x
+        } else if (length(x) == 2) {
+            paste(x, collapse = " and ")
+        } else {
+            paste0(paste(x[-length(x)], collapse = ", "), ", and ", x[length(x)])
+        }
+    }
+
+    rep_md <- c(
+        "# Bird functional composition (CWM traits) -- results",
+        sprintf(
+            "_Auto-generated %s by 9_functional_ordination.R (%d quantile severity bins + unharvested control). Numbers are spliced from the section outputs; verify against the console diagnostics before submission._",
+            d_tag,
+            length(setdiff(names(sev_pal), ctrl_label))
+        )
+    )
+    add <- function(...) rep_md <<- c(rep_md, "", ...)
+
+    ## 1. Functional response to severity and time ----
+    p1 <- character()
+    if (exists("nmds") && exists("ef")) {
+        sev_r <- tryCatch(ef$vectors$r[[sev_var]], error = function(e) NA_real_)
+        sev_p <- tryCatch(ef$vectors$pvals[[sev_var]], error = function(e) NA_real_)
+        tim_r <- tryCatch(ef$vectors$r[[time_var]], error = function(e) NA_real_)
+        tim_p <- tryCatch(ef$vectors$pvals[[time_var]], error = function(e) NA_real_)
+        p1 <- c(p1, sprintf(
+            paste0(
+                "Unconstrained ordination (NMDS on the standardized ",
+                "community-weighted-mean trait matrix; stress = %.3f) ",
+                "recovered a dominant functional gradient. Fitted post ",
+                "hoc, both harvest severity (*r*^2 = %.2f, *p* = %s) and ",
+                "time since harvest (*r*^2 = %.2f, *p* = %s) were ",
+                "associated with the trait ordination."
+            ),
+            nmds$stress, sev_r, fmt_p(sev_p), tim_r, fmt_p(tim_p)
+        ))
+    }
+    if (exists("permanova")) {
+        st <- adonis_term(permanova, sev_var)
+        tt <- adonis_term(permanova, time_var)
+        it <- adonis_term(permanova, paste0(sev_var, ":", time_var))
+        p1 <- c(p1, sprintf(
+            paste0(
+                "PERMANOVA (adonis2, permutations restricted within ",
+                "harvest blocks) confirmed that trait composition tracked ",
+                "harvest severity and successional time: severity (R^2 = ",
+                "%.3f, *p* = %s), time (R^2 = %.3f, *p* = %s), and their ",
+                "interaction (R^2 = %.3f, *p* = %s)."
+            ),
+            st$r2, fmt_p(st$p), tt$r2, fmt_p(tt$p), it$r2, fmt_p(it$p)
+        ))
+    }
+    if (exists("permanova_class")) {
+        ct <- adonis_term(permanova_class, "sev_class")
+        bpiece <- ""
+        if (exists("disp_test")) {
+            bF <- col_val(disp_test, c("F value", "F"))
+            bP <- col_val(disp_test, "Pr(>F)")
+            bpiece <- sprintf(
+                paste0(
+                    " Multivariate dispersion also differed among the ",
+                    "groups (betadisper *F* = %.2f, *p* = %s), so the group ",
+                    "difference reflects trait composition and/or ",
+                    "heterogeneity, not location alone."
+                ),
+                bF, fmt_p(bP)
+            )
+        }
+        p1 <- c(p1, sprintf(
+            paste0(
+                "Unharvested stands differed functionally from the ",
+                "harvested severity classes (severity-class PERMANOVA R^2 ",
+                "= %.3f, *p* = %s).%s"
+            ),
+            ct$r2, fmt_p(ct$p), bpiece
+        ))
+    }
+    if (length(p1)) {
+        add(
+            "## Functional response to harvest severity and time",
+            paste(p1, collapse = " "),
+            "",
+            fig_link("func_nmds_severity", "NMDS of CWM trait composition, coloured by severity class (green = unharvested).")
+        )
+    }
+
+    ## 2. Functional recovery + PRC ----
+    p2 <- character()
+    if (exists("baseline_obs")) {
+        p2 <- c(p2, sprintf(
+            paste0(
+                "Mean functional distance (standardized-Euclidean on the ",
+                "CWM traits) of each severity class to the unharvested ",
+                "baseline is shown across 5-year windows since harvest. The ",
+                "within-control baseline distance was %.3f%s; a class whose ",
+                "trajectory declines into this band has recovered toward ",
+                "the uncut trait syndrome, whereas a line that stays above ",
+                "it marks a persistently altered syndrome."
+            ),
+            baseline_obs,
+            if (exists("baseline_lwr") && exists("baseline_upr")) {
+                sprintf(" [%.3f, %.3f]", baseline_lwr, baseline_upr)
+            } else {
+                ""
+            }
+        ))
+    }
+    if (exists("prc_anova") && exists("sp_df")) {
+        prc_p <- tryCatch(col_val(prc_anova, "Pr(>F)"), error = function(e) NA_real_)
+        vm <- tryCatch(prc_anova$Variance[1], error = function(e) NA_real_)
+        vr <- tryCatch(prc_anova$Variance[2], error = function(e) NA_real_)
+        pct_expl <- if (is.na(vm) || is.na(vr)) NA_real_ else 100 * vm / (vm + vr)
+        wcol <- if ("trait" %in% names(sp_df)) "trait" else "species"
+        ord <- order(-sp_df$weight)
+        top_pos <- head(sp_df[[wcol]][ord], 3)
+        top_neg <- head(sp_df[[wcol]][rev(ord)], 3)
+        p2 <- c(p2, sprintf(
+            paste0(
+                "Principal Response Curves (PRC), the constrained ",
+                "deviation-from-control view, were significant overall ",
+                "(permutation *p* = %s; treatment x time explained %.1f%% ",
+                "of the fitted variation). Traits loading most positively ",
+                "on the response were %s; those loading most negatively ",
+                "were %s. NOTE the PRC permutation *p* is approximate ",
+                "(controls are distributed across windows as a time-",
+                "invariant baseline); lead with the curve shapes."
+            ),
+            fmt_p(prc_p), pct_expl,
+            join_and(top_pos), join_and(top_neg)
+        ))
+    }
+    if (length(p2)) {
+        add(
+            "## Functional recovery toward the unharvested baseline",
+            paste(p2, collapse = " "),
+            "",
+            fig_link("func_recovery_trajectory", "Functional distance-to-baseline trajectory per severity class (dashed line/band = within-control baseline)."),
+            "",
+            fig_link("func_recovery_centroid_traj", "Centroid trajectories in shared functional PCoA space (star = uncut baseline centroid)."),
+            "",
+            fig_link("func_recovery_ordination_grid", "Faceted functional ordination grid (severity bin x time window; green = uncut baseline in every panel)."),
+            "",
+            fig_link("func_recovery_prc", "Principal Response Curves: functional deviation from the unharvested control over time, with trait weights.")
+        )
+    }
+
+    ## 3. Functional area & dispersion ----
+    if (exists("area_res")) {
+        pct_2ax <- if (exists("rec_pct")) round(sum(rec_pct)) else NA
+        p3 <- sprintf(
+            paste0(
+                "Functional area (SEAc, the small-sample-corrected ",
+                "standard ellipse area on functional PCoA axes 1-2) and ",
+                "full-space dispersion (betadisper mean distance to ",
+                "centroid) are reported per severity class over time. The ",
+                "unharvested-baseline SEAc was %.3f and its mean distance-",
+                "to-centroid %.3f. %sAny claim about functional area/",
+                "heterogeneity changing with recovery should be anchored on ",
+                "the betadisper (full-space) panel, with SEAc and the ",
+                "ellipse-overlap panel read as illustration."
+            ),
+            area_res$seac_base, area_res$beta_base,
+            if (!is.na(pct_2ax)) {
+                sprintf(
+                    "Because SEAc uses only the first two ordination axes (~%d%% of the total functional variation), ",
+                    pct_2ax
+                )
+            } else {
+                "Because SEAc uses only the first two ordination axes, "
+            }
+        )
+        add(
+            "## Functional area and dispersion",
+            p3,
+            "",
+            fig_link("func_seac", "SEAc (2-axis ellipse area) vs time, per severity class."),
+            "",
+            fig_link("func_betadisper", "betadisper full-space functional dispersion vs time (the dimension-complete anchor).")
+        )
+    }
+
+    ## 4. Trait-severity association ----
+    if (exists("assoc") && nrow(assoc) > 0) {
+        sig_col <- if ("p.adj" %in% names(assoc)) "p.adj" else "p.value"
+        n_sig <- sum(assoc[[sig_col]] <= 0.05, na.rm = TRUE)
+        keep <- intersect(
+            c("trait", "H", "epsilon2", "p.value", "p.adj"),
+            names(assoc)
+        )
+        assoc_show <- head(assoc[, keep, drop = FALSE], 15)
+        add(
+            "## Trait-severity association",
+            sprintf(
+                paste0(
+                    "Kruskal-Wallis tests of each CWM trait across the ",
+                    "severity classes (control + bins) identified %d traits ",
+                    "significantly associated (%s <= 0.05) with severity ",
+                    "(ranked by epsilon^2 effect size below; full table in ",
+                    "func_trait_assoc_%s.csv)."
+                ),
+                n_sig, sig_col, d_tag
+            ),
+            "",
+            md_tab(assoc_show, digits = 3)
+        )
+    }
+
+    ## write ----
+    rep_file <- file.path(
+        out_data,
+        paste0("manuscript_results_functional_", d_tag, ".md")
+    )
+    writeLines(rep_md, rep_file)
+    cat("  wrote manuscript results to", rep_file, "\n")
+} else {
+    cat("  run_report = FALSE -> Section 13 skipped\n")
+}
+section_msg(13, "Manuscript results (markdown)", "DONE")
+
+# 14. Session info ---------------------------------------------------
+section_msg(14, "Session info", "START")
 sessionInfo()
-section_msg(15, "Session info", "DONE")
+section_msg(14, "Session info", "DONE")
 
 # ====================================================================
 # REPORTING CHECKLIST (functional / CWM-trait twin of the species
@@ -2290,50 +2339,40 @@ section_msg(15, "Session info", "DONE")
 #     standardized-Euclidean distance -- the same CWM footing as the
 #     FD metrics in 1_birdData.Rmd. Note near-constant traits (e.g.
 #     fish/pelagic for boreal birds) were dropped (Section 3 log).
-#   - Part A (NMDS): stress + envfit R2/p for severity and time on the
-#     functional axes; whether harvested trait syndromes occupy
+#   - NMDS (Section 5): stress + envfit R2/p for severity and time on
+#     the functional axes; whether harvested trait syndromes occupy
 #     distinct ordination space from uncut stands.
-#   - Part B (RDA): adjusted R2 (share of FUNCTIONAL variation explained
-#     by severity * time after removing effort) + term-wise anova. A
-#     significant severity:time term = trait composition responds to
-#     severity differently across successional age (functional analogue
-#     of the GLMM interaction).
-#   - Part C (PERMANOVA): (1) harvested-only severity * time and (2) the
-#     control-vs-bins test on functional distances; ALWAYS report
+#   - PERMANOVA (Section 6): (1) harvested-only severity * time and (2)
+#     the control-vs-bins test on functional distances; ALWAYS report
 #     betadisper alongside (a significant group effect with significant
 #     dispersion = "trait composition differs in location AND/OR
 #     dispersion").
-#   - Part D (trait association): the ranked Kruskal-Wallis table names
-#     which TRAITS (diet / stratum / body size) most separate the
+#   - Trait association (Section 7): the ranked Kruskal-Wallis table
+#     names which TRAITS (diet / stratum / body size) most separate the
 #     severity classes -- the concrete functional-composition result,
 #     the analogue of the species indicator table.
-#   - Functional biplot (Section 9): severity-class 95% ellipses over
-#     RDA site scores with the top TRAIT LOADINGS as labelled vectors;
-#     the uncut group is a FITTED ellipse (severity 0 / max time) --
-#     STATE this encoding. Overlapping ellipses = graded functional
-#     turnover; separated ellipses = distinct trait syndromes. Cross-
-#     check the arrow directions against Part D.
-#   - Recovery trajectory (Section 10): mean functional distance of each
+#   - Recovery trajectory (Section 8): mean functional distance of each
 #     severity class to the uncut baseline over 5-yr windows (block-
 #     bootstrap CIs). Decline toward the within-control band = functional
 #     recovery; a persistent gap = a durably altered trait syndrome.
 #     Contrast with the SPECIES trajectory: species may stay distinct
 #     while function recovers (redundancy), or vice versa.
-#   - Centroid trajectories (Section 11) + faceted grid (Section 12):
+#   - Centroid trajectories (Section 9) + faceted grid (Section 10):
 #     shared-axis functional PCoA; paths / panels head toward the uncut
 #     star = functional recovery.
-#   - Functional area / dispersion (Section 13): SEAc (2-axis) for the
+#   - Functional area / dispersion (Section 11): SEAc (2-axis) for the
 #     picture, but ANCHOR "functional heterogeneity shrinks/grows with
 #     recovery" on the betadisper (full standardized-trait space) panel.
 #     The overlap panel (0-1) is the LOCATION/recovery read (rising =
 #     class moving back inside the uncut functional envelope). Treat the
-#     2-axis measures as pictures; cross-check Section 10 + PRC.
-#   - PRC (Section 14): each class's functional deviation from the uncut
+#     2-axis measures as pictures; cross-check Section 8 + PRC.
+#   - PRC (Section 12): each class's functional deviation from the uncut
 #     control through time with a TRAIT-weight axis. Report curve shapes
 #     (which classes deviate, whether they trend back to 0 = recovery)
 #     and the top trait weights. CAVEAT: controls distributed across
 #     windows; permutation p is APPROXIMATE -- lead with the curves.
-#   - EFFORT & GRAIN: CWM used relative abundance; RDA partialled out
-#     survey effort; CWM grain = abundance summed per SS x survey_year,
-#     identical to the species matrix and the FD metrics.
+#   - EFFORT & GRAIN: CWM used RELATIVE abundance (how effort is
+#     handled; no Condition() partialling in this script); CWM grain =
+#     abundance summed per SS x survey_year, identical to the species
+#     matrix and the FD metrics.
 # ====================================================================
