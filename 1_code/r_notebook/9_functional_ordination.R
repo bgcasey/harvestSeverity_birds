@@ -42,6 +42,8 @@
 #         dispersion + ellipse overlap.
 #     12. PRC (Principal Response Curves): trait-syndrome deviation-
 #         from-control over time + driver traits.
+#     13. Manuscript-ready markdown report of the above (prose with the
+#         spliced numbers + links to the figures), gated by run_report.
 #
 # WHY CWM + STANDARDIZED EUCLIDEAN (not Hellinger / Bray-Curtis)
 #   The species script uses Hellinger/Bray-Curtis because a site x
@@ -2262,7 +2264,7 @@ if (run_report) {
                 "full-space dispersion (betadisper mean distance to ",
                 "centroid) are reported per severity class over time. The ",
                 "unharvested-baseline SEAc was %.3f and its mean distance-",
-                "to-centroid %.3f. %sAny claim about functional area/",
+                "to-centroid %.3f. %sany claim about functional area/",
                 "heterogeneity changing with recovery should be anchored on ",
                 "the betadisper (full-space) panel, with SEAc and the ",
                 "ellipse-overlap panel read as illustration."
