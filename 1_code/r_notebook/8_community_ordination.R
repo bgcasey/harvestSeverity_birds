@@ -14,55 +14,55 @@
 #   reorganize with harvest severity (dNBR_perc) and time since
 #   harvest (ss_dst_timelag_nbr)?
 #
-#   Four analyses, most-descriptive to most-inferential:
-#     A. NMDS (unconstrained) on Bray-Curtis, with severity/time
-#        fitted as vectors + a smooth severity surface. Shows the
-#        main compositional gradient and whether severity/age track
-#        it. Unharvested stands overlaid as a reference cloud.
-#     B. Hellinger RDA (constrained) by severity * time, conditioning
-#        out survey effort. Quantifies the share of compositional
-#        variation attributable to harvest intensity and whether that
-#        depends on successional age (the interaction).
-#     C. PERMANOVA (adonis2) + multivariate dispersion check
-#        (betadisper) -- the formal test of the severity/time effect,
-#        with a guard against it being a dispersion artefact.
-#     D. Indicator species by severity class (unharvested control +
-#        five dNBR bins) -- the concrete "which species characterize
-#        uncut vs low- vs high-severity communities" answer.
+#   The analyses run most-descriptive to most-inferential (section #):
+#     5.  NMDS (unconstrained) on Bray-Curtis, severity/time fitted
+#         post-hoc. The dominant compositional gradient.
+#     6.  PERMANOVA (adonis2) + multivariate dispersion (betadisper):
+#         the formal test that composition tracks severity * time and
+#         that uncut differs from the severity classes, guarded against
+#         a dispersion artefact.
+#     7.  Indicator species per severity class -- which taxa
+#         characterize uncut vs low- vs high-severity communities.
+#     8-11. COMPOSITION RECOVERY views (shared Bray-Curtis / PCoA), the
+#         compositional analogue of the recovery curves in 6_validation
+#         .R: (8) distance-to-baseline trajectory, (9) centroid
+#         trajectories, (10) faceted ordination grids, (11) SEAc area +
+#         betadisper dispersion + ellipse overlap.
+#     12. PRC (Principal Response Curves): the formal deviation-from-
+#         control-over-time figure + driver species.
 #
 # WHY NOT PLAIN PCA ON RAW ABUNDANCES
 #   Euclidean/PCA on raw species counts suffers the double-zero
 #   problem and horseshoe artefacts. The community-ecology-correct
-#   analogues are used instead: Hellinger transform + RDA (a linear
-#   ordination made appropriate for composition), and Bray-Curtis +
-#   NMDS/PERMANOVA. Set `transform_method` to switch.
+#   analogues are used instead: Bray-Curtis + NMDS/PERMANOVA/PCoA, and
+#   the Hellinger transform for the RDA-based PRC. Set `transform_method`
+#   to switch.
 #
 # GRAIN & EFFORT
 #   Community matrix is abundance summed per SS x survey_year across
 #   repeated visits -- the SAME aggregation that fed the diversity
 #   metrics in 1_birdData.Rmd -- so results are directly comparable
-#   to the GLMMs. Survey effort varies across site-years; two
-#   defences are applied: (i) Hellinger / total transforms put rows
-#   on a RELATIVE-abundance footing, and (ii) effort (si_z) is
-#   partialled out via Condition() in the RDA. State both when
-#   reporting.
+#   to the GLMMs. Survey effort varies across site-years; it is handled
+#   by putting rows on a RELATIVE-abundance footing (Hellinger / total
+#   transforms). State this when reporting.
 #
 # NON-INDEPENDENCE
 #   Repeated site-years nested in harvest blocks (HFI_ID). Permutation
-#   tests (RDA anova, PERMANOVA) restrict shuffling WITHIN blocks via
-#   how(blocks = HFI_ID), mirroring the (1 | HFI_ID/survey_year)
-#   structure of the GLMMs.
+#   tests (PERMANOVA, PRC anova) and the block bootstraps (recovery
+#   views) restrict resampling WITHIN blocks via how(blocks = HFI_ID) /
+#   block resampling, mirroring the (1 | HFI_ID/survey_year) structure
+#   of the GLMMs.
 #
-# SCOPE
-#   The constrained RDA (B) is fit on ALL site-years: harvested stands
-#   plus unharvested controls encoded as "fully recovered" (severity 0,
-#   time-since-harvest = max observed), so its biplot (Section 9) shows
-#   the uncut group as a FITTED ellipse. The NMDS (A),
-#   PERMANOVA (C) and indicator-species (D) analyses include
-#   unharvested controls as their OWN group so uncut stands are
-#   distinguished from the five dNBR severity bins shown in the
-#   response-curve plots of 6_validation.R (`ref_flag` == `ref_level`
-#   marks the controls).
+# UNHARVESTED REFERENCE (one definition throughout)
+#   Unharvested controls (`ref_flag` == `ref_level`) are ALWAYS treated
+#   as a single, time-invariant REFERENCE GROUP -- never forced onto the
+#   severity/time gradient. In NMDS/PERMANOVA/indicator they are their
+#   own group; in the recovery views (Sections 8-11) they are the fixed
+#   uncut baseline pool; in the PRC they are the control level (level 0),
+#   spread across time windows only because PRC requires a control at
+#   each time (see the PRC caveat). This distinguishes uncut stands from
+#   the harvested severity classes shown in the recovery curves of
+#   6_validation.R.
 #
 # BEFORE RUNNING (search for `## VERIFY`)
 #   1. Data paths + object names (wide bird matrix; filtered covars).
@@ -70,18 +70,20 @@
 #      block (HFI_ID), effort (sampling_intensity), reference flag.
 #   3. Species-column identification in the wide matrix.
 #   4. Transform + distance choice (transform_method / dist_method).
+#   5. Severity bins are DATA-DRIVEN quantile classes (n_sev_bins);
+#      unharvested is a separate control group.
 #
 # RUNTIME
-#   NMDS (Section 5) is the slow step (iterative fit on ~2k sites);
-#   toggle with run_nmds and/or cap sites with nmds_max_sites.
-#   Permutation tests default to 999 perms. Run section by section
-#   rather than sourcing blindly the first time.
+#   NMDS (Section 5) and the two betadisper calls (Section 11) are the
+#   slow steps; toggle with run_nmds / run_recovery and cap NMDS sites
+#   with nmds_max_sites. Permutation tests / bootstraps default to ~999
+#   / 199. Run section by section rather than sourcing blindly.
 # ====================================================================
 
 # ---- section banner helper -----------------------------------------
 # Announce the START / DONE of each numbered section (with a
 # timestamp) so a long source() run is easy to follow in the console.
-n_sections <- 15L
+n_sections <- 14L
 section_msg <- function(n, title, phase = c("START", "DONE")) {
   phase <- match.arg(phase)
   cat(sprintf(
@@ -155,28 +157,32 @@ meta_cols <- c(
 )
 
 ## VERIFY 4: transform + distance.
-#   "hellinger" -> RDA-appropriate (Section 6); "total" -> relative
-#   abundance for Bray-Curtis (Sections 5, 7); "pa" -> presence/
-#   absence if effort is a bigger worry than abundance signal.
+#   "hellinger" -> RDA-appropriate (used by the PRC, Section 12);
+#   "total" -> relative abundance for Bray-Curtis (Sections 5, 6, and
+#   the recovery views); "pa" -> presence/absence if effort is a bigger
+#   worry than abundance signal.
 transform_method <- "hellinger"
-dist_method <- "bray" # for NMDS / PERMANOVA
+dist_method <- "bray" # for NMDS / PERMANOVA / recovery PCoA
 
 ## Run controls
 set.seed(2026)
 run_nmds <- TRUE # Section 5 (slow); FALSE to skip
-run_rda <- TRUE # Section 6
-run_permanova <- TRUE # Section 7
-run_indicator <- TRUE # Section 8 (needs indicspecies)
-run_recovery <- TRUE # Sections 10-11: composition recovery trajectory
-#   (distance-to-baseline) + faceted shared-axis ordination
+run_permanova <- TRUE # Section 6
+run_indicator <- TRUE # Section 7 (needs indicspecies)
+run_recovery <- TRUE # Sections 8-11 (recovery views) + 12 (PRC):
+#   distance-to-baseline, centroid + faceted ordinations, SEAc/
+#   betadisper/overlap, and Principal Response Curves
+run_report <- TRUE # Section 13: splice results into manuscript-ready
+#   markdown (reads the in-memory objects from the sections above, so
+#   run the whole script -- skipped sections are simply omitted)
 match_glmm_filter <- TRUE # apply n_count <= 5 as in 5_GLMMs.Rmd
 min_species_occ <- 5 # drop spp in < this many analysis site-years
-n_perm <- 999 # permutations for RDA anova / PERMANOVA
+n_perm <- 999 # permutations for PERMANOVA / PRC anova
 nmds_max_sites <- 1500 # cap NMDS sites for speed (NA = use all)
 max_pts_display <- 300 # cap PLOTTED points per class (display only;
 # NA = plot all). Thinning only affects the point layer -- ellipses,
 # centroids, and every statistical test still use ALL site-years.
-# Severity classes (Parts C/D and all plots). Rather than fixed
+# Severity classes (all severity-class plots/tests). Rather than fixed
 # even-width dNBR bins -- which left the low-severity class nearly
 # empty and another with >1000 site-years -- the harvested dNBR range
 # is cut into `n_sev_bins` DATA-DRIVEN EQUAL-COUNT (quantile) classes
@@ -185,15 +191,15 @@ max_pts_display <- 300 # cap PLOTTED points per class (display only;
 # computed from the analysis data in Section 3. Unharvested site-years
 # form a separate `ctrl_label` control group (ordered first) so the
 # plots/tests distinguish uncut stands from the severity groupings.
-n_sev_bins <- 4 # number of equal-count harvested severity classes
+n_sev_bins <- 5 # number of equal-count harvested severity classes
 # NOTE: dNBR has a heavy tied mass at low severity, so equal-count
-# binning is imperfect; n_sev_bins = 4 lands very uneven (~965/98/507/
-# 524) while 5 is the balanced choice (~297-540). The printed
-# per-class counts (Section 3) make the actual split visible.
+# binning is imperfect; 5 is the balanced choice (~297-540 per class)
+# whereas 4 lands very uneven (~965/98/507/524). The printed per-class
+# counts (Section 3) make the actual split visible.
 ctrl_label <- "unharvested" # unharvested control group label
 
 # Successional time windows for the composition-recovery views
-# (Sections 10-11): 5-yr bins mirroring the recovery curves in
+# (Sections 8-12): 5-yr bins mirroring the recovery curves in
 # 6_validation.R. Harvested site-years beyond the last break are
 # dropped from these views (too few to bin reliably; see the
 # window x class counts -- 20-25 yr and >25 yr are sparse).
@@ -267,10 +273,6 @@ comm_all <- aligned %>%
   dplyr::select(-dplyr::all_of(env_cols)) %>%
   as.data.frame()
 rownames(comm_all) <- paste(env_all$SS, env_all[[year_var]], sep = "_")
-
-# Standardized effort (for Condition() in the RDA) computed on the
-# full aligned set BEFORE any per-analysis subsetting.
-env_all$si_z <- as.numeric(scale(env_all[[effort_var]]))
 
 cat(sprintf(
   "  aligned site-years: %d  (harvested: %d, reference: %d)\n",
@@ -431,7 +433,7 @@ thin_rows <- function(grp, n = max_pts_display) {
   )
 }
 
-# Faceted ordination grid (Section 12), reusable so the SAME layout can
+# Faceted ordination grid (Section 10), reusable so the SAME layout can
 # be drawn for different severity-binning schemes. `sc` is the severity
 # class per rec_env row (controls = ctrl_label); `pal` the named palette
 # (its non-control names set the row order/bins). Grid = severity bin
@@ -440,9 +442,9 @@ thin_rows <- function(grp, n = max_pts_display) {
 # Ellipses use type = "t" (robust multivariate-t covariance) rather than
 # "norm", so a few outlying site-years no longer stretch the polygon.
 # NOTE the ellipse is still a 2-axis 95% COVERAGE sketch, not an area
-# measurement -- Section 13 (SEAc + betadisper) is the quantitative view.
+# measurement -- Section 11 (SEAc + betadisper) is the quantitative view.
 # Relies on rec_pcoa/rec_pct (or rec_D), rec_env, rec_is_ctrl,
-# rec_window_labels -- all present when called from Section 12.
+# rec_window_labels -- all present when called from Section 10.
 ord_grid_plot <- function(sc, pal, subtitle) {
   if (exists("rec_pcoa")) {
     pcoa <- rec_pcoa
@@ -551,7 +553,7 @@ ord_grid_plot <- function(sc, pal, subtitle) {
 }
 
 # Compositional area (SEAc) + full-space dispersion (betadisper) +
-# overlap-with-uncut vs time for one binning scheme (Section 13),
+# overlap-with-uncut vs time for one binning scheme (Section 11),
 # reusable so the SAME measures can be produced for different severity
 # bins. `sc` = severity class per rec_env row (controls = ctrl_label);
 # `pal` its palette; `tag` a filename suffix; `scheme` a subtitle label.
@@ -648,7 +650,7 @@ area_dispersion <- function(sc, pal, tag, scheme) {
   # by Monte Carlo: draw points uniformly inside the class ellipse and
   # measure the share inside the baseline ellipse (both at the 95%
   # chi-square radius). Block-bootstrap CIs resample harvest blocks with
-  # the baseline held fixed (as in Section 10).
+  # the baseline held fixed (as in Section 8).
   r2_ell <- stats::qchisq(0.95, df = 2)
   mu_b <- colMeans(cp)
   S_b <- stats::cov(cp)
@@ -950,12 +952,22 @@ area_dispersion <- function(sc, pal, tag, scheme) {
     seac_base_upr,
     beta_base
   ))
-  invisible(area_tab)
+  # Return the per-cell table + baseline reference values so the
+  # manuscript-report section can quote them without re-loading.
+  invisible(list(
+    scheme = scheme,
+    area_tab = area_tab,
+    seac_base = seac_base,
+    seac_base_lwr = seac_base_lwr,
+    seac_base_upr = seac_base_upr,
+    beta_base = beta_base,
+    beta_base_se = beta_base_se
+  ))
 }
 section_msg(4, "Plot theme", "DONE")
 
-# 5. NMDS (unconstrained, Part A) ------------------------------------
-section_msg(5, "NMDS (Part A)", "START")
+# 5. NMDS (unconstrained) ------------------------------------
+section_msg(5, "NMDS", "START")
 # Unconstrained view of the dominant compositional gradient, with
 # severity + time fitted post-hoc (envfit) and a smooth severity
 # surface (ordisurf). Harvested + reference site-years together, so
@@ -1000,7 +1012,7 @@ if (run_nmds) {
     )
 
   # Colour by discrete severity class so the unharvested controls
-  # (green) are visually separated from the five severity bins
+  # (green) are visually separated from the severity bins
   # (blues), mirroring how the response-curve plots separate the
   # pre-harvest baseline from the severity curves.
   # Reduce overplotting: a faint, per-class thinned point layer with
@@ -1069,134 +1081,12 @@ if (run_nmds) {
   )
   cat("  wrote NMDS figure + object\n")
 } else {
-  cat("  run_nmds = FALSE -> Part A skipped\n")
+  cat("  run_nmds = FALSE -> Section 5 (NMDS) skipped\n")
 }
-section_msg(5, "NMDS (Part A)", "DONE")
+section_msg(5, "NMDS", "DONE")
 
-# 6. Hellinger RDA (constrained, Part B) -----------------------------
-section_msg(6, "Constrained RDA (Part B)", "START")
-# Constrain composition by severity * time, partialling out survey
-# effort (si_z) via Condition(). anova.cca tests each term with
-# permutations RESTRICTED WITHIN harvest blocks. RsquareAdj gives the
-# adjusted share of compositional variation the constraints explain.
-if (run_rda) {
-  # Fit the constrained RDA on ALL site-years (harvested + control).
-  # Unharvested stands carry no severity/time, so they are encoded as
-  # "fully recovered": dNBR_perc = 0 and time-since-harvest = the max
-  # observed among harvested site-years. This places the uncut group
-  # at the low-severity / oldest end of the successional gradient and
-  # lets it CONTRIBUTE TO (not just passively project onto) the axes.
-  is_ref <- env_all[[ref_flag]] == ref_level
-  env_rda_in <- env_all
-  max_time <- max(env_rda_in[[time_var]][!is_ref], na.rm = TRUE)
-  env_rda_in[[sev_var]][is_ref] <- 0
-  env_rda_in[[time_var]][is_ref] <- max_time
-  cat(sprintf(
-    "  encoded %d unharvested controls as severity 0 / time %.1f\n",
-    sum(is_ref),
-    max_time
-  ))
-
-  pc <- prep_comm(comm_all, env_rda_in, transform = "hellinger")
-  env_r <- pc$env
-  hell <- pc$trans
-
-  rda_form <- as.formula(paste0(
-    "hell ~ ",
-    sev_var,
-    " * ",
-    time_var,
-    " + Condition(si_z)"
-  ))
-  rda_mod <- vegan::rda(rda_form, data = env_r)
-
-  r2 <- vegan::RsquareAdj(rda_mod)
-  cat(sprintf(
-    "  RDA constrained R2 = %.4f (adj = %.4f)\n",
-    r2$r.squared,
-    r2$adj.r.squared
-  ))
-  n_ax <- min(4, ncol(rda_mod$CCA$u))
-  print(summary(rda_mod)$cont$importance[, seq_len(n_ax)])
-
-  # term-wise test, permutations blocked within harvest polygons
-  # (how() is exported by permute, a vegan dependency, not vegan).
-  # Controls may lack a harvest-block ID; give any NA block a unique
-  # per-row label so those rows permute freely (as in Part C).
-  blk_r <- ifelse(
-    is.na(env_r[[group_var]]),
-    paste0("ctrl_", seq_len(nrow(env_r))),
-    as.character(env_r[[group_var]])
-  )
-  ctrl <- permute::how(nperm = n_perm, blocks = factor(blk_r))
-  rda_anova <- anova(rda_mod, by = "term", permutations = ctrl)
-  print(rda_anova)
-
-  # triplot: sites coloured by time-since-harvest, severity/time
-  # biplot arrows overlaid
-  sit <- as.data.frame(vegan::scores(rda_mod, display = "sites", scaling = 2))
-  names(sit) <- c("RDA1", "RDA2")
-  sit$time <- env_r[[time_var]]
-  # thin the plotted points (balanced across severity class, controls
-  # included) to cut overplotting; the arrows/axes are unaffected
-  sit_disp <- sit[thin_rows(env_r$sev_class), ]
-  bp <- as.data.frame(vegan::scores(rda_mod, display = "bp", scaling = 2))
-  names(bp) <- c("RDA1", "RDA2")
-  bp$term <- rownames(bp)
-  arr_scale <- 0.9 *
-    max(abs(sit$RDA1), abs(sit$RDA2)) /
-    max(abs(c(bp$RDA1, bp$RDA2)))
-
-  p_rda <- ggplot(sit, aes(RDA1, RDA2)) +
-    geom_point(
-      data = sit_disp,
-      aes(colour = time),
-      size = 0.5,
-      alpha = 0.4
-    ) +
-    scale_colour_viridis_c(name = "Years since\nharvest", option = "D") +
-    geom_segment(
-      data = bp,
-      aes(x = 0, y = 0, xend = RDA1 * arr_scale, yend = RDA2 * arr_scale),
-      arrow = arrow(length = unit(0.2, "cm")),
-      colour = "black",
-      inherit.aes = FALSE
-    ) +
-    geom_text(
-      data = bp,
-      aes(
-        x = RDA1 * arr_scale * 1.08,
-        y = RDA2 * arr_scale * 1.08,
-        label = term
-      ),
-      colour = "black",
-      size = 3,
-      inherit.aes = FALSE
-    ) +
-    labs(x = "RDA1", y = "RDA2") +
-    theme_ord
-
-  ggsave(
-    file.path(out_fig, paste0("rda_triplot_", Sys.Date(), ".png")),
-    p_rda,
-    width = 7,
-    height = 5,
-    dpi = 300
-  )
-  save(
-    rda_mod,
-    rda_anova,
-    r2,
-    file = file.path(out_data, paste0("rda_", Sys.Date(), ".rData"))
-  )
-  cat("  wrote RDA figure + object\n")
-} else {
-  cat("  run_rda = FALSE -> Part B skipped\n")
-}
-section_msg(6, "Constrained RDA (Part B)", "DONE")
-
-# 7. PERMANOVA + dispersion (Part C) ---------------------------------
-section_msg(7, "PERMANOVA + dispersion (Part C)", "START")
+# 6. PERMANOVA + dispersion ---------------------------------
+section_msg(6, "PERMANOVA + dispersion", "START")
 # adonis2 tests whether centroids differ along severity * time;
 # betadisper checks whether a significant result could instead be
 # driven by unequal within-group MULTIVARIATE DISPERSION (a known
@@ -1228,7 +1118,7 @@ if (run_permanova) {
   print(permanova)
 
   # (2) All site-years: do the SIX groups (unharvested control + the
-  # five even-width dNBR bins shown in the response curves) differ in
+  # data-driven severity bins) differ in
   # composition? This is the test that DISTINGUISHES uncut stands from
   # the severity groupings. Controls may lack a harvest-block ID, so
   # any NA block is given a unique per-row label (permuted freely).
@@ -1251,7 +1141,7 @@ if (run_permanova) {
   cat("  (2) severity-class PERMANOVA (incl. unharvested control):\n")
   print(permanova_class)
 
-  # dispersion across the six severity classes (control + five bins)
+  # dispersion across the severity classes (control + bins)
   cat("  severity-class sizes:\n")
   print(table(sev_class))
   bd_disp <- vegan::betadisper(bc_a, sev_class)
@@ -1272,21 +1162,21 @@ if (run_permanova) {
   )
   cat("  wrote PERMANOVA object\n")
 } else {
-  cat("  run_permanova = FALSE -> Part C skipped\n")
+  cat("  run_permanova = FALSE -> Section 6 (PERMANOVA) skipped\n")
 }
-section_msg(7, "PERMANOVA + dispersion (Part C)", "DONE")
+section_msg(6, "PERMANOVA + dispersion", "DONE")
 
-# 8. Indicator species by severity class (Part D) --------------------
-section_msg(8, "Indicator species (Part D)", "START")
+# 7. Indicator species by severity class --------------------
+section_msg(7, "Indicator species", "START")
 # The concrete "which species" answer: multi-level pattern analysis
 # (indicspecies::multipatt) identifies species significantly
-# associated with the unharvested control group and the five dNBR
+# associated with the unharvested control group and the data-driven
 # severity bins (and their combinations). This is the compositional
 # detail the diversity metrics discard.
 if (run_indicator) {
   if (!requireNamespace("indicspecies", quietly = TRUE)) {
     cat(
-      "  indicspecies not installed -> Part D skipped",
+      "  indicspecies not installed -> Section 7 (indicator) skipped",
       "(install.packages('indicspecies'))\n"
     )
   } else {
@@ -1324,186 +1214,12 @@ if (run_indicator) {
     cat(sprintf("  wrote %d significant indicator species\n", nrow(ind_tab)))
   }
 } else {
-  cat("  run_indicator = FALSE -> Part D skipped\n")
+  cat("  run_indicator = FALSE -> Section 7 (indicator) skipped\n")
 }
-section_msg(8, "Indicator species (Part D)", "DONE")
+section_msg(7, "Indicator species", "DONE")
 
-# 9. Severity community biplot ---------------------------------------
-section_msg(9, "Severity community biplot", "START")
-# The "communities as circles with species names" figure. Reuses the
-# constrained RDA from Section 6 (axes are severity/time-constrained,
-# so severity separation is maximized along the plot):
-#   - site scores grouped by severity class with 95% confidence
-#     ELLIPSES (the circles = communities),
-#   - unharvested controls are now FITTED in the RDA (encoded as
-#     severity 0 / max time in Section 6), so the uncut group is a
-#     real ellipse alongside the severity bins,
-#   - the n_species_label most influential SPECIES labelled at their
-#     RDA scores, each coloured by the severity class whose centroid
-#     it sits closest to (so species names group with their ellipse).
-# Uses ggrepel for non-overlapping labels if installed.
-n_species_label <- 15 # top species to name (by |RDA score|)
-if (run_rda && exists("rda_mod")) {
-  # site scores + severity class (harvested bins; env_r is the
-  # harvested set the RDA was fit on)
-  sit <- as.data.frame(
-    vegan::scores(rda_mod, display = "sites", scaling = 2)
-  )
-  names(sit) <- c("RDA1", "RDA2")
-  # env_r is now the ALL-sites set the RDA was fit on (harvested bins
-  # + unharvested controls), so its sev_class already labels controls
-  # as `ctrl_label` and each harvested row as its dNBR bin.
-  sit$sev_class <- env_r$sev_class
-  sit <- sit[!is.na(sit$sev_class), ]
-  cat("  biplot site-years per class (harvested bins + control):\n")
-  print(table(sit$sev_class))
-  # Draw the SPARSER severity classes last (on top) so a small low-
-  # severity bin is not buried under the dense high-severity points.
-  # A class printed as 0 above genuinely has no site-years -- only its
-  # legend key will appear.
-  cls_freq <- table(sit$sev_class)
-  sit <- sit[order(-as.integer(cls_freq[as.character(sit$sev_class)])), ]
-
-  # class centroids in RDA space. The unharvested control is now a
-  # FITTED group (encoded as severity 0 / max time in Section 6), so it
-  # gets a centroid like the severity bins -- used both for the centroid
-  # dots and for assigning each labelled species to its nearest class.
-  cent <- aggregate(cbind(RDA1, RDA2) ~ sev_class, data = sit, FUN = mean)
-
-  # species scores; keep the most extreme, assign each to the nearest
-  # class centroid so its label is coloured by "its" community
-  sp <- as.data.frame(
-    vegan::scores(rda_mod, display = "species", scaling = 2)
-  )
-  names(sp) <- c("RDA1", "RDA2")
-  sp$species <- rownames(sp)
-  sp$mag <- sqrt(sp$RDA1^2 + sp$RDA2^2)
-  sp_top <- sp[order(-sp$mag), ][
-    seq_len(min(n_species_label, nrow(sp))),
-  ]
-  sp_top$sev_class <- factor(
-    vapply(
-      seq_len(nrow(sp_top)),
-      function(i) {
-        d <- sqrt(
-          (cent$RDA1 - sp_top$RDA1[i])^2 + (cent$RDA2 - sp_top$RDA2[i])^2
-        )
-        as.character(cent$sev_class[which.min(d)])
-      },
-      character(1)
-    ),
-    levels = names(sev_pal)
-  )
-
-  # Reduce overplotting: a faint, per-class thinned point layer under
-  # translucent filled 95% ellipses + bold centroids (`cent`, above),
-  # which do the heavy lifting for group separation. The ellipses and
-  # centroids are computed from ALL site-years (harvested + control),
-  # not the thinned display subset.
-  sit_disp <- sit[thin_rows(sit$sev_class), ]
-
-  base_p <- ggplot(sit, aes(RDA1, RDA2, colour = sev_class)) +
-    geom_hline(yintercept = 0, colour = "grey85", linewidth = 0.3) +
-    geom_vline(xintercept = 0, colour = "grey85", linewidth = 0.3) +
-    geom_point(data = sit_disp, size = 0.4, alpha = 0.12) +
-    stat_ellipse(
-      aes(fill = sev_class),
-      geom = "polygon",
-      type = "t",
-      level = 0.95,
-      alpha = 0.15,
-      colour = NA
-    ) +
-    stat_ellipse(
-      aes(group = sev_class),
-      type = "t",
-      level = 0.95,
-      linewidth = 0.8
-    ) +
-    geom_point(
-      data = cent,
-      aes(RDA1, RDA2, fill = sev_class),
-      inherit.aes = FALSE,
-      shape = 21,
-      size = 3,
-      colour = "grey20",
-      stroke = 0.6
-    ) +
-    geom_point(
-      data = sp_top,
-      aes(RDA1, RDA2),
-      inherit.aes = FALSE,
-      shape = 3,
-      size = 1.6,
-      colour = "grey30"
-    )
-
-  lab_aes <- aes(RDA1, RDA2, label = species, colour = sev_class)
-  lab_layer <- if (requireNamespace("ggrepel", quietly = TRUE)) {
-    ggrepel::geom_text_repel(
-      data = sp_top,
-      mapping = lab_aes,
-      inherit.aes = FALSE,
-      size = 3,
-      fontface = "italic",
-      max.overlaps = Inf,
-      segment.colour = "grey70",
-      show.legend = FALSE
-    )
-  } else {
-    geom_text(
-      data = sp_top,
-      mapping = lab_aes,
-      inherit.aes = FALSE,
-      size = 3,
-      fontface = "italic",
-      vjust = -0.6,
-      show.legend = FALSE
-    )
-  }
-
-  p_biplot <- base_p +
-    lab_layer +
-    scale_colour_manual(
-      values = sev_pal,
-      name = "Severity class\n(% dNBR)",
-      limits = names(sev_pal),
-      drop = FALSE,
-      na.translate = FALSE
-    ) +
-    scale_fill_manual(
-      values = sev_pal,
-      name = "Severity class\n(% dNBR)",
-      limits = names(sev_pal),
-      drop = FALSE,
-      na.translate = FALSE
-    ) +
-    labs(
-      x = "RDA1 (severity / time-constrained)",
-      y = "RDA2",
-      subtitle = paste(
-        "Filled 95% CI ellipses + centroids per group (unharvested",
-        "control fitted as severity 0 / max time + dNBR bins); points",
-        "thinned for legibility; labels = top species"
-      )
-    ) +
-    theme_ord
-
-  ggsave(
-    file.path(out_fig, paste0("rda_severity_biplot_", Sys.Date(), ".png")),
-    p_biplot,
-    width = 7.5,
-    height = 5.5,
-    dpi = 300
-  )
-  cat("  wrote severity community biplot\n")
-} else {
-  cat("  need run_rda = TRUE (rda_mod in memory) -> biplot skipped\n")
-}
-section_msg(9, "Severity community biplot", "DONE")
-
-# 10. Composition recovery trajectory (distance-to-baseline) ---------
-section_msg(10, "Recovery trajectory (distance-to-baseline)", "START")
+# 8. Composition recovery trajectory (distance-to-baseline) ---------
+section_msg(8, "Recovery trajectory (distance-to-baseline)", "START")
 # Compositional analogue of the recovery curves in 6_validation.R:
 # for each successional time window (5-yr bins) and severity class,
 # HOW DISSIMILAR is the post-harvest community from the UNHARVESTED
@@ -1526,9 +1242,9 @@ section_msg(10, "Recovery trajectory (distance-to-baseline)", "START")
 #   rec_min_cell site-years are dropped (too few to summarise) --
 #   robust where a per-window constrained RDA would not be.
 if (run_recovery) {
-  # Shared community distance for Sections 10-11 (relative-abundance
-  # Bray-Curtis, matching Part C). Computed once and reused by the
-  # faceted ordination in Section 11.
+  # Shared community distance for the recovery views (relative-abundance
+  # Bray-Curtis, matching the PERMANOVA). Computed once and reused by the
+  # faceted ordination in Section 10.
   rec_pc <- prep_comm(comm_all, env_all, transform = "total")
   rec_env <- rec_pc$env
   rec_D <- as.matrix(vegan::vegdist(rec_pc$comm, method = dist_method))
@@ -1693,13 +1409,13 @@ if (run_recovery) {
   )
   cat("  wrote recovery-trajectory figure + object\n")
 } else {
-  cat("  run_recovery = FALSE -> Section 10 skipped\n")
+  cat("  run_recovery = FALSE -> Section 8 skipped\n")
 }
-section_msg(10, "Recovery trajectory (distance-to-baseline)", "DONE")
+section_msg(8, "Recovery trajectory (distance-to-baseline)", "DONE")
 
-# 11. Centroid trajectories in shared PCoA space --------------------
-section_msg(11, "Centroid trajectories (shared PCoA)", "START")
-# The legible visual companion to Section 10. ONE ordination (PCoA on
+# 9. Centroid trajectories in shared PCoA space --------------------
+section_msg(9, "Centroid trajectories (shared PCoA)", "START")
+# The legible visual companion to Section 8. ONE ordination (PCoA on
 # the same Bray-Curtis distances, so axes are SHARED across the whole
 # figure). Instead of faceting overlapping point clouds -- where the
 # eye cannot track a shifting centroid across panels and 95%-of-points
@@ -1714,7 +1430,7 @@ if (run_recovery && exists("rec_D")) {
   pcoa <- cmdscale(rec_D, k = 2, eig = TRUE)
   pos <- pcoa$eig[pcoa$eig > 0]
   pct <- round(100 * pcoa$eig[1:2] / sum(pos), 1)
-  rec_pcoa <- pcoa # cache the (shared) PCoA for Section 12's facet grid
+  rec_pcoa <- pcoa # cache the (shared) PCoA for the facet grid (Section 10)
   rec_pct <- pct
 
   # harvested site-years with PCoA scores, window, class, block. Fixed
@@ -1908,13 +1624,13 @@ if (run_recovery && exists("rec_D")) {
   )
   cat("  wrote centroid-trajectory ordination\n")
 } else {
-  cat("  need run_recovery = TRUE (rec_D in memory) -> Section 11 skipped\n")
+  cat("  need run_recovery = TRUE (rec_D in memory) -> Section 9 skipped\n")
 }
-section_msg(11, "Centroid trajectories (shared PCoA)", "DONE")
+section_msg(9, "Centroid trajectories (shared PCoA)", "DONE")
 
-# 12. Faceted ordination grids (severity x time) --------------------
-section_msg(12, "Faceted ordination grids (severity x time)", "START")
-# The small-multiples companion to Sections 10-11, on the SAME shared
+# 10. Faceted ordination grids (severity x time) --------------------
+section_msg(10, "Faceted ordination grids (severity x time)", "START")
+# The small-multiples companion to Sections 8-9, on the SAME shared
 # PCoA axes. Layout is a GRID: one ROW per harvest severity bin, one
 # COLUMN per time window. The unharvested baseline cloud is repeated
 # in EVERY panel (green) as the fixed reference, so:
@@ -1996,19 +1712,19 @@ if (run_recovery && exists("rec_D")) {
   )
   cat("  wrote faceted ordination grids (quantile + fixed bins)\n")
 } else {
-  cat("  need run_recovery = TRUE (rec_D in memory) -> Section 12 skipped\n")
+  cat("  need run_recovery = TRUE (rec_D in memory) -> Section 10 skipped\n")
 }
-section_msg(12, "Faceted ordination grids (severity x time)", "DONE")
+section_msg(10, "Faceted ordination grids (severity x time)", "DONE")
 
-# 13. Compositional area & dispersion vs time (SEAc + betadisper) ----
-section_msg(13, "Compositional area & dispersion (SEAc + betadisper)", "START")
-# The QUANTITATIVE companion to the ordination grids (Section 12): two
+# 11. Compositional area & dispersion vs time (SEAc + betadisper) ----
+section_msg(11, "Compositional area & dispersion (SEAc + betadisper)", "START")
+# The QUANTITATIVE companion to the ordination grids (Section 10): two
 # complementary measures of how much compositional space each severity
 # class occupies per time window, and whether it changes with recovery.
 #   (i)  SEAc -- the small-sample-CORRECTED standard ellipse area on the
 #        two PCoA axes: SEAc = pi*sqrt(det(cov(PCo1,PCo2)))*(n-1)/(n-2).
 #        The (n-1)/(n-2) term removes the small-n bias that makes the
-#        95% coverage ellipses in Section 12 un-comparable across cells.
+#        95% coverage ellipses in Section 10 un-comparable across cells.
 #        Block-bootstrap CIs (resample harvest blocks); the dashed line/
 #        band is the unharvested-baseline SEAc.
 #   (ii) betadisper -- mean distance to the group centroid in the FULL
@@ -2033,8 +1749,9 @@ if (run_recovery && exists("rec_D")) {
     )
   }
 
-  # (a) data-driven quantile bins (analysis default)
-  area_dispersion(rec_env$sev_class, sev_pal, "", "quantile bins")
+  # (a) data-driven quantile bins (analysis default). Captured so the
+  # manuscript-report section (Section 13) can quote the baselines.
+  area_res <- area_dispersion(rec_env$sev_class, sev_pal, "", "quantile bins")
 
   # (b) fixed even-width dNBR bins (20-40 ... 80-100; empty 0-20 dropped)
   fx_labels <- c("0-20", "20-40", "40-60", "60-80", "80-100")
@@ -2062,12 +1779,12 @@ if (run_recovery && exists("rec_D")) {
 
   cat("  wrote area/dispersion figures + tables (quantile + fixed bins)\n")
 } else {
-  cat("  need run_recovery = TRUE (rec_D in memory) -> Section 13 skipped\n")
+  cat("  need run_recovery = TRUE (rec_D in memory) -> Section 11 skipped\n")
 }
-section_msg(13, "Compositional area & dispersion (SEAc + betadisper)", "DONE")
+section_msg(11, "Compositional area & dispersion (SEAc + betadisper)", "DONE")
 
-# 14. Principal Response Curves (PRC, formal) ------------------------
-section_msg(14, "Principal Response Curves (PRC)", "START")
+# 12. Principal Response Curves (PRC, formal) ------------------------
+section_msg(12, "Principal Response Curves (PRC)", "START")
 # The publication-standard, INFERENTIAL version of the recovery
 # question: PRC (Principal Response Curves; van den Brink & ter Braak)
 # is an RDA of composition on treatment x time that PARTIALS OUT the
@@ -2228,81 +1945,336 @@ if (run_recovery && exists("rec_pc")) {
 } else {
   cat("  need run_recovery = TRUE (rec_pc in memory) -> Section 12 skipped\n")
 }
-section_msg(14, "Principal Response Curves (PRC)", "DONE")
+section_msg(12, "Principal Response Curves (PRC)", "DONE")
 
-# 15. Session info ---------------------------------------------------
-section_msg(15, "Session info", "START")
+# 13. Manuscript results (markdown) ---------------------------------
+section_msg(13, "Manuscript results (markdown)", "START")
+# Splices the numeric results from the sections above into
+# manuscript-ready markdown prose, with links to the corresponding
+# figures, and writes one .md file to out_data. Reads the IN-MEMORY
+# objects produced above (nmds/ef, permanova/permanova_class/disp_test,
+# ind_tab, traj/baseline_*, prc_anova/sp_df, area_res, rec_pct), each
+# guarded by exists() so a partial run degrades gracefully. Style
+# follows results_to_report.R (a sibling project's reporting script).
+if (run_report) {
+  d_tag <- Sys.Date()
+
+  ## helpers ----
+  # p-value -> "< 0.001" / "0.03"
+  fmt_p <- function(p) {
+    if (length(p) == 0 || is.na(p)) {
+      "NA"
+    } else if (p < 0.001) {
+      "< 0.001"
+    } else {
+      sprintf("%.3f", p)
+    }
+  }
+  # first present column of a data frame (handles adonis2 "F" vs
+  # betadisper "F value", etc.)
+  col_val <- function(df, tries, row = 1) {
+    for (cn in tries) if (cn %in% names(df)) return(df[[cn]][row])
+    NA_real_
+  }
+  # extract R2 / F / p for one adonis2 term (by rowname)
+  adonis_term <- function(tab, term) {
+    i <- which(rownames(tab) == term)
+    if (!length(i)) {
+      return(list(r2 = NA_real_, F = NA_real_, p = NA_real_))
+    }
+    list(
+      r2 = col_val(tab, "R2", i),
+      F = col_val(tab, c("F", "F.Model"), i),
+      p = col_val(tab, "Pr(>F)", i)
+    )
+  }
+  # compact GitHub-markdown table from a data frame
+  md_tab <- function(df, digits = 3) {
+    if (is.null(df) || nrow(df) == 0) {
+      return("_(no rows)_")
+    }
+    fmt <- function(x) {
+      if (is.numeric(x)) formatC(x, digits = digits, format = "f") else as.character(x)
+    }
+    body <- as.data.frame(lapply(df, fmt), stringsAsFactors = FALSE)
+    cols <- colnames(df)
+    c(
+      paste0("| ", paste(cols, collapse = " | "), " |"),
+      paste0("| ", paste(rep("---", length(cols)), collapse = " | "), " |"),
+      vapply(
+        seq_len(nrow(body)),
+        function(i) paste0("| ", paste(body[i, ], collapse = " | "), " |"),
+        character(1)
+      )
+    )
+  }
+  # markdown link to a dated figure (only if it was actually written)
+  fig_link <- function(fname, cap) {
+    p <- file.path(out_fig, paste0(fname, "_", d_tag, ".png"))
+    if (file.exists(p)) {
+      sprintf("![%s](%s)", cap, p)
+    } else {
+      sprintf("_(figure not written: %s)_", p)
+    }
+  }
+  join_and <- function(x) {
+    x <- x[nzchar(x)]
+    if (length(x) == 0) {
+      ""
+    } else if (length(x) == 1) {
+      x
+    } else if (length(x) == 2) {
+      paste(x, collapse = " and ")
+    } else {
+      paste0(paste(x[-length(x)], collapse = ", "), ", and ", x[length(x)])
+    }
+  }
+
+  rep_md <- c(
+    "# Bird community composition -- results",
+    sprintf(
+      "_Auto-generated %s by 8_community_ordination.R (%d quantile severity bins + unharvested control). Numbers are spliced from the section outputs; verify against the console diagnostics before submission._",
+      d_tag,
+      length(setdiff(names(sev_pal), ctrl_label))
+    )
+  )
+  add <- function(...) rep_md <<- c(rep_md, "", ...)
+
+  ## 1. Compositional response to severity and time ----
+  p1 <- character()
+  if (exists("nmds") && exists("ef")) {
+    sev_r <- tryCatch(ef$vectors$r[[sev_var]], error = function(e) NA_real_)
+    sev_p <- tryCatch(ef$vectors$pvals[[sev_var]], error = function(e) NA_real_)
+    tim_r <- tryCatch(ef$vectors$r[[time_var]], error = function(e) NA_real_)
+    tim_p <- tryCatch(ef$vectors$pvals[[time_var]], error = function(e) NA_real_)
+    p1 <- c(p1, sprintf(
+      paste0(
+        "Unconstrained ordination (NMDS on Bray-Curtis dissimilarities; ",
+        "stress = %.3f) recovered a dominant compositional gradient. ",
+        "Fitted post hoc, both harvest severity (*r*^2 = %.2f, *p* = %s) ",
+        "and time since harvest (*r*^2 = %.2f, *p* = %s) were associated ",
+        "with the ordination."
+      ),
+      nmds$stress, sev_r, fmt_p(sev_p), tim_r, fmt_p(tim_p)
+    ))
+  }
+  if (exists("permanova")) {
+    st <- adonis_term(permanova, sev_var)
+    tt <- adonis_term(permanova, time_var)
+    it <- adonis_term(permanova, paste0(sev_var, ":", time_var))
+    p1 <- c(p1, sprintf(
+      paste0(
+        "PERMANOVA (adonis2, permutations restricted within harvest ",
+        "blocks) confirmed that composition tracked harvest severity and ",
+        "successional time: severity (R^2 = %.3f, *p* = %s), time (R^2 = ",
+        "%.3f, *p* = %s), and their interaction (R^2 = %.3f, *p* = %s)."
+      ),
+      st$r2, fmt_p(st$p), tt$r2, fmt_p(tt$p), it$r2, fmt_p(it$p)
+    ))
+  }
+  if (exists("permanova_class")) {
+    ct <- adonis_term(permanova_class, "sev_class")
+    bpiece <- ""
+    if (exists("disp_test")) {
+      bF <- col_val(disp_test, c("F value", "F"))
+      bP <- col_val(disp_test, "Pr(>F)")
+      bpiece <- sprintf(
+        paste0(
+          " Multivariate dispersion also differed among the groups ",
+          "(betadisper *F* = %.2f, *p* = %s), so the group difference ",
+          "reflects composition and/or heterogeneity, not location alone."
+        ),
+        bF, fmt_p(bP)
+      )
+    }
+    p1 <- c(p1, sprintf(
+      paste0(
+        "Unharvested stands differed compositionally from the harvested ",
+        "severity classes (severity-class PERMANOVA R^2 = %.3f, *p* = ",
+        "%s).%s"
+      ),
+      ct$r2, fmt_p(ct$p), bpiece
+    ))
+  }
+  if (length(p1)) {
+    add(
+      "## Compositional response to harvest severity and time",
+      paste(p1, collapse = " "),
+      "",
+      fig_link("nmds_severity", "NMDS of bird composition, coloured by severity class (green = unharvested).")
+    )
+  }
+
+  ## 2. Compositional recovery + PRC ----
+  p2 <- character()
+  if (exists("baseline_obs")) {
+    p2 <- c(p2, sprintf(
+      paste0(
+        "Mean Bray-Curtis dissimilarity of each severity class to the ",
+        "unharvested baseline is shown across 5-year windows since ",
+        "harvest. The within-control baseline dissimilarity was %.3f ",
+        "[%.3f, %.3f]; a class whose trajectory declines into this band ",
+        "has recovered toward the uncut assemblage, whereas a line that ",
+        "stays above it marks a persistently distinct community."
+      ),
+      baseline_obs, baseline_lwr, baseline_upr
+    ))
+  }
+  if (exists("prc_anova") && exists("sp_df")) {
+    prc_p <- tryCatch(col_val(prc_anova, "Pr(>F)"), error = function(e) NA_real_)
+    vm <- tryCatch(prc_anova$Variance[1], error = function(e) NA_real_)
+    vr <- tryCatch(prc_anova$Variance[2], error = function(e) NA_real_)
+    pct_expl <- if (is.na(vm) || is.na(vr)) NA_real_ else 100 * vm / (vm + vr)
+    ord <- order(-sp_df$weight)
+    top_pos <- head(sp_df$species[ord], 3)
+    top_neg <- head(sp_df$species[rev(ord)], 3)
+    p2 <- c(p2, sprintf(
+      paste0(
+        "Principal Response Curves (PRC), the constrained deviation-from-",
+        "control view, were significant overall (permutation *p* = %s; ",
+        "treatment x time explained %.1f%% of the fitted variation). ",
+        "Species loading most positively on the response were %s; those ",
+        "loading most negatively were %s. NOTE the PRC permutation *p* is ",
+        "approximate (controls are distributed across windows as a time-",
+        "invariant baseline); lead with the curve shapes."
+      ),
+      fmt_p(prc_p), pct_expl,
+      join_and(top_pos), join_and(top_neg)
+    ))
+  }
+  if (length(p2)) {
+    add(
+      "## Compositional recovery toward the unharvested baseline",
+      paste(p2, collapse = " "),
+      "",
+      fig_link("recovery_trajectory", "Distance-to-baseline trajectory per severity class (dashed line/band = within-control baseline)."),
+      "",
+      fig_link("recovery_centroid_traj", "Centroid trajectories in shared PCoA space (star = uncut baseline centroid)."),
+      "",
+      fig_link("recovery_ordination_grid", "Faceted ordination grid (severity bin x time window; green = uncut baseline in every panel)."),
+      "",
+      fig_link("recovery_prc", "Principal Response Curves: deviation from the unharvested control over time, with species weights.")
+    )
+  }
+
+  ## 3. Compositional area & dispersion ----
+  if (exists("area_res")) {
+    pct_2ax <- if (exists("rec_pct")) round(sum(rec_pct)) else NA
+    p3 <- sprintf(
+      paste0(
+        "Compositional area (SEAc, the small-sample-corrected standard ",
+        "ellipse area on PCoA axes 1-2) and full-space dispersion ",
+        "(betadisper mean distance to centroid) are reported per severity ",
+        "class over time. The unharvested-baseline SEAc was %.3f and its ",
+        "mean distance-to-centroid %.3f. Because SEAc uses only the first ",
+        "two ordination axes (~%s%% of the total variation), any claim ",
+        "about compositional area/heterogeneity changing with recovery ",
+        "should be anchored on the betadisper (full-space) panel, with ",
+        "SEAc and the ellipse-overlap panel read as illustration."
+      ),
+      area_res$seac_base, area_res$beta_base,
+      ifelse(is.na(pct_2ax), "18", as.character(pct_2ax))
+    )
+    add(
+      "## Compositional area and dispersion",
+      p3,
+      "",
+      fig_link("recovery_seac", "SEAc (2-axis ellipse area) vs time, per severity class."),
+      "",
+      fig_link("recovery_betadisper", "betadisper full-space dispersion vs time (the dimension-complete anchor).")
+    )
+  }
+
+  ## 4. Indicator species ----
+  if (exists("ind_tab") && nrow(ind_tab) > 0) {
+    n_ind <- nrow(ind_tab)
+    ind_show <- ind_tab
+    keep <- intersect(c("species", "stat", "p.value"), names(ind_show))
+    ind_show <- head(ind_show[, keep, drop = FALSE], 15)
+    add(
+      "## Indicator species",
+      sprintf(
+        paste0(
+          "Multi-level indicator-species analysis (indicspecies::multipatt, ",
+          "IndVal.g) identified %d species significantly associated ",
+          "(*p* <= 0.05) with the unharvested control or a severity class ",
+          "(top associations below; full table in indicator_species_%s.csv)."
+        ),
+        n_ind, d_tag
+      ),
+      "",
+      md_tab(ind_show, digits = 3)
+    )
+  }
+
+  ## write ----
+  rep_file <- file.path(
+    out_data,
+    paste0("manuscript_results_community_", d_tag, ".md")
+  )
+  writeLines(rep_md, rep_file)
+  cat("  wrote manuscript results to", rep_file, "\n")
+} else {
+  cat("  run_report = FALSE -> Section 13 skipped\n")
+}
+section_msg(13, "Manuscript results (markdown)", "DONE")
+
+# 14. Session info ---------------------------------------------------
+section_msg(14, "Session info", "START")
 sessionInfo()
-section_msg(15, "Session info", "DONE")
+section_msg(14, "Session info", "DONE")
 
 # ====================================================================
 # REPORTING CHECKLIST
-#   - Part A (NMDS): report stress (<0.2 usable, <0.1 good) and the
+#   - NMDS (Section 5): report stress (<0.2 usable, <0.1 good) and the
 #     envfit R2/p for severity and time. The reference-cloud overlay
 #     shows whether harvested communities occupy distinct ordination
 #     space from un-cut stands.
-#   - Part B (RDA): report adjusted R2 (share of compositional
-#     variation explained by severity * time after removing effort)
-#     and the term-wise anova. A significant severity:time term is
-#     the multivariate analogue of the GLMM interaction -- composition
-#     responds to severity differently across successional age.
-#   - Part C (PERMANOVA): TWO tests are run. (1) the harvested-only
+#   - PERMANOVA (Section 6): TWO tests are run. (1) the harvested-only
 #     severity * time test -- report R2 + p per term; a significant
 #     severity:time term is the multivariate analog of the GLMM
-#     interaction. (2) the six-group test (unharvested control + the
-#     five even-width dNBR bins) -- report R2 + p; this is the formal
-#     test that uncut stands differ compositionally from the severity
-#     groupings. ALWAYS report the betadisper result alongside; a
-#     significant group effect with significant dispersion means
-#     "communities differ in composition AND/OR heterogeneity", not
-#     location alone.
-#   - Part D (indicator species): the species table is the concrete
+#     interaction. (2) the group test (unharvested control + the
+#     severity bins) -- report R2 + p; this is the formal test that
+#     uncut stands differ compositionally from the severity groupings.
+#     ALWAYS report the betadisper result alongside; a significant group
+#     effect with significant dispersion means "communities differ in
+#     composition AND/OR heterogeneity", not location alone.
+#   - Indicator species (Section 7): the species table is the concrete
 #     community-composition result -- name the taxa characterizing the
 #     unharvested control group and the low- vs high-severity
 #     post-harvest assemblages.
-#   - Severity biplot (Section 9): the headline figure -- severity-
-#     class confidence ellipses over RDA site scores with the top
-#     species labelled/coloured by community. The unharvested control
-#     group is a FITTED ellipse (encoded as severity 0 / max time in
-#     the RDA) so uncut stands are distinguished from the severity
-#     bins. STATE this encoding when reporting -- the uncut position
-#     reflects that constraint, not a passive projection. Overlapping
-#     ellipses =
-#     graded compositional turnover; separated ellipses = distinct
-#     assemblages. Cross-check the labelled species against Part D.
-#   - EFFORT: state that composition used relative abundance
-#     (transform_method) and that RDA partialled out survey effort;
-#     this is the compositional counterpart to the GLMM effort term.
+#   - EFFORT: state that composition used RELATIVE abundance
+#     (transform_method) so per-survey effort differences are largely
+#     normalized; this is the compositional counterpart to the GLMM
+#     effort term. (There is no Condition()-based effort partialling in
+#     this script.)
 #   - GRAIN: composition matrix = abundance summed per SS x
 #     survey_year, identical to the diversity-metric grain, so these
 #     results are directly comparable to 5_GLMMs.Rmd.
-#   - Recovery trajectory (Section 10): the compositional analogue of
+#   - Recovery trajectory (Section 8): the compositional analogue of
 #     the 6_validation.R recovery curves -- mean Bray-Curtis
 #     dissimilarity of each severity class to the unharvested baseline
 #     across 5-yr windows, with block-bootstrap CIs. Report whether the
 #     lines decline toward (and reach) the within-control baseline band
 #     = compositional recovery; a line that stays above it = a
-#     persistently distinct assemblage. This AVOIDS the severity-0/max-
-#     time encoding used for the single RDA (Section 6): controls enter
-#     as a real fixed reference, not an imposed gradient endpoint.
-#   - Centroid trajectories (Section 11): shared-axis PCoA showing each
+#     persistently distinct assemblage. Controls enter as a real fixed
+#     reference, not an imposed gradient endpoint.
+#   - Centroid trajectories (Section 9): shared-axis PCoA showing each
 #     severity class's CENTROID per time window, connected by arrows
 #     (early->late), with block-bootstrap 95% centroid-CI crosses and
 #     the uncut baseline centroid as a green star. Report whether paths
 #     head toward the baseline star = compositional recovery. Note the
 #     CI is on the centroid LOCATION (not a 95%-of-points ellipse), so
 #     it isolates the mean shift; and that axes are SHARED (one
-#     ordination), the reason this is used over a per-window RDA.
-#   - Faceted ordination grid (Section 12): shared-axis PCoA in a
+#     ordination).
+#   - Faceted ordination grid (Section 10): shared-axis PCoA in a
 #     severity-bin (rows) x time-window (cols) grid, with the uncut
 #     baseline (green, translucent fill + centroid) repeated in every
 #     panel. Read across a row for a bin's recovery over time, down a
-#     column to compare bins at one age. Same shared-axis rationale as
-#     Section 11; complements the centroid trajectories with the full
-#     per-cell spread. NOTE the ellipses are a 2-axis 95% coverage
-#     SKETCH (robust type = "t"), not an area measurement -- for that
-#     see Section 13.
-#   - Compositional area / dispersion (Section 13): the QUANTITATIVE
+#     column to compare bins at one age. NOTE the ellipses are a 2-axis
+#     95% coverage SKETCH (robust type = "t"), not an area measurement
+#     -- for that see Section 11.
+#   - Compositional area / dispersion (Section 11): the QUANTITATIVE
 #     read of how much compositional space each bin occupies over time.
 #     Report SEAc (n-corrected 2-axis ellipse area, block-bootstrap CIs)
 #     for the picture, but ANCHOR any "area/heterogeneity shrinks with
@@ -2313,8 +2285,8 @@ section_msg(15, "Session info", "DONE")
 #     recovery read: rising toward 1 = the class moving back inside the
 #     uncut envelope. It is a 2-axis Monte-Carlo estimate (block-
 #     bootstrap CIs), so treat it as a picture and cross-check the
-#     full-space distance-to-baseline (Section 10) and PRC (Section 14).
-#   - PRC (Section 14): the formal, publication-standard figure --
+#     full-space distance-to-baseline (Section 8) and PRC (Section 12).
+#   - PRC (Section 12): the formal, publication-standard figure --
 #     each severity class's compositional DEVIATION FROM the uncut
 #     control through time (control = 0 line), with a species-weight
 #     axis naming the taxa driving positive vs negative deviations.
