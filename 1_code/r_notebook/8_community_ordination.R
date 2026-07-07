@@ -30,6 +30,8 @@
 #         betadisper dispersion + ellipse overlap.
 #     12. PRC (Principal Response Curves): the formal deviation-from-
 #         control-over-time figure + driver species.
+#     13. Manuscript-ready markdown report of the above (prose with the
+#         spliced numbers + links to the figures), gated by run_report.
 #
 # WHY NOT PLAIN PCA ON RAW ABUNDANCES
 #   Euclidean/PCA on raw species counts suffers the double-zero
