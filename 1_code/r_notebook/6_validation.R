@@ -66,7 +66,7 @@
 # ---- section banner helper -----------------------------------------
 # Announce the START / DONE of each numbered section (with a
 # timestamp) so a long source() run is easy to follow in the console.
-n_sections <- 9L
+n_sections <- 10L
 section_msg <- function(n, title, phase = c("START", "DONE")) {
   phase <- match.arg(phase)
   cat(sprintf(
@@ -144,10 +144,13 @@ data <- data %>%
 
 ## Run controls
 set.seed(2026)
-run_cv <- TRUE # Part A (Section 4): grouped CV; FALSE to skip
-run_bootci <- TRUE # Part B (Section 5): bootstrap CIs; FALSE ->
+run_cv <- FALSE # Part A (Section 4): grouped CV; FALSE to skip
+run_bootci <- FALSE # Part B (Section 5): bootstrap CIs; FALSE ->
 run_stability <- FALSE # Part C (Section 8): set FALSE to skip it
-run_multipanel <- TRUE # Section 7: composite shared-legend figures
+run_multipanel <- FALSE # Section 7: composite shared-legend figures
+run_report <- TRUE # Section 9: splice results into manuscript-ready
+# markdown (reads the in-memory objects from the sections above +
+# links the figures; skipped parts are simply omitted)
 ## When run_bootci = FALSE, load pred_ci_all/conv_ci_all from here.
 ## Defaults to the most recent saved boot_ci_m2_*.rData in the
 ## validation folder; set an explicit path to load a specific run.
@@ -901,10 +904,278 @@ if (run_stability) {
 #   as.data.frame(MuMIn::sw(richness_dredge))
 section_msg(8, "Selection stability (Part C)", "DONE")
 
-# 9. Session info ----------------------------------------------------
-section_msg(9, "Session info", "START")
+# 9. Manuscript results (markdown) ----------------------------------
+section_msg(9, "Manuscript results (markdown)", "START")
+# Splices the validation results (Part A grouped CV, Part B bootstrap
+# convergence years, Part C selection stability) into manuscript-ready
+# markdown prose, with links to the recovery figures, and writes one
+# .md file to 3_output/validation/. Reads the IN-MEMORY objects from
+# the sections above (cv_results, conv_ci_all, stability_all), each
+# guarded by exists() so a partial run degrades gracefully. Style
+# follows the report sections in 8_/9_*ordination.R.
+if (run_report) {
+  d_tag <- Sys.Date()
+  fdir <- if (exists("fig_dir")) fig_dir else "3_output/figures/validation"
+
+  ## helpers ----
+  # GitHub-markdown table; integer-valued numeric columns print without
+  # decimals, fractional ones at `digits` places.
+  md_tab <- function(df, digits = 3) {
+    if (is.null(df) || nrow(df) == 0) {
+      return("_(no rows)_")
+    }
+    fmt <- function(x) {
+      if (is.numeric(x)) {
+        nn <- x[!is.na(x)]
+        if (length(nn) && all(nn == round(nn))) {
+          formatC(x, format = "d")
+        } else {
+          formatC(x, digits = digits, format = "f")
+        }
+      } else {
+        as.character(x)
+      }
+    }
+    body <- as.data.frame(lapply(df, fmt), stringsAsFactors = FALSE)
+    cols <- colnames(df)
+    c(
+      paste0("| ", paste(cols, collapse = " | "), " |"),
+      paste0("| ", paste(rep("---", length(cols)), collapse = " | "), " |"),
+      vapply(
+        seq_len(nrow(body)),
+        function(i) paste0("| ", paste(body[i, ], collapse = " | "), " |"),
+        character(1)
+      )
+    )
+  }
+  fig_link <- function(fname, cap) {
+    p <- file.path(fdir, paste0(fname, "_", d_tag, ".png"))
+    if (file.exists(p)) {
+      sprintf("![%s](%s)", cap, p)
+    } else {
+      sprintf("_(figure not written: %s)_", p)
+    }
+  }
+  join_and <- function(x) {
+    x <- x[nzchar(x)]
+    if (length(x) == 0) {
+      ""
+    } else if (length(x) == 1) {
+      x
+    } else if (length(x) == 2) {
+      paste(x, collapse = " and ")
+    } else {
+      paste0(paste(x[-length(x)], collapse = ", "), ", and ", x[length(x)])
+    }
+  }
+  resp_lab <- function(r) {
+    ifelse(r %in% names(y_labels), unname(y_labels[r]), r)
+  }
+
+  rep_md <- c(
+    "# Songbird diversity model validation -- results",
+    sprintf(
+      "_Auto-generated %s by 6_validation.R (the _m2 models; effort as a covariate). Numbers are spliced from the section outputs; verify against the console diagnostics before submission._",
+      d_tag
+    )
+  )
+  add <- function(...) rep_md <<- c(rep_md, "", ...)
+
+  ## 1. Out-of-sample predictive skill (grouped CV) ----
+  if (exists("cv_results") && nrow(cv_results) > 0) {
+    cv <- cv_results
+    best <- cv$response[which.max(cv$r2_oos)]
+    worst <- cv$response[which.min(cv$r2_oos)]
+    near0 <- cv$response[cv$r2_oos < 0.05]
+    cv_tab <- data.frame(
+      Response = resp_lab(cv$response),
+      n = cv$n,
+      Spearman = cv$spearman,
+      RMSE = cv$rmse,
+      R2_oos = cv$r2_oos,
+      stringsAsFactors = FALSE
+    )
+    add(
+      "## Out-of-sample predictive skill (leave-harvest-out CV)",
+      sprintf(
+        paste0(
+          "Out-of-sample skill was assessed by grouped cross-validation ",
+          "(k = %d folds, each a set of whole harvest blocks; marginal ",
+          "fixed-effects predictions, so a held-out block contributes no ",
+          "random effect). Out-of-sample R^2 ranged from %.3f (%s) to ",
+          "%.3f (%s), and Spearman rank correlations between observed and ",
+          "predicted values from %.2f to %.2f.%s"
+        ),
+        k_folds,
+        min(cv$r2_oos, na.rm = TRUE),
+        resp_lab(worst),
+        max(cv$r2_oos, na.rm = TRUE),
+        resp_lab(best),
+        min(cv$spearman, na.rm = TRUE),
+        max(cv$spearman, na.rm = TRUE),
+        if (length(near0)) {
+          sprintf(
+            " Near-zero out-of-sample R^2 for %s indicates these metrics are better framed as explanatory than predictive.",
+            join_and(resp_lab(near0))
+          )
+        } else {
+          ""
+        }
+      ),
+      "",
+      "**Table.** Grouped cross-validation performance by response.",
+      "",
+      md_tab(cv_tab, digits = 3)
+    )
+  }
+
+  ## 2. Recovery to the pre-harvest baseline (bootstrap) ----
+  if (exists("conv_ci_all") && nrow(conv_ci_all) > 0) {
+    cc <- conv_ci_all
+    cc$bin <- dnbr_labels[match(cc$dnbr_raw, dnbr_levels)]
+    cc$resp_lab <- factor(resp_lab(cc$response), levels = unname(y_labels))
+    cc$conv_cell <- ifelse(
+      is.na(cc$conv_med),
+      "NR",
+      sprintf("%.1f", cc$conv_med)
+    )
+    # wide: response (rows) x dNBR bin (cols), cell = median conv year
+    conv_wide <- cc %>%
+      dplyr::select(resp_lab, bin, conv_cell) %>%
+      tidyr::pivot_wider(names_from = bin, values_from = conv_cell) %>%
+      dplyr::arrange(resp_lab)
+    bin_cols <- intersect(dnbr_labels, names(conv_wide))
+    conv_wide <- conv_wide[, c("resp_lab", bin_cols), drop = FALSE]
+    names(conv_wide)[1] <- "Response"
+
+    # response x bin cells that fail to recover in most replicates
+    norec <- cc %>%
+      dplyr::filter(prop_no_recovery > 0.5) %>%
+      dplyr::mutate(
+        txt = sprintf(
+          "%s at %s%% dNBR (no recovery in %.0f%% of replicates)",
+          resp_lab,
+          bin,
+          100 * prop_no_recovery
+        )
+      ) %>%
+      dplyr::pull(txt)
+    nvalid <- if ("n_valid" %in% names(cc)) {
+      sprintf(
+        " Estimates use %d-%d valid bootstrap replicates per response.",
+        min(cc$n_valid),
+        max(cc$n_valid)
+      )
+    } else {
+      ""
+    }
+
+    add(
+      "## Compositional recovery to the pre-harvest baseline",
+      sprintf(
+        paste0(
+          "Cluster-bootstrap recovery curves (%d replicates, resampling ",
+          "whole harvest blocks with replacement) estimated the time ",
+          "since harvest at which each diversity metric returns to its ",
+          "modelled pre-harvest baseline (the dNBR = 0 curve averaged over ",
+          "the successional gradient, at mean effort and covariates). ",
+          "Median convergence years by response and dNBR severity bin are ",
+          "below (NR = not recovered within the %g-yr window in the ",
+          "median replicate).%s%s These confidence intervals are ",
+          "CONDITIONAL on the selected _m2 model structure (Part C ",
+          "quantifies unconditional selection stability), and because the ",
+          "_m2 models treat survey effort as a covariate, the Methods ",
+          "should describe effort as a covariate rather than an offset."
+        ),
+        n_boot_ci,
+        max(timelag_grid),
+        if (length(norec)) {
+          sprintf(
+            " High-severity communities frequently failed to recover: %s.",
+            join_and(norec)
+          )
+        } else {
+          ""
+        },
+        nvalid
+      ),
+      "",
+      "**Table.** Median convergence year (years since harvest) by response and dNBR bin; full 95% CIs and non-recovery proportions are in conv_ci_all / the saved boot_ci_m2 object.",
+      "",
+      md_tab(conv_wide),
+      "",
+      fig_link(
+        "recovery_taxonomic_multipanel_m2",
+        "Recovery curves for taxonomic diversity (richness, Shannon) with 95% bootstrap bands and pre-harvest baseline."
+      ),
+      "",
+      fig_link(
+        "recovery_functional_multipanel_m2",
+        "Recovery curves for functional diversity (FRic, FEve, FDiv, FDis) with 95% bootstrap bands and pre-harvest baseline."
+      ),
+      "",
+      sprintf(
+        "Per-response recovery panels (one PNG each) are in `%s/recovery_<response>_m2_%s.png`.",
+        fdir,
+        d_tag
+      )
+    )
+  }
+
+  ## 3. Predictor selection stability (Part C) ----
+  if (exists("stability_all") && nrow(stability_all) > 0) {
+    st <- stability_all
+    # mean inclusion frequency per predictor across responses
+    st_summ <- st %>%
+      dplyr::group_by(var) %>%
+      dplyr::summarise(mean_incl = mean(inclusion_freq), .groups = "drop") %>%
+      dplyr::arrange(dplyr::desc(mean_incl))
+    robust <- st_summ$var[st_summ$mean_incl >= 0.9]
+    unstable <- st_summ$var[st_summ$mean_incl < 0.5]
+    st_wide <- st %>%
+      dplyr::mutate(resp_lab = resp_lab(response)) %>%
+      dplyr::select(var, resp_lab, inclusion_freq) %>%
+      tidyr::pivot_wider(names_from = resp_lab, values_from = inclusion_freq)
+    names(st_wide)[1] <- "Predictor"
+    add(
+      "## Predictor selection stability (dredge-inside-bootstrap)",
+      sprintf(
+        paste0(
+          "Re-running all-subsets selection inside %d block-bootstrap ",
+          "replicates gives the share of replicates retaining each ",
+          "candidate predictor (inclusion frequency). Predictors retained ",
+          "in >=90%% of replicates (%s) are robust; those retained in ",
+          "<50%% (%s) are unstable and should not be over-interpreted."
+        ),
+        n_boot_stab,
+        if (length(robust)) join_and(robust) else "none",
+        if (length(unstable)) join_and(unstable) else "none"
+      ),
+      "",
+      "**Table.** Predictor inclusion frequency by response.",
+      "",
+      md_tab(st_wide, digits = 2)
+    )
+  }
+
+  ## write ----
+  out_dir <- file.path("3_output", "validation")
+  dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+  rep_file <- file.path(
+    out_dir,
+    paste0("manuscript_results_validation_", d_tag, ".md")
+  )
+  writeLines(rep_md, rep_file)
+  cat("  wrote manuscript results to", rep_file, "\n")
+} else {
+  cat("  run_report = FALSE -> Section 9 skipped\n")
+}
+section_msg(9, "Manuscript results (markdown)", "DONE")
+
+# 10. Session info ---------------------------------------------------
+section_msg(10, "Session info", "START")
 sessionInfo()
-section_msg(9, "Session info", "DONE")
+section_msg(10, "Session info", "DONE")
 
 # ====================================================================
 # REPORTING CHECKLIST (maps outputs to the audit)
