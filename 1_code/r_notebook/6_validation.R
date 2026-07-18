@@ -145,7 +145,7 @@ data <- data %>%
 ## Run controls
 set.seed(2026)
 run_cv <- FALSE # Part A (Section 4): grouped CV; FALSE to skip
-run_bootci <- FALSE # Part B (Section 5): bootstrap CIs; FALSE ->
+run_bootci <- TRUE # Part B (Section 5): bootstrap CIs; FALSE ->
 run_stability <- FALSE # Part C (Section 8): set FALSE to skip it
 run_multipanel <- FALSE # Section 7: composite shared-legend figures
 run_report <- TRUE # Section 9: splice results into manuscript-ready
@@ -410,22 +410,36 @@ add_covar_means <- function(grid, resp) {
   grid
 }
 
+# Shared crossing detector: the first grid `x` at which series `y`
+# CROSSES the horizontal reference `ref` -- a strict SIGN CHANGE of
+# (y - ref) between consecutive points -- returning the x just AFTER
+# the crossing, or NA if it never crosses within the grid. Used
+# identically for (a) the per-replicate convergence years below and
+# (b) the plotted drop-lines (cross_dat) and the report table, so the
+# reported numbers sit on the VISIBLE curve x baseline crossings.
+# A curve that merely STARTS above/below `ref` without crossing yields
+# NA -- so a declining response (e.g. FDiv, which begins ABOVE the
+# baseline) is not spuriously reported as "recovered at timelag 0",
+# and a high-severity curve that never returns is correctly NA (NR).
+first_crossing <- function(x, y, ref) {
+  d <- y - ref
+  i <- which(d[-length(d)] * d[-1] < 0)
+  if (length(i)) x[min(i) + 1L] else NA_real_
+}
+
 # Convergence year: first timelag (per dNBR level) at which the
-# predicted response reaches the baseline reference (see
+# predicted response CROSSES the baseline reference (see
 # ref_baseline). Baseline = the model's dNBR = 0 prediction averaged
 # ACROSS the timelag grid, at mean covariates and mean effort -- the
 # zero-severity member of the curve family, collapsed to one number
-# the SAME way the original "pre-harvest" line was built.
+# the SAME way the original "pre-harvest" line was built. NA (= not
+# recovered within the timelag window) when the curve never crosses.
 convergence_years <- function(pred_df, ref_mean) {
   pred_df %>%
     group_by(dnbr_raw) %>%
     arrange(timelag_raw, .by_group = TRUE) %>%
     summarise(
-      conv_year = {
-        hit <- which(pred >= ref_mean)
-        # NA = no recovery within 25 yr
-        if (length(hit)) timelag_raw[min(hit)] else NA_real_
-      },
+      conv_year = first_crossing(timelag_raw, pred, ref_mean),
       .groups = "drop"
     )
 }
@@ -606,11 +620,7 @@ plot_recovery <- function(resp) {
     group_by(dnbr_raw) %>%
     arrange(timelag_raw, .by_group = TRUE) %>%
     summarise(
-      conv_curve = {
-        d <- pred_med - ref$ref_med
-        i <- which(d[-length(d)] * d[-1] < 0)
-        if (length(i)) timelag_raw[min(i) + 1L] else NA_real_
-      },
+      conv_curve = first_crossing(timelag_raw, pred_med, ref$ref_med),
       .groups = "drop"
     ) %>%
     filter(!is.na(conv_curve)) %>%
@@ -1034,10 +1044,39 @@ if (run_report) {
     cc <- conv_ci_all
     cc$bin <- dnbr_labels[match(cc$dnbr_raw, dnbr_levels)]
     cc$resp_lab <- factor(resp_lab(cc$response), levels = unname(y_labels))
+    # Convergence years for the TABLE are read off the PLOTTED median
+    # curves (pred_med vs the median baseline ref_med) with the SAME
+    # crossing rule as the figure drop-lines (first_crossing), so the
+    # table and the recovery figures agree by construction. "NR" = the
+    # median curve does not cross the baseline within the timelag
+    # window (e.g. high-severity richness that never returns, or a
+    # curve that stays on one side of the baseline). This deliberately
+    # supersedes conv_med (the median of per-replicate threshold
+    # crossings), which could report a finite year -- or a spurious 0
+    # for curves that START above the baseline, like FDiv -- even when
+    # the plotted median curve never crosses. conv_med / conv_lwr /
+    # conv_upr remain in conv_ci_all for the per-replicate CIs.
+    if (exists("pred_ci_all") && nrow(pred_ci_all) > 0) {
+      conv_curve_tab <- pred_ci_all %>%
+        dplyr::left_join(
+          conv_ci_all %>% dplyr::distinct(response, ref_med),
+          by = "response"
+        ) %>%
+        dplyr::group_by(response, dnbr_raw) %>%
+        dplyr::arrange(timelag_raw, .by_group = TRUE) %>%
+        dplyr::summarise(
+          conv_curve = first_crossing(timelag_raw, pred_med, ref_med[1]),
+          .groups = "drop"
+        )
+      cc <- cc %>%
+        dplyr::left_join(conv_curve_tab, by = c("response", "dnbr_raw"))
+    } else {
+      cc$conv_curve <- cc$conv_med
+    }
     cc$conv_cell <- ifelse(
-      is.na(cc$conv_med),
+      is.na(cc$conv_curve),
       "NR",
-      sprintf("%.1f", cc$conv_med)
+      sprintf("%.1f", cc$conv_curve)
     )
     # wide: response (rows) x dNBR bin (cols), cell = median conv year
     conv_wide <- cc %>%
@@ -1080,8 +1119,10 @@ if (run_report) {
           "modelled pre-harvest baseline (the dNBR = 0 curve averaged over ",
           "the successional gradient, at mean effort and covariates). ",
           "Median convergence years by response and dNBR severity bin are ",
-          "below (NR = not recovered within the %g-yr window in the ",
-          "median replicate).%s%s These confidence intervals are ",
+          "below, read off the median recovery curves so they match ",
+          "the figures (NR = the median curve does not cross the ",
+          "baseline within the %g-yr window).%s%s These confidence ",
+          "intervals are ",
           "CONDITIONAL on the selected _m2 model structure (Part C ",
           "quantifies unconditional selection stability), and because the ",
           "_m2 models treat survey effort as a covariate, the Methods ",
