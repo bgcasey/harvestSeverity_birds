@@ -147,7 +147,7 @@ set.seed(2026)
 run_cv <- FALSE # Part A (Section 4): grouped CV; FALSE to skip
 run_bootci <- TRUE # Part B (Section 5): bootstrap CIs; FALSE ->
 run_stability <- FALSE # Part C (Section 8): set FALSE to skip it
-run_multipanel <- FALSE # Section 7: composite shared-legend figures
+run_multipanel <- TRUE # Section 7: composite shared-legend figures
 run_report <- TRUE # Section 9: splice results into manuscript-ready
 # markdown (reads the in-memory objects from the sections above +
 # links the figures; skipped parts are simply omitted)
@@ -410,36 +410,52 @@ add_covar_means <- function(grid, resp) {
   grid
 }
 
-# Shared crossing detector: the first grid `x` at which series `y`
-# CROSSES the horizontal reference `ref` -- a strict SIGN CHANGE of
-# (y - ref) between consecutive points -- returning the x just AFTER
-# the crossing, or NA if it never crosses within the grid. Used
+# Shared crossing detector: ALL grid `x` at which series `y` CROSSES
+# the horizontal reference `ref` -- strict SIGN CHANGES of (y - ref)
+# between consecutive points -- returning the x just AFTER each
+# crossing, in ascending order (empty if it never crosses). Used
 # identically for (a) the per-replicate convergence years below and
-# (b) the plotted drop-lines (cross_dat) and the report table, so the
+# (b) the plotted drop-lines (cross_dat) and the report tables, so the
 # reported numbers sit on the VISIBLE curve x baseline crossings.
 # A curve that merely STARTS above/below `ref` without crossing yields
-# NA -- so a declining response (e.g. FDiv, which begins ABOVE the
-# baseline) is not spuriously reported as "recovered at timelag 0",
-# and a high-severity curve that never returns is correctly NA (NR).
-first_crossing <- function(x, y, ref) {
+# no crossing -- so a declining response (e.g. FDiv, which begins
+# ABOVE the baseline) is not spuriously reported as "recovered at
+# timelag 0", and a high-severity curve that never returns yields NA.
+# The 1st element is the recovery-to-baseline crossing; the 2nd (when
+# present) is the crossing BACK across the baseline for a humped or
+# U-shaped trajectory that overshoots the baseline and returns to it.
+crossings <- function(x, y, ref) {
   d <- y - ref
   i <- which(d[-length(d)] * d[-1] < 0)
-  if (length(i)) x[min(i) + 1L] else NA_real_
+  if (length(i)) x[i + 1L] else numeric(0)
 }
 
-# Convergence year: first timelag (per dNBR level) at which the
-# predicted response CROSSES the baseline reference (see
-# ref_baseline). Baseline = the model's dNBR = 0 prediction averaged
-# ACROSS the timelag grid, at mean covariates and mean effort -- the
-# zero-severity member of the curve family, collapsed to one number
-# the SAME way the original "pre-harvest" line was built. NA (= not
-# recovered within the timelag window) when the curve never crosses.
+# n-th baseline crossing (NA if there are fewer than n crossings).
+nth_crossing <- function(x, y, ref, n = 1L) {
+  cr <- crossings(x, y, ref)
+  if (length(cr) >= n) cr[n] else NA_real_
+}
+
+# Back-compat alias: the first crossing.
+first_crossing <- function(x, y, ref) nth_crossing(x, y, ref, 1L)
+
+# Convergence years: the first and (where it exists) SECOND timelag
+# (per dNBR level) at which the predicted response CROSSES the
+# baseline reference (see ref_baseline). Baseline = the model's
+# dNBR = 0 prediction averaged ACROSS the timelag grid, at mean
+# covariates and mean effort -- the zero-severity member of the curve
+# family, collapsed to one number the SAME way the original
+# "pre-harvest" line was built. conv_year is NA (= not recovered
+# within the timelag window) when the curve never crosses; conv_year2
+# is NA for monotone / single-crossing trajectories (e.g. FDiv) and
+# holds the return-to-baseline year for humped / U-shaped ones.
 convergence_years <- function(pred_df, ref_mean) {
   pred_df %>%
     group_by(dnbr_raw) %>%
     arrange(timelag_raw, .by_group = TRUE) %>%
     summarise(
-      conv_year = first_crossing(timelag_raw, pred, ref_mean),
+      conv_year = nth_crossing(timelag_raw, pred, ref_mean, 1L),
+      conv_year2 = nth_crossing(timelag_raw, pred, ref_mean, 2L),
       .groups = "drop"
     )
 }
@@ -511,6 +527,11 @@ boot_ci <- function(resp, positive, n_boot = n_boot_ci) {
       conv_lwr = quantile(conv_year, 0.025, na.rm = TRUE),
       conv_upr = quantile(conv_year, 0.975, na.rm = TRUE),
       prop_no_recovery = mean(is.na(conv_year)),
+      # second baseline crossing (humped / U-shaped trajectories only)
+      conv2_med = median(conv_year2, na.rm = TRUE),
+      conv2_lwr = quantile(conv_year2, 0.025, na.rm = TRUE),
+      conv2_upr = quantile(conv_year2, 0.975, na.rm = TRUE),
+      prop_second = mean(!is.na(conv_year2)),
       ref_med = median(ref_mean, na.rm = TRUE),
       ref_lwr = quantile(ref_mean, 0.025, na.rm = TRUE),
       ref_upr = quantile(ref_mean, 0.975, na.rm = TRUE),
@@ -741,7 +762,8 @@ if (run_multipanel && requireNamespace("patchwork", quietly = TRUE)) {
   # Assemble one group into a shared-legend multipanel. Drop any
   # NULL panels (responses with no bootstrap output), collect the
   # (identical) NBR legends into a single legend, and tag panels
-  # a, b, c, ...
+  # a, b, c, ... Captions are NOT baked into the PNG; they live in the
+  # manuscript markdown (Section 9, via fig_link).
   build_multipanel <- function(resps, ncol = 2) {
     figs <- recovery_figs[resps]
     figs <- figs[!vapply(figs, is.null, logical(1))]
@@ -958,13 +980,26 @@ if (run_report) {
       )
     )
   }
+  # Embed a figure and ALWAYS print a visible, sequentially numbered
+  # caption beneath it ("**Figure N.** ..."). The caption is part of
+  # the manuscript text, so it is written whether or not the PNG
+  # exists; a missing PNG is replaced by a placeholder line but the
+  # numbered caption still appears. fig_num advances on every call so
+  # numbering is stable regardless of which images were generated.
+  fig_num <- 0L
   fig_link <- function(fname, cap) {
+    fig_num <<- fig_num + 1L
     p <- file.path(fdir, paste0(fname, "_", d_tag, ".png"))
-    if (file.exists(p)) {
-      sprintf("![%s](%s)", cap, p)
+    img <- if (file.exists(p)) {
+      sprintf("![Figure %d. %s](%s)", fig_num, cap, p)
     } else {
       sprintf("_(figure not written: %s)_", p)
     }
+    c(
+      img,
+      "",
+      sprintf("**Figure %d.** %s", fig_num, cap)
+    )
   }
   join_and <- function(x) {
     x <- x[nzchar(x)]
@@ -1065,18 +1100,40 @@ if (run_report) {
         dplyr::group_by(response, dnbr_raw) %>%
         dplyr::arrange(timelag_raw, .by_group = TRUE) %>%
         dplyr::summarise(
-          conv_curve = first_crossing(timelag_raw, pred_med, ref_med[1]),
+          conv_curve = nth_crossing(timelag_raw, pred_med, ref_med[1], 1L),
+          conv_curve2 = nth_crossing(timelag_raw, pred_med, ref_med[1], 2L),
           .groups = "drop"
         )
       cc <- cc %>%
         dplyr::left_join(conv_curve_tab, by = c("response", "dnbr_raw"))
     } else {
       cc$conv_curve <- cc$conv_med
+      cc$conv_curve2 <- if ("conv2_med" %in% names(cc)) {
+        cc$conv2_med
+      } else {
+        NA_real_
+      }
     }
-    cc$conv_cell <- ifelse(
-      is.na(cc$conv_curve),
-      "NR",
-      sprintf("%.1f", cc$conv_curve)
+    # Cell = curve-based point estimate with the 95% percentile
+    # interval from the per-replicate bootstrap crossing distribution
+    # (conv_lwr/conv_upr, the 2.5/97.5 quantiles), e.g. "8.5 (6.0-12.5)".
+    # "NR" when the median curve never crosses (point is NA); the CI is
+    # dropped only if both bounds are non-finite (all replicates NR).
+    fmt_conv <- function(pt, lwr, upr) {
+      if (is.na(pt)) {
+        return("NR")
+      }
+      if (is.finite(lwr) && is.finite(upr)) {
+        sprintf("%.1f (%.1f–%.1f)", pt, lwr, upr)
+      } else {
+        sprintf("%.1f", pt)
+      }
+    }
+    cc$conv_cell <- mapply(
+      fmt_conv,
+      cc$conv_curve,
+      cc$conv_lwr,
+      cc$conv_upr
     )
     # wide: response (rows) x dNBR bin (cols), cell = median conv year
     conv_wide <- cc %>%
@@ -1086,6 +1143,87 @@ if (run_report) {
     bin_cols <- intersect(dnbr_labels, names(conv_wide))
     conv_wide <- conv_wide[, c("resp_lab", bin_cols), drop = FALSE]
     names(conv_wide)[1] <- "Response"
+
+    # --- SECOND baseline crossing (humped / U-shaped trajectories) ---
+    # Same point-estimate + percentile-interval convention as the first
+    # table, but for the return-to-baseline crossing (conv_curve2 off
+    # the median curve; conv2_lwr/conv2_upr from the per-replicate
+    # distribution, present only after a bootstrap re-run with the
+    # updated convergence_years). A dash marks bins whose median curve
+    # crosses the baseline at most once (monotone / single-crossing,
+    # e.g. the declining FDiv trajectories). The table lists only the
+    # responses that have a second crossing in at least one bin.
+    dash <- "—"
+    has_ci2 <- all(c("conv2_lwr", "conv2_upr") %in% names(cc))
+    fmt_conv2 <- function(pt, lwr, upr) {
+      if (is.na(pt)) {
+        return(dash)
+      }
+      if (is.finite(lwr) && is.finite(upr)) {
+        sprintf("%.1f (%.1f–%.1f)", pt, lwr, upr)
+      } else {
+        sprintf("%.1f", pt)
+      }
+    }
+    cc$conv2_cell <- if (has_ci2) {
+      mapply(fmt_conv2, cc$conv_curve2, cc$conv2_lwr, cc$conv2_upr)
+    } else {
+      vapply(cc$conv_curve2, function(pt) fmt_conv2(pt, NA, NA), character(1))
+    }
+    resp_with_2nd <- cc %>%
+      dplyr::group_by(resp_lab) %>%
+      dplyr::summarise(any2 = any(!is.na(conv_curve2)), .groups = "drop") %>%
+      dplyr::filter(any2) %>%
+      dplyr::pull(resp_lab)
+    if (length(resp_with_2nd)) {
+      conv2_wide <- cc %>%
+        dplyr::filter(resp_lab %in% resp_with_2nd) %>%
+        dplyr::select(resp_lab, bin, conv2_cell) %>%
+        tidyr::pivot_wider(names_from = bin, values_from = conv2_cell) %>%
+        dplyr::arrange(resp_lab)
+      bin_cols2 <- intersect(dnbr_labels, names(conv2_wide))
+      conv2_wide <- conv2_wide[, c("resp_lab", bin_cols2), drop = FALSE]
+      names(conv2_wide)[1] <- "Response"
+      second_tbl_md <- c(
+        "",
+        "## Second crossing of the pre-harvest baseline (humped / U-shaped trajectories)",
+        sprintf(
+          paste0(
+            "Some trajectories cross the baseline TWICE: they recover to ",
+            "the pre-harvest baseline (first crossing, table above), over- ",
+            "or undershoot it, then cross back a second time as they decline ",
+            "from a mid-succession peak. The table below reports that SECOND ",
+            "crossing (years since harvest, same point-estimate and 95%% ",
+            "percentile-interval convention) for the responses where it ",
+            "occurs (%s). A dash (%s) marks a bin whose median curve crosses ",
+            "the baseline at most once -- monotone or single-crossing ",
+            "trajectories such as the declining functional-divergence curves ",
+            "-- and monotone responses are omitted entirely.%s"
+          ),
+          join_and(as.character(resp_with_2nd)),
+          dash,
+          if (!has_ci2) {
+            paste0(
+              " Second-crossing confidence intervals require re-running the ",
+              "bootstrap (Section 5, run_bootci = TRUE) with the updated ",
+              "convergence_years; until then only the point estimate is shown."
+            )
+          } else {
+            ""
+          }
+        ),
+        "",
+        sprintf(
+          "**Table.** Second baseline crossing (years since harvest) by response and dNBR bin; %s = no second crossing within the %g-yr window.",
+          dash,
+          max(timelag_grid)
+        ),
+        "",
+        md_tab(conv2_wide)
+      )
+    } else {
+      second_tbl_md <- character(0)
+    }
 
     # response x bin cells that fail to recover in most replicates
     norec <- cc %>%
@@ -1141,9 +1279,10 @@ if (run_report) {
         nvalid
       ),
       "",
-      "**Table.** Median convergence year (years since harvest) by response and dNBR bin; full 95% CIs and non-recovery proportions are in conv_ci_all / the saved boot_ci_m2 object.",
+      "**Table.** Convergence year (years since harvest) by response and dNBR bin, as point estimate (crossing of the median recovery curve) with the 95% bootstrap percentile interval in parentheses, e.g. 8.5 (6.0-12.5). NR = the median curve does not cross the baseline within the window; non-recovery proportions are in conv_ci_all / the saved boot_ci_m2 object.",
       "",
       md_tab(conv_wide),
+      second_tbl_md,
       "",
       fig_link(
         "recovery_taxonomic_multipanel_m2",
