@@ -473,6 +473,16 @@ topModels<-readxl::read_xlsx("figures_tables_images/harvest-nbr/top_models.xlsx"
   dplyr::select("Response variable", "Fixed effects", "R2c", "R2m")%>%
   dplyr::rename("$R^{2}m$"=R2m,"$R^{2}c$"=R2c)%>%
   dplyr::mutate(dplyr::across(where(is.numeric), round, 2))
+# Match the term notation used in the appendix tables (S1/S2): RdNBR -> the
+# delta form, '*'/':' interactions -> times, and tidy stray whitespace/newlines.
+topModels[["Fixed effects"]] <- {
+  fx <- topModels[["Fixed effects"]]
+  fx <- gsub("[\r\n]+", " ", fx)
+  fx <- gsub(" *\\* *", " $\\\\times$ ", fx)
+  fx <- gsub(" *: *", " $\\\\times$ ", fx)
+  fx <- gsub("RdNBR", "R$\\\\Delta$NBR", fx)
+  trimws(gsub(" +", " ", fx))
+}
 kable(topModels, position = "h!",
       # align = c("l","l"), 
       escape=F, caption = 'The fixed effects and $R^2_{GLMM}$ (marginal $R^2$ ($R^{2}m$) and conditional $R^2$ ($R^{2}c$) for the top model of each response variable. 
