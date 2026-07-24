@@ -698,7 +698,7 @@ plot_recovery <- function(resp) {
     ) +
     scale_colour_manual(
       values = nbr_pal,
-      name = "dNBR bin (%)",
+      name = expression(R * Delta * "NBR bin (%)"),
       limits = as.character(dnbr_levels),
       labels = dnbr_labels,
       drop = FALSE
