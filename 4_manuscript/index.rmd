@@ -18,8 +18,6 @@ linestretch: 1.5
 date: "`r Sys.Date()`"
 bibliography: library.bib
 link-citations: yes
-linenumbers: true
-modulolinenumbers: 1
 numbersections: true
 colorlinks: yes
 citecolor: blue
