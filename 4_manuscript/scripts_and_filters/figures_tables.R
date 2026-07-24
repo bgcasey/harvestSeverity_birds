@@ -412,6 +412,11 @@ knitr::include_graphics("figures_tables_images/compare-remote-sensing/fixedR2_co
 # kable_styling(font_size = 6, position = "center", full_width = T)
 cov_description<-readxl::read_xlsx("figures_tables_images/harvest-nbr/covariate_list.xlsx", "variables")
 # cov_description<-xlsx::read.xlsx("figures_tables_images/harvest-nbr/covariate_list_1.xlsx", "variables")
+# Display the relative-dNBR metric with the delta symbol (escape=F -> raw LaTeX).
+cov_description[] <- lapply(cov_description, function(col) {
+  col <- gsub("RdNBR", "R$\\\\Delta$NBR", col)
+  gsub("Relative dNBR", "Relative $\\\\Delta$NBR", col)
+})
 kable(cov_description, position = "h!",
       align = c("l","l"), escape=F, caption = 'Spatial covariates included in the analysis.',"latex", booktabs=TRUE, longtable=T, linesep="")%>%
   kable_styling(latex_options=c("scale_down","HOLD_position", "repeat_header"), repeat_header_text = "\\textit{(continued)}", repeat_header_method="replace",
