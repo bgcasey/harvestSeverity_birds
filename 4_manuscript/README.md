@@ -42,10 +42,16 @@ setwd("4_manuscript")  # if not already in this folder
 bookdown::render_book(input = "index.rmd")
 ```
 
+If `rmarkdown` reports that Pandoc was not found, start R in `4_manuscript` (or
+set the working directory there before startup). The local `.Rprofile` sets
+`RSTUDIO_PANDOC` automatically for standard Windows RStudio installs.
+
 Output is written to `manuscript/harvestSeverity_manuscript.pdf`.
 
 ## Requirements
 
 - R packages: `bookdown`, `knitr`, `kableExtra`, `tinytex`, `dplyr`, `readxl`.
 - A LaTeX distribution (`tinytex::install_tinytex()` if not already installed).
-- `pandoc` (bundled with RStudio, or install separately).
+- `pandoc` (bundled with RStudio, or install separately). For non-RStudio R
+  sessions on Windows, this folder's `.Rprofile` points `rmarkdown` at the
+  bundled RStudio Pandoc when available.
