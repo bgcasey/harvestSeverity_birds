@@ -298,9 +298,30 @@ We quantified uncertainty in the recovery trajectories with a cluster bootstrap 
 
 \section{Results}\label{results}
 
-Several fixed effects were common across the top models. Time since harvest and R\(\Delta\)NBR were applied to all the top models, and the interaction between these two variables were included in the top models for richness, functional richness, functional divergence, functional dispersion, and functional evenness. Standard deviation of canopy height and fractional water and shrub cover were common fixed effects that were top contributors to model performance across response variables. In contrast, tree species composition was not predictive of bird communities.
+Several fixed effects were common across the top models (Table \ref{tab:4topModels}). Time since harvest and R\(\Delta\)NBR were applied to all the top models, and the interaction between these two variables were included in the top models for richness, functional richness, functional divergence, functional dispersion, and functional evenness. Standard deviation of canopy height and fractional water and shrub cover were common fixed effects that were top contributors to model performance across response variables. In contrast, tree species composition was not predictive of bird communities.
 
 \renewcommand{\arraystretch}{2}
+
+\begin{table}[h!]
+\centering
+\caption[The fixed effects and $R^2_{GLMM}$ for the top model of each response variable.]{\label{tab:4topModels}The fixed effects and $R^2_{GLMM}$ (marginal $R^2$ ($R^{2}m$) and conditional $R^2$ ($R^{2}c$) for the top model of each response variable. 
+      $R^{2}m$ is a measure of the variance explained by the fixed effects. $R^{2}c$ is a measure of variance explained by the full model, both fixed and random effects (\citeproc{ref-nakagawaGeneralSimpleMethod2013}{Nakagawa and Schielzeth, 2013}).}
+\centering
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{
+\fontsize{10}{12}\selectfont
+\begin{tabular}[t]{l>{\raggedright\arraybackslash}p{30em}rr}
+\toprule
+Response variable & Fixed effects & $R^{2}c$ & $R^{2}m$\\
+\midrule
+Functional dispersion (FDis) & ss\textunderscore dst\textunderscore timelag\textunderscore nbr\textsuperscript{2} $\times$ R$\Delta$NBR + dist\textunderscore to\textunderscore edge + Exposed\textunderscore Barren\textunderscore land & 0.55 & 0.09\\
+Functional divergence (FDiv) & ss\textunderscore dst\textunderscore timelag\textunderscore nbr $\times$ R$\Delta$NBR + dist\textunderscore to\textunderscore edge + Shrubs + canopy\textunderscore standard\textunderscore deviation & 0.44 & 0.08\\
+Functional evenness (FEve) & ss\textunderscore dst\textunderscore timelag\textunderscore nbr\textsuperscript{2} $\times$ R$\Delta$NBR + Shrubs + Water + canopy\textunderscore standard\textunderscore deviation + lat & 0.56 & 0.05\\
+Functional richness (FRic) & ss\textunderscore dst\textunderscore timelag\textunderscore nbr\textsuperscript{2} $\times$ R$\Delta$NBR + Herbs + Water + Shrubs & 0.59 & 0.15\\
+Richness & ss\textunderscore dst\textunderscore timelag\textunderscore nbr\textsuperscript{2} $\times$ R$\Delta$NBR + Exposed\textunderscore Barren\textunderscore land + Herbs + Shrubs + Water + canopy\textunderscore standard\textunderscore deviation & 0.40 & 0.24\\
+Shannon diversity index (shan) & ss\textunderscore dst\textunderscore timelag\textunderscore nbr\textsuperscript{2} + R$\Delta$NBR\textsuperscript{2} + Shrubs +Exposed\textunderscore Barren\textunderscore land + Water + canopy\textunderscore standard\textunderscore deviation & 0.71 & 0.22\\
+\bottomrule
+\end{tabular}}
+\end{table}
 
 \subsection{Recovery to the pre-harvest baseline}\label{recovery-to-the-pre-harvest-baseline}
 
@@ -482,8 +503,6 @@ Our study revealed complex and contrasting trends between functional diversity i
 Functional evenness, the regularity of the abundance distribution of species with different traits (\citeproc{ref-villegerNewMultidimensionalFunctional2008}{Villeger et al., 2008}), responded in opposite directions at the two ends of the harvest intensity gradient. At intensities above approximately 50\%, functional evenness sat below reference levels early in the window and rose to reach them at approximately 7 years, exceeding reference at 15 to 16 years before returning late in the window. This early depression is consistent with increased dominance of cavity-nesting birds and birds that nest and forage in shrubs, as new recruits establish in open stands (\citeproc{ref-Schieck2006}{Schieck and Song, 2006}), and with the reductions in functional evenness reported by Leaver et al. (\citeproc{ref-leaver2019response}{2019}) and Edwards et al. (\citeproc{ref-edwards2013impacts}{2013}) following timber harvests. At the lowest intensities, by contrast, functional evenness began above reference and declined toward it, crossing at approximately 8 to 9 years. Retention therefore appears to prevent the early depression of trait evenness observed at higher intensities, rather than leaving evenness unchanged.
 
 Functional divergence was elevated relative to reference levels early in the observed window. Functional divergence refers to the extent to which the distribution of individual species abundances maximizes differences between functional traits (\citeproc{ref-masonFunctionalRichnessFunctional2005}{Mason et al., 2005}). We found that harvest intensity had a positive linear relationship with functional divergence, providing further evidence of the increased dominance of a few functionally distinct species at higher harvest intensities. Functional divergence then declined steadily across all harvest intensities, reaching reference levels late in the window --- at approximately 18 years at the lowest intensities and 22.5 to 23.5 years above 40\%. Bootstrap intervals for the higher intensity classes extended to the end of the 25-year window, however, indicating that recovery was not achieved within the window in a substantial proportion of replicates.
-
-Functional dispersion, a measure of community heterogeneity that estimates the mean distance of species to the centroid of all species in the functional trait space (\citeproc{ref-laliberteDistancebasedFrameworkMeasuring2010}{Laliberté and Legendre, 2010}), declined immediately post-harvest, followed by an inverted U-shaped response curve that peaked after 10-15 years and converged with the functional dispersion of unharvested areas after 20 years. Our models suggest that, following an initial decline, functional heterogeneity of communities increases relative to that of unharvested areas before converging after 20 years post-harvest. The increase in functional dispersion we found between 5 and 15 years post-harvest could be associated with the establishment of early-seral specialists as also noted by Swanson et al.(\citeproc{ref-swanson2011forgotten}{2011}).
 
 Functional dispersion, a measure of community heterogeneity that estimates the mean distance of species to the centroid of all species in the functional trait space (\citeproc{ref-laliberteDistancebasedFrameworkMeasuring2010}{Laliberté and Legendre, 2010}), followed a hump-shaped response to time since harvest that was essentially independent of harvest intensity. It reached reference levels at approximately 7 years at all intensities, peaked between 10 and 15 years, and declined back below reference by approximately 21 years. The elevation of functional heterogeneity between 5 and 15 years post-harvest could be associated with the establishment of early-seral specialists, as also noted by Swanson et al. (\citeproc{ref-swanson2011forgotten}{2011}). Functional dispersion had the lowest out-of-sample skill of any response, and we therefore interpret its trajectory as indicative rather than definitive.
 
