@@ -22,7 +22,6 @@ numbersections: true
 colorlinks: yes
 citecolor: blue
 # Use a CSL with `citation_package = "default"`
-biblio-style: apalike
 csl: https://www.zotero.org/styles/elsevier-harvard
 always_allow_html: true
 
