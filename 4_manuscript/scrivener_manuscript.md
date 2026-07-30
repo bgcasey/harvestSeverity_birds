@@ -170,7 +170,7 @@ Functional evenness responded negatively to water, shrubs, and the standard devi
 
 The interaction between the linear term of time since harvest and R$\Delta$NBR was the strongest predictor of functional evenness (*b* = 0.017, SE = 0.007, *p* < 0.01, semi-partial $R^2$ = 0.010), followed by the interaction between the quadratic term of time since harvest and R$\Delta$NBR (*b* = -0.008, SE = 0.003, *p* < 0.05, semi-partial $R^2$ = 0.005), and the standard deviation of canopy height (*b* = -0.007, SE = 0.004, *p* < 0.075, semi-partial $R^2$ = 0.001).
 
-## Out-of-sample predictive skill
+## Validation
 
 Out-of-sample skill was assessed by grouped 10-fold cross-validation, with whole harvest blocks assigned to folds so that no block was split between training and test sets. Out-of-sample $R^2$ ranged from 0.041 (functional dispersion, FDis) to 0.317 (richness), and Spearman rank correlations between observed and predicted values from 0.23 to 0.60 (Table \@ref(tab:cvPerf)).
 
