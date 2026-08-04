@@ -1,11 +1,9 @@
 # ---
-# title: Model validation for grouped CV, bootstrap CIs, and
-#   selection stability
+# title: Model validation
 # author: Brendan Casey
 # created: 2023-07-01
 # inputs:
-#   - 0_data/manual/for_models/
-#     bd_cov_processed_scaled_filtered_2023-04-19.rData
+#   - cleanded, model ready dataframe
 #   - in-memory model objects and bootstrap outputs reused by later
 #     sections when available
 # outputs:
@@ -37,14 +35,13 @@ section_msg <- function(n, title, phase = c("START", "DONE")) {
 section_msg(1, "Setup", "START")
 
 ## 1.1 Load packages ----
-# Load packages used for wrangling, modelling, and plotting.
-library(dplyr) # data manipulation
-library(tidyr) # rectangular data tools
-library(purrr) # iteration helpers
-library(tibble) # tidy table tools
-library(lme4) # mixed-effects models
-library(MuMIn) # model selection utilities
-library(ggplot2) # figures and themes
+library(dplyr)
+library(tidyr)
+library(purrr)
+library(tibble)
+library(lme4)
+library(MuMIn)
+library(ggplot2)
 
 ## 1.2 Import data ----
 # Load the modelling data and apply the count filter.
