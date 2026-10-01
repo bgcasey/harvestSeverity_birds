@@ -54,3 +54,6 @@ login.R
 1_code/.DS_Stor
 
 git rm --cached .DS_Store
+
+# Local coding conventions for AI assistants.
+CLAUDE.md
