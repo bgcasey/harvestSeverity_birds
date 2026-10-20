@@ -30,7 +30,9 @@ In this study, we used bird point count data, acoustic monitoring tools, and a 2
 
 Human and acoustic point counts were conducted within harvested forest areas across 413,161 km$^2$ of the Foothills and Boreal Forest Natural Regions of Alberta, Canada [@Downing2006] (Figure \@ref(fig:4studyArea)). The Foothills Natural Region is situated at the eastern edge of the Rocky Mountains and is dominated by mixedwood forests comprising lodgepole pine (_Pinus contorta_ Douglas ex Loudon), white spruce (_Picea glauca_ (Moench) Voss), trembling aspen (_Populus tremuloides_ Michx.), and balsam poplar (_Populus balsamifera_ L.) at lower elevations. Lodgepole pine forests are typical of higher elevations [@Downing2006]. The Boreal Forest Natural Region, which spans across most of northern Alberta, comprises coniferous forests dominated by black spruce (_Picea mariana_ (Mill.) Britton, Sterns & Poggenb.), white spruce, and jack pine (_Pinus banksiana_ Lamb.), mixedwood forests with trembling aspen and balsam poplar, and shrubby black spruce fens [@Downing2006]. Despite the differences in vegetation and topography, there is a significant overlap of bird species between the foothills and boreal. In both regions, energy production and the harvesting of aspen and conifer are common.
 
-```{r 4studyArea, fig.cap="Locations of point counts in the Foothills and Boreal Forest Natural Regions of Alberta, Canada.", out.width="100%", fig.pos="H"}
+(ref:4studyAreaCap) Locations of bird point counts in the Foothills and Boreal Forest Natural Regions of Alberta, Canada. (A) All point count locations included in the analysis, by survey method (autonomous recording unit or human point count), overlaid on Alberta's natural regions [@Downing2006]. Labelled boxes mark the locations of panels B–E. (B–E) Examples of sampled harvest areas (orange outlines) and associated point count locations, shown on Esri World Imagery [@esriWorldImagery2026]. Inset panels are illustrative only and do not represent focal study sites.
+
+```{r 4studyArea, fig.cap="(ref:4studyAreaCap)", out.width="100%", fig.pos="H"}
 ```
 
 ## Forest harvest data
