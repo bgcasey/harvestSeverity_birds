@@ -63,7 +63,8 @@
 #     replicate's selected model) and per-equation CIs from the same
 #     fits. Chunks are saved as they finish so a run can resume.
 #   - Run `Rscript <script> test` for a 5-replicate timing run
-#     (run id "timing_test").
+#     (run id "timing_test"), or `Rscript <script> tables` to
+#     rebuild summaries, figures and tables from saved outputs.
 #   - Section 10 cross-validates the selected models; Section 11
 #     writes every manuscript table and figure plus m2 vs m3
 #     comparisons. Nothing is written outside 3_output/cjfm_revisions/.
@@ -110,7 +111,9 @@ library(parallel) # bootstrap workers (base R 4.5.0)
 # All revision outputs live under one root so published results in
 # 3_output/ are never touched.
 model_tag <- "m3"
-run_date <- Sys.Date()
+# Date stamp of this analysis run, fixed so reruns reuse its saved
+# candidate fits and bootstrap chunks instead of refitting.
+run_date <- as.Date("2026-10-20")
 out_dir <- file.path("3_output", "cjfm_revisions")
 out_sub <- c("models", "tables", "validation", "figures", "logs")
 for (s in out_sub) {
@@ -120,8 +123,11 @@ for (s in out_sub) {
 out_path <- function(sub, stem, ext, tag = model_tag) {
   file.path(out_dir, sub, paste0(stem, "_", tag, "_", run_date, ext))
 }
+# Timestamped so a rerun never overwrites an earlier log.
 log_file <- file.path(
-  out_dir, "logs", paste0("apriori_pipeline_", run_date, ".log")
+  out_dir, "logs",
+  paste0("apriori_pipeline_", format(Sys.time(), "%Y-%m-%d_%H%M"),
+         ".log")
 )
 sink(log_file, split = TRUE)
 
@@ -261,6 +267,14 @@ if ("test" %in% commandArgs(trailingOnly = TRUE)) {
   n_boot_sel <- 5
   boot_chunk <- 5
   boot_run_id <- "timing_test"
+}
+# `Rscript <script> tables` rebuilds summaries, figures and tables
+# from saved outputs without refitting the bootstrap, CV or the
+# regression check.
+if ("tables" %in% commandArgs(trailingOnly = TRUE)) {
+  run_boot_sel <- FALSE
+  run_cv <- FALSE
+  run_regression_check <- FALSE
 }
 
 # Published m2 objects (read only) for the regression check.
@@ -1859,7 +1873,23 @@ harvest_label <- c(
   H2 = "time + time^2 + RdNBR",
   H3 = "(time + time^2) x RdNBR"
 )
+# Bootstrap evidence for each choice: how often the selected
+# hypothesis and the exact selected model win across replicates.
 table3 <- sel_rows %>%
+  left_join(rule_log %>% select(response, aicc_best),
+            by = "response")
+table3 <- if (length(boot_summ)) {
+  table3 %>%
+    left_join(boot_tables$sel_freq %>%
+                select(response, model, model_freq = sel_freq),
+              by = c("response", "model")) %>%
+    left_join(boot_tables$hyp_freq %>%
+                select(response, hypothesis, hyp_freq = freq),
+              by = c("response", "hypothesis"))
+} else {
+  table3 %>% mutate(model_freq = NA_real_, hyp_freq = NA_real_)
+}
+table3 <- table3 %>%
   mutate(
     covariates = purrr::map_chr(habitat, function(g) {
       paste(unlist(group_vars[habitat_sets[[g]]]), collapse = " + ")
@@ -1874,11 +1904,50 @@ table3 <- sel_rows %>%
     Hypothesis = hypothesis,
     `Covariate groups` = habitat,
     `Fixed effects` = fixed,
-    R2m, R2c
+    R2m, R2c,
+    `Lowest-AICc model` = aicc_best,
+    `dAICc (selected)` = dAICc,
+    `Hypothesis selected (% reps)` = round(100 * hyp_freq),
+    `Model selected (% reps)` = round(100 * model_freq)
   )
 write_ms_table(table3, "table3_selected_models",
                "Table 3 (tab:4topModels): selected models")
 
+## 11.2b Best model per hypothesis ----
+# Lowest-AICc eligible model within each of H1-H3, to compare the
+# hypotheses on their best covariate sets.
+best_by_hyp <- selection_all %>%
+  filter(hypothesis %in% c("H1", "H2", "H3"), eligible) %>%
+  group_by(response, hypothesis) %>%
+  slice_min(AICc, n = 1, with_ties = FALSE) %>%
+  ungroup()
+best_by_hyp <- if (length(boot_summ)) {
+  best_by_hyp %>%
+    left_join(boot_tables$sel_freq %>%
+                select(response, model, model_freq = sel_freq),
+              by = c("response", "model")) %>%
+    left_join(boot_tables$hyp_freq %>%
+                select(response, hypothesis, hyp_freq = freq),
+              by = c("response", "hypothesis"))
+} else {
+  best_by_hyp %>% mutate(model_freq = NA_real_, hyp_freq = NA_real_)
+}
+hyp_order <- c("H3", "H2", "H1")
+write_ms_table(
+  best_by_hyp %>%
+    arrange(factor(response, levels = responses$resp),
+            factor(hypothesis, levels = hyp_order)) %>%
+    transmute(
+      Response = resp_lab(response), Hypothesis = hypothesis,
+      Model = model, df, AICc, dAICc, Weight = weight, R2m, R2c,
+      Converged = converged,
+      `Model selected (% reps)` = round(100 * model_freq),
+      `Hypothesis selected (% reps)` = round(100 * hyp_freq),
+      Selected = selected
+    ),
+  "table_best_by_hypothesis",
+  "Best model within each hypothesis (H1-H3)"
+)
 ## 11.3 Table S1: full candidate sets ----
 table_s1 <- selection_all %>%
   arrange(response, is.na(dAICc), dAICc) %>%
