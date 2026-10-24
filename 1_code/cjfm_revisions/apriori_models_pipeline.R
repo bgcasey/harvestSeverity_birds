@@ -52,6 +52,9 @@
 #     - figures/recovery_<resp>_estimation_*.png and _H3_*.png;
 #       figures/check_bestH2/ (PNG per response + multipage PDF)
 #     - tables/manuscript_m3e/ and figures/manuscript_m3e/
+#   - Section 18: figures/manuscript_m3e/
+#     recovery_curves_{taxonomic,functional,all}_<curve_model>_
+#     m3e_<m3e_date> (.png and .pdf)
 #   - m3e also reads (read only) the CAS-FRI inputs of
 #     1_code/r_scripts/casfri_rdnbr_calibration.R and sources its
 #     function file 1_code/r_scripts/utils/casfri_rdnbr_blocks.R.
@@ -95,6 +98,10 @@
 #     an Objective 3 comparison with CAS-FRI classes; candidate
 #     manuscript items and a review packet. `Rscript <script> m3e`
 #     runs these from saved m3 outputs without rewriting them.
+#   - Section 18 draws recovery curves from one model fixed for every
+#     response (`curve_model`, default H2_LC_VS_SP; Option 8 in
+#     exploration_since_m3e.md). `Rscript <script> curvefig` builds
+#     only this figure.
 #   - m3e assumptions: allFit agreement uses relative differences
 #     with a 0.01 denominator floor; bootstrap failure means a fit
 #     error, with convergence warnings reported separately; the
@@ -110,7 +117,7 @@
 
 # Helper: section banner ----
 # Print section start and end timestamps (as in 6_validation.R).
-n_sections <- 18L
+n_sections <- 19L
 section_msg <- function(n, title, phase = c("START", "DONE")) {
   phase <- match.arg(phase)
   cat(sprintf(
@@ -348,6 +355,13 @@ casfri_classes <- c(
 casfri_regions <- c("Boreal", "Foothills")
 min_class_areas <- 10 # flag classes with fewer harvest areas
 
+## 2.6 Fixed-model recovery figure ----
+# One pre-specified model for every response (Option 8 in
+# exploration_since_m3e.md), drawn from the saved bootstrap chunks
+# in Section 18.
+run_curve_fig <- TRUE
+curve_model <- "H2_LC_VS_SP"
+
 # `Rscript <script> tables` rebuilds summaries, figures and tables
 # from saved outputs without refitting the bootstrap, CV or the
 # regression check.
@@ -364,6 +378,16 @@ if ("m3e" %in% commandArgs(trailingOnly = TRUE)) {
   run_boot_sel <- FALSE
   run_cv <- FALSE
   write_m3 <- FALSE
+}
+# `Rscript <script> curvefig` builds only the Section 18 figure from
+# saved outputs, writing nothing else.
+if ("curvefig" %in% commandArgs(trailingOnly = TRUE)) {
+  run_selection <- FALSE
+  run_regression_check <- FALSE
+  run_boot_sel <- FALSE
+  run_cv <- FALSE
+  write_m3 <- FALSE
+  run_m3e <- FALSE
 }
 
 # Published m2 objects (read only) for the regression check.
@@ -3883,10 +3907,71 @@ if (run_m3e) {
 }
 section_msg(17, "Review packet (m3e)", "DONE")
 
-# 18. Session info ----
-section_msg(18, "Session info", "START")
+# 18. Fixed-model recovery figure ----
+section_msg(18, "Fixed-model recovery figure", "START")
+# Conditional bootstrap curves from one pre-specified model for every
+# response (`curve_model`; Option 8 in exploration_since_m3e.md),
+# taken from the saved chunks without refitting. Panels carry no
+# titles because every panel uses the same model terms.
+if (run_curve_fig) {
+  curve_figs <- list()
+  for (r in responses$resp) {
+    files <- chunk_files_for(r)
+    if (!length(files)) {
+      stop("No bootstrap chunks for ", r, " (run id ", boot_run_id,
+           ")")
+    }
+    chunks <- lapply(files, readRDS)
+    pred_m <- bind_rows(lapply(chunks, `[[`, "pred")) %>%
+      filter(model == curve_model)
+    conv_m <- bind_rows(lapply(chunks, `[[`, "conv")) %>%
+      filter(model == curve_model)
+    rm(chunks)
+    if (!nrow(pred_m)) {
+      stop(r, ": no bootstrap curves stored for ", curve_model)
+    }
+    cat(sprintf("  %s: %d replicates of %s\n", r,
+                n_distinct(pred_m$rep), curve_model))
+    curve_figs[[r]] <- plot_recovery(
+      pred_m %>% group_by(timelag_raw, dnbr_raw) %>% summarise_pred(),
+      conv_m %>% group_by(dnbr_raw) %>% summarise_conv(),
+      y_labels[[r]]
+    )
+  }
+  # Taxonomic and functional responses as separate figures, as in the
+  # original manuscript (Figures 3 and 4), plus one figure with all
+  # six responses; each figure has one legend.
+  curve_groups <- list(
+    taxonomic = list(resp = c("richness", "shan"), height = 4),
+    functional = list(resp = c("FRic", "FEve", "FDiv", "FDis"),
+                      height = 8),
+    all = list(resp = c("richness", "shan", "FRic", "FEve", "FDiv",
+                        "FDis"), height = 11)
+  )
+  for (grp in names(curve_groups)) {
+    figs <- curve_figs[curve_groups[[grp]]$resp]
+    figs[-1] <- lapply(figs[-1], function(g) {
+      g + theme(legend.position = "none")
+    })
+    g_curve <- patchwork::wrap_plots(figs, ncol = 2) +
+      patchwork::plot_layout(guides = "collect") +
+      patchwork::plot_annotation(tag_levels = "a")
+    curve_file <- m3e_save_fig(
+      g_curve, "figures/manuscript_m3e",
+      paste0("recovery_curves_", grp, "_", curve_model),
+      paste0("Recovery curves (", grp, "), ", curve_model,
+             " fixed for every response"),
+      10, curve_groups[[grp]]$height, pdf = TRUE
+    )
+    cat("  wrote", curve_file, "\n")
+  }
+}
+section_msg(18, "Fixed-model recovery figure", "DONE")
+
+# 19. Session info ----
+section_msg(19, "Session info", "START")
 print(sessionInfo())
-section_msg(18, "Session info", "DONE")
+section_msg(19, "Session info", "DONE")
 sink()
 
 # End of script ----
