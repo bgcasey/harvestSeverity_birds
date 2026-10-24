@@ -39,6 +39,22 @@
 #   - Reads (read only) 3_output/validation/boot_ci_m2_2026-07-20,
 #     cv_results_m2_2026-07-07, 3_output/maps/ and
 #     3_output/figures/NBR_workflow.pdf
+#   - m3e extension (Sections 12-17), all tagged _m3e_<m3e_date>:
+#     - models/allfit_flagged_*.rds, convergence_verdicts_*.rds
+#     - tables/: convergence_check, selection_all, selection_rule_log,
+#       hypothesis_weights_total/_mediated (.csv + .md),
+#       bestH2_total_selected, bestH2_variant_freq,
+#       hypothesis_freq_total, bootstrap_failure_rates,
+#       recovery_years_estimation/_H3/_unconditional/_bestH2_total,
+#       compare_recovery_models (.csv + .md), mediation_VS,
+#       intensity_effect, obj3_nbr_vs_categorical (.csv + .md),
+#       obj3_class_counts, obj3_feasibility.md, review_packet.md
+#     - figures/recovery_<resp>_estimation_*.png and _H3_*.png;
+#       figures/check_bestH2/ (PNG per response + multipage PDF)
+#     - tables/manuscript_m3e/ and figures/manuscript_m3e/
+#   - m3e also reads (read only) the CAS-FRI inputs of
+#     1_code/r_scripts/casfri_rdnbr_calibration.R and sources its
+#     function file 1_code/r_scripts/utils/casfri_rdnbr_blocks.R.
 # notes:
 #   - Replaces dredge-based selection of the published _m2 models
 #     with an a priori candidate set (reviewer items 1, 7, 8, 10).
@@ -67,7 +83,23 @@
 #     rebuild summaries, figures and tables from saved outputs.
 #   - Section 10 cross-validates the selected models; Section 11
 #     writes every manuscript table and figure plus m2 vs m3
-#     comparisons. Nothing is written outside 3_output/cjfm_revisions/.
+#     comparisons. Nothing is written outside
+#     3_output/cjfm_revisions/.
+#   - Sections 12-17 (m3e): allFit convergence check of flagged
+#     fits; hypothesis weights within the total set (no vegetation
+#     structure, VS) and the mediated set (with VS); recovery curves
+#     from the pre-specified estimation model (H2_LC_SP), its H3
+#     alternative, the best H2 without VS (re-selected in each
+#     replicate) and unconditional total-set curves, all from the
+#     saved bootstrap chunks; mediation of the RdNBR effect by VS;
+#     an Objective 3 comparison with CAS-FRI classes; candidate
+#     manuscript items and a review packet. `Rscript <script> m3e`
+#     runs these from saved m3 outputs without rewriting them.
+#   - m3e assumptions: allFit agreement uses relative differences
+#     with a 0.01 denominator floor; bootstrap failure means a fit
+#     error, with convergence warnings reported separately; the
+#     nAGQ = 0 refit only decides whether a flagged model stays in
+#     the weights (its likelihood is not used).
 #   - Deviations from AGENTS.md (user's choice): code sits in
 #     1_code/cjfm_revisions/ rather than a language folder, and
 #     outputs go to 3_output/cjfm_revisions/ rather than a version
@@ -78,7 +110,7 @@
 
 # Helper: section banner ----
 # Print section start and end timestamps (as in 6_validation.R).
-n_sections <- 12L
+n_sections <- 18L
 section_msg <- function(n, title, phase = c("START", "DONE")) {
   phase <- match.arg(phase)
   cat(sprintf(
@@ -104,6 +136,7 @@ library(MuMIn) # AICc and R2 for GLMMs (version: 1.48.11)
 library(ggplot2) # recovery figures (version: 4.0.3)
 library(patchwork) # multipanel figures (version: 1.3.2)
 library(parallel) # bootstrap workers (base R 4.5.0)
+library(sf) # CAS-FRI spatial joins, Section 15 (version: 1.1.2)
 # r2glmm (version: 0.1.3) is called as r2glmm::r2beta() in Section
 # 11 for semi-partial R2, matching 7_visualize_results.Rmd.
 
@@ -117,8 +150,10 @@ run_date <- as.Date("2026-10-20")
 out_dir <- file.path("3_output", "cjfm_revisions")
 out_sub <- c("models", "tables", "validation", "figures", "logs")
 for (s in out_sub) {
-  dir.create(file.path(out_dir, s), showWarnings = FALSE,
-             recursive = TRUE)
+  dir.create(file.path(out_dir, s),
+    showWarnings = FALSE,
+    recursive = TRUE
+  )
 }
 out_path <- function(sub, stem, ext, tag = model_tag) {
   file.path(out_dir, sub, paste0(stem, "_", tag, "_", run_date, ext))
@@ -126,8 +161,10 @@ out_path <- function(sub, stem, ext, tag = model_tag) {
 # Timestamped so a rerun never overwrites an earlier log.
 log_file <- file.path(
   out_dir, "logs",
-  paste0("apriori_pipeline_", format(Sys.time(), "%Y-%m-%d_%H%M"),
-         ".log")
+  paste0(
+    "apriori_pipeline_", format(Sys.time(), "%Y-%m-%d_%H%M"),
+    ".log"
+  )
 )
 sink(log_file, split = TRUE)
 
@@ -268,6 +305,49 @@ if ("test" %in% commandArgs(trailingOnly = TRUE)) {
   boot_chunk <- 5
   boot_run_id <- "timing_test"
 }
+## 2.5 Extension controls (m3e) ----
+# Total-effect hypotheses, pre-specified estimation models and
+# bootstrap curves (Sections 12-17). Outputs carry the m3e tag and
+# never overwrite m3 outputs.
+run_m3e <- TRUE
+write_m3 <- TRUE # FALSE skips rewriting m3 outputs (Sections 5-11)
+m3e_tag <- "m3e"
+# Date stamp of the m3e run, fixed so reruns reuse its allFit cache.
+m3e_date <- as.Date("2026-10-23")
+estimation_model <- "H2_LC_SP" # main
+alt_estimation_model <- "H3_LC_SP"
+sensitivity_set <- c("H2_none", "H2_LC", "H2_SP", "H2_LC_SP")
+mediated_model <- "H2_LC_VS_SP"
+# Vegetation structure is partly caused by harvest, so candidates
+# containing it form the "mediated" set; the rest are "total".
+mediator_group <- "VS"
+# allFit agreement thresholds; relative differences use a floor on
+# the denominator so near-zero estimates do not inflate them.
+allfit_fixef_tol <- 1e-3
+allfit_rel_floor <- 0.01
+allfit_loglik_tol <- 0.01
+max_boot_fail <- 0.05 # stop if fit errors exceed this share
+nbr_step <- 0.10 # 10 percentage points of RdNBR for effect sizes
+
+# CAS-FRI inputs for the Objective 3 comparison (read only), as in
+# 1_code/r_scripts/casfri_rdnbr_calibration.R.
+casfri_util <- "1_code/r_scripts/utils/casfri_rdnbr_blocks.R"
+casfri_file <- paste0(
+  "0_data/manual/spatial/",
+  "ss_xy_harvest_df_2023-03-16.rData"
+)
+xy_file <- "0_data/manual/spatial/bird/ss_xy.rData"
+regions_file <- paste0(
+  "0_data/external/natural_regions_subregions_of_alberta/",
+  "natural_regions_subregions_of_alberta.shp"
+)
+casfri_classes <- c(
+  "25" = "1–25", "50" = "26–50", "75" = "51–75",
+  "95" = "76–95", "100" = "96–100"
+)
+casfri_regions <- c("Boreal", "Foothills")
+min_class_areas <- 10 # flag classes with fewer harvest areas
+
 # `Rscript <script> tables` rebuilds summaries, figures and tables
 # from saved outputs without refitting the bootstrap, CV or the
 # regression check.
@@ -275,6 +355,15 @@ if ("tables" %in% commandArgs(trailingOnly = TRUE)) {
   run_boot_sel <- FALSE
   run_cv <- FALSE
   run_regression_check <- FALSE
+}
+# `Rscript <script> m3e` runs only the extension (Sections 12-17)
+# from saved m3 outputs, writing nothing with the m3 tag.
+if ("m3e" %in% commandArgs(trailingOnly = TRUE)) {
+  run_selection <- FALSE
+  run_regression_check <- FALSE
+  run_boot_sel <- FALSE
+  run_cv <- FALSE
+  write_m3 <- FALSE
 }
 
 # Published m2 objects (read only) for the regression check.
@@ -348,13 +437,13 @@ m2_formulas <- list(
 )
 
 responses <- tribble(
-  ~resp      , ~family           , ~positive ,
-  "richness" , "poisson"         , FALSE     ,
-  "shan"     , "Gamma(link=log)" , TRUE      ,
-  "FRic"     , "Gamma(link=log)" , TRUE      ,
-  "FEve"     , "Gamma(link=log)" , TRUE      ,
-  "FDiv"     , "Gamma(link=log)" , TRUE      ,
-  "FDis"     , "Gamma(link=log)" , TRUE
+  ~resp, ~family, ~positive,
+  "richness", "poisson", FALSE,
+  "shan", "Gamma(link=log)", TRUE,
+  "FRic", "Gamma(link=log)", TRUE,
+  "FEve", "Gamma(link=log)", TRUE,
+  "FDiv", "Gamma(link=log)", TRUE,
+  "FDis", "Gamma(link=log)", TRUE
 )
 
 #' Get the GLMM family for a response
@@ -470,6 +559,8 @@ build_candidates <- function(resp) {
 #' @param data data.frame. Modelling rows.
 #' @param family family. GLMM family.
 #' @param retry logical. Retry with Nelder_Mead on failure.
+#' @param nagq integer. Adaptive Gauss-Hermite points (0 or 1).
+#' @param maxfun numeric. Maximum optimizer function evaluations.
 #' @return list: `model` (glmerMod or NULL), `converged`,
 #'   `singular`, `optimizer`, `warnings`, `error`.
 #'
@@ -477,7 +568,8 @@ build_candidates <- function(resp) {
 #' d <- prep_data_apriori("richness", FALSE)
 #' f <- fit_model(m2_formulas$richness, d, poisson())
 #' f$converged
-fit_model <- function(formula, data, family, retry = TRUE) {
+fit_model <- function(formula, data, family, retry = TRUE,
+                      nagq = 1L, maxfun = 1e9) {
   fit_once <- function(optimizer) {
     warns <- character(0)
     fit <- withCallingHandlers(
@@ -487,9 +579,10 @@ fit_model <- function(formula, data, family, retry = TRUE) {
           data = data,
           family = family,
           na.action = na.fail,
+          nAGQ = nagq,
           control = lme4::glmerControl(
             optimizer = optimizer,
-            optCtrl = list(maxfun = 1e9)
+            optCtrl = list(maxfun = maxfun)
           )
         ),
         error = function(e) e
@@ -636,7 +729,8 @@ fit_set <- function(resp, positive) {
   }
 
   stats <- purrr::map_dfr(fits, model_stats,
-                          null_model = null_fit$model)
+    null_model = null_fit$model
+  )
   tab <- cands %>%
     select(model, hypothesis, habitat) %>%
     bind_cols(stats) %>%
@@ -663,13 +757,14 @@ fit_set <- function(resp, positive) {
 #' lowest AICc.
 #'
 #' @param tab tibble. Needs `model`, `df`, `AICc`, `converged`.
+#' @param flagged_ok logical. Rank fits with convergence warnings.
 #' @return The ranked tibble with logical `eligible`, `in_top_set`
 #'   (dAICc < 2) and `selected` columns.
 #'
 #' @example
 #' ranked <- rank_and_select(out$table)
-rank_and_select <- function(tab) {
-  ok <- !is.na(tab$AICc) & (include_flagged | tab$converged)
+rank_and_select <- function(tab, flagged_ok = include_flagged) {
+  ok <- !is.na(tab$AICc) & (flagged_ok | tab$converged)
   stopifnot(any(ok))
   best_aicc <- min(tab$AICc[ok])
   ranked <- tab %>%
@@ -839,7 +934,8 @@ load_obj <- function(file) {
 #' latest_output("models", "^m3_formulas_.*\\.rds$")
 latest_output <- function(sub, pattern) {
   hits <- sort(list.files(
-    file.path(out_dir, sub), pattern = pattern, full.names = TRUE
+    file.path(out_dir, sub),
+    pattern = pattern, full.names = TRUE
   ))
   if (!length(hits)) {
     stop("No saved output in ", sub, " matching ", pattern)
@@ -885,7 +981,10 @@ make_pred_grid <- function(timelag, dnbr) {
   sc_t <- scale_attrs$ss_dst_timelag_nbr["scale"]
   ce_n <- scale_attrs$dNBR_perc["center"]
   sc_n <- scale_attrs$dNBR_perc["scale"]
-  grid <- tidyr::expand_grid(timelag_raw = timelag, dnbr_raw = dnbr) %>%
+  grid <- tidyr::expand_grid(
+    timelag_raw = timelag,
+    dnbr_raw = dnbr
+  ) %>%
     mutate(
       ss_dst_timelag_nbr = (timelag_raw - ce_t) / sc_t,
       # Convert dNBR from percent to proportion before scaling.
@@ -965,28 +1064,38 @@ boot_replicate <- function(b, resp, seed) {
       logLik = stat_of(logLik),
       AICc = stat_of(MuMIn::AICc),
       converged = vapply(fits, `[[`, logical(1), "converged"),
-      singular = vapply(fits, function(f) isTRUE(f$singular),
-                        logical(1))
+      singular = vapply(
+        fits, function(f) isTRUE(f$singular),
+        logical(1)
+      )
     )
   stats <- if (any(fitted)) {
     rank_and_select(stats)
   } else {
-    stats %>% mutate(eligible = FALSE, dAICc = NA_real_,
-                     weight = NA_real_, in_top_set = FALSE,
-                     selected = FALSE)
+    stats %>% mutate(
+      eligible = FALSE, dAICc = NA_real_,
+      weight = NA_real_, in_top_set = FALSE,
+      selected = FALSE
+    )
   }
 
   per_model <- lapply(names(fits)[fitted], function(nm) {
     m <- fits[[nm]]$model
     p <- curve_grid %>%
-      mutate(pred = predict(m, newdata = curve_grid, re.form = NA,
-                            type = "response"))
-    ref <- mean(predict(m, newdata = base_grid, re.form = NA,
-                        type = "response"))
+      mutate(pred = predict(m,
+        newdata = curve_grid, re.form = NA,
+        type = "response"
+      ))
+    ref <- mean(predict(m,
+      newdata = base_grid, re.form = NA,
+      type = "response"
+    ))
     fe <- lme4::fixef(m)
     list(
-      coefs = tibble(model = nm, term = names(fe),
-                     estimate = unname(fe)),
+      coefs = tibble(
+        model = nm, term = names(fe),
+        estimate = unname(fe)
+      ),
       pred = p %>%
         select(timelag_raw, dnbr_raw, pred) %>%
         mutate(model = nm),
@@ -998,7 +1107,8 @@ boot_replicate <- function(b, resp, seed) {
   list(
     stats = stats %>% mutate(
       elapsed_s = as.numeric(difftime(Sys.time(), t0,
-                                      units = "secs"))
+        units = "secs"
+      ))
     ),
     coefs = tag(bind_rows(lapply(per_model, `[[`, "coefs"))),
     pred = tag(bind_rows(lapply(per_model, `[[`, "pred"))),
@@ -1051,6 +1161,170 @@ summarise_pred <- function(pred) {
       .groups = "drop"
     )
 }
+
+## 3.9 Plot and table helpers ----
+# Plot style copied from 6_validation.R Section 6; shared by the m3
+# figures (Section 9) and the m3e figures (Section 14).
+nbr_pal <- setNames(
+  c("#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#08306b"),
+  as.character(dnbr_levels)
+)
+y_labels <- c(
+  richness = "Richness",
+  shan = "Shannon diversity",
+  FRic = "Functional richness (FRic)",
+  FEve = "Functional evenness (FEve)",
+  FDiv = "Functional divergence (FDiv)",
+  FDis = "Functional dispersion (FDis)"
+)
+theme_val <- theme(
+  panel.background = element_blank(),
+  legend.key = element_rect(colour = "transparent", fill = "white"),
+  axis.ticks = element_blank(),
+  panel.border = element_rect(
+    color = "black", fill = NA,
+    linewidth = .2
+  ),
+  axis.title.y = element_text(margin = margin(r = 10)),
+  axis.title.x = element_text(margin = margin(t = 10)),
+  panel.grid.major = element_blank(),
+  panel.grid.minor = element_blank(),
+  legend.position = "right"
+)
+
+#' Plot bootstrap recovery curves against the pre-harvest baseline
+#'
+#' Adapted from `plot_recovery()` in 6_validation.R to take the
+#' curve and convergence summaries directly. An optional overlay
+#' draws a second set of curves as dashed lines with a lighter
+#' ribbon.
+#'
+#' @param pdat tibble. `timelag_raw`, `dnbr_raw`, `pred_med`,
+#'   `lwr`, `upr`.
+#' @param cdat tibble. Convergence summary with `ref_med`,
+#'   `ref_lwr`, `ref_upr`.
+#' @param ylab character. y-axis label.
+#' @param title character. Panel title, or NULL.
+#' @param overlay tibble or NULL. Curves in the `pdat` layout.
+#' @param ylim numeric(2) or NULL. Fixed y-axis limits.
+#' @return ggplot object, or NULL when `pdat` is empty.
+#'
+#' @example
+#' plot_recovery(pdat, cdat, "Richness", "H2_LC")
+plot_recovery <- function(pdat, cdat, ylab, title = NULL,
+                          overlay = NULL, ylim = NULL) {
+  if (!nrow(pdat) || !nrow(cdat)) {
+    return(NULL)
+  }
+  ref <- cdat %>%
+    distinct(ref_med, ref_lwr, ref_upr) %>%
+    slice(1)
+  cross_dat <- pdat %>%
+    group_by(dnbr_raw) %>%
+    arrange(timelag_raw, .by_group = TRUE) %>%
+    summarise(
+      conv_curve = nth_crossing(timelag_raw, pred_med, ref$ref_med),
+      .groups = "drop"
+    ) %>%
+    filter(!is.na(conv_curve)) %>%
+    mutate(ref_med = ref$ref_med)
+
+  p <- ggplot(pdat, aes(timelag_raw, pred_med,
+    colour = factor(dnbr_raw),
+    fill = factor(dnbr_raw)
+  ))
+  if (is.finite(ref$ref_lwr) && is.finite(ref$ref_upr)) {
+    p <- p + annotate("rect",
+      xmin = -Inf, xmax = Inf,
+      ymin = ref$ref_lwr, ymax = ref$ref_upr,
+      fill = "grey70", alpha = 0.30
+    )
+  }
+  p <- p +
+    geom_hline(
+      yintercept = ref$ref_med, linetype = "dashed",
+      colour = "grey30"
+    ) +
+    geom_ribbon(aes(ymin = lwr, ymax = upr),
+      colour = NA,
+      alpha = 0.20
+    ) +
+    geom_line(linewidth = 0.7)
+  if (!is.null(overlay) && nrow(overlay)) {
+    p <- p +
+      geom_ribbon(
+        data = overlay, aes(ymin = lwr, ymax = upr),
+        colour = NA, alpha = 0.07
+      ) +
+      geom_line(
+        data = overlay, linetype = "dashed",
+        linewidth = 0.5
+      )
+  }
+  p +
+    geom_segment(
+      data = cross_dat,
+      aes(
+        x = conv_curve, xend = conv_curve, y = ref_med,
+        yend = -Inf, colour = factor(dnbr_raw)
+      ),
+      inherit.aes = FALSE, linewidth = 0.6, linetype = "dotted",
+      show.legend = FALSE
+    ) +
+    scale_colour_manual(
+      values = nbr_pal,
+      name = expression(R * Delta * "NBR bin (%)"),
+      limits = as.character(dnbr_levels),
+      labels = dnbr_labels,
+      drop = FALSE
+    ) +
+    scale_fill_manual(
+      values = nbr_pal, guide = "none",
+      limits = as.character(dnbr_levels),
+      drop = FALSE
+    ) +
+    coord_cartesian(xlim = c(0, 25), ylim = ylim) +
+    labs(x = "Time since harvest (yr)", y = ylab, title = title) +
+    theme_val
+}
+
+resp_lab <- function(r) unname(y_labels[r])
+
+# Format a point estimate with its 95 % interval.
+fmt_ci <- function(pt, lwr, upr) {
+  ifelse(
+    is.na(pt), "—",
+    ifelse(is.finite(lwr) & is.finite(upr),
+      sprintf("%.1f (%.1f–%.1f)", pt, lwr, upr),
+      sprintf("%.1f", pt)
+    )
+  )
+}
+
+# First and second crossings of median curves and the baseline.
+curve_crossings <- function(pred_ci, ref) {
+  pred_ci %>%
+    left_join(ref, by = "response") %>%
+    group_by(response, dnbr_raw) %>%
+    arrange(timelag_raw, .by_group = TRUE) %>%
+    summarise(
+      cross1 = nth_crossing(timelag_raw, pred_med, ref_med[1], 1L),
+      cross2 = nth_crossing(timelag_raw, pred_med, ref_med[1], 2L),
+      .groups = "drop"
+    )
+}
+
+# Combine saved chunk files for one response and bootstrap run.
+chunk_files_for <- function(resp) {
+  list.files(
+    file.path(out_dir, "validation"),
+    pattern = sprintf(
+      "^boot_sel_%s_reps.*_%s_%s\\.rds$", resp,
+      model_tag, boot_run_id
+    ),
+    full.names = TRUE
+  )
+}
 section_msg(3, "Response registry & helpers", "DONE")
 
 # 4. Candidate sets and selection ----
@@ -1075,8 +1349,10 @@ if (run_selection) {
   n_obs_check <- selection_all %>%
     filter(!is.na(n_obs)) %>%
     group_by(response) %>%
-    summarise(n_distinct = n_distinct(n_obs), n_obs = n_obs[1],
-              .groups = "drop")
+    summarise(
+      n_distinct = n_distinct(n_obs), n_obs = n_obs[1],
+      .groups = "drop"
+    )
   print(n_obs_check)
   stopifnot(all(n_obs_check$n_distinct == 1))
 
@@ -1145,8 +1421,10 @@ if (run_selection) {
   stopifnot(length(m3_formulas) == 6)
   saveRDS(
     m3_formulas,
-    file.path(out_dir, "models",
-              paste0("m3_formulas_", run_date, ".rds"))
+    file.path(
+      out_dir, "models",
+      paste0("m3_formulas_", run_date, ".rds")
+    )
   )
 } else {
   selection_all <- read.csv(
@@ -1191,11 +1469,13 @@ hyp_tests <- selection_all %>%
   group_split(response) %>%
   purrr::map_dfr(hypothesis_tests)
 print(hyp_tests)
-write.csv(
-  hyp_tests,
-  out_path("tables", "hypothesis_tests", ".csv"),
-  row.names = FALSE
-)
+if (write_m3) {
+  write.csv(
+    hyp_tests,
+    out_path("tables", "hypothesis_tests", ".csv"),
+    row.names = FALSE
+  )
+}
 section_msg(5, "Hypothesis tests", "DONE")
 
 # 6. Regression check and checkpoint summary ----
@@ -1215,7 +1495,8 @@ if (run_regression_check) {
     function(resp, positive) {
       d <- prep_data(resp, positive)
       new <- fit_model(m2_formulas[[resp]], d, get_family(resp),
-                       retry = FALSE)
+        retry = FALSE
+      )
       old <- load_obj(published_m2[[resp]])
       fe_new <- lme4::fixef(new$model)
       fe_old <- lme4::fixef(old)
@@ -1273,7 +1554,8 @@ if (run_regression_check) {
 # Markdown summary for the Phase 3 human checkpoint.
 fmt_formula <- function(f) {
   gsub("\\s+", " ", paste(deparse(f, width.cutoff = 500),
-                          collapse = ""))
+    collapse = ""
+  ))
 }
 # Functional form of time and intensity (quadratic or linear),
 # read from fixed-effect term labels. m3 always uses quadratic
@@ -1294,11 +1576,15 @@ runner_up <- selection_all %>%
   select(response, runner_up = model, runner_up_dAICc = dAICc)
 retention <- hyp_tests %>%
   filter(grepl("^retention", test)) %>%
-  select(response, retention_dAICc = dAICc,
-         retention_p = p_value)
+  select(response,
+    retention_dAICc = dAICc,
+    retention_p = p_value
+  )
 checkpoint <- rule_log %>%
-  select(response, selected, aicc_best, n_top_set, n_failed,
-         n_singular) %>%
+  select(
+    response, selected, aicc_best, n_top_set, n_failed,
+    n_singular
+  ) %>%
   left_join(runner_up, by = "response") %>%
   left_join(retention, by = "response") %>%
   mutate(
@@ -1306,7 +1592,7 @@ checkpoint <- rule_log %>%
       retention_dAICc > 0,
     form_changed = purrr::map_lgl(response, function(r) {
       any(form_signature(m2_formulas[[r]]) !=
-            form_signature(m3_formulas[[r]]))
+        form_signature(m3_formulas[[r]]))
     }),
     sp_selected = grepl("SP", selected),
     m2_has_spatial = purrr::map_lgl(response, function(r) {
@@ -1330,8 +1616,11 @@ checkpoint_md <- c(
   "",
   sprintf(
     "**Stop flags:** %s",
-    if (length(stop_flags)) paste(stop_flags, collapse = "; ")
-    else "none"
+    if (length(stop_flags)) {
+      paste(stop_flags, collapse = "; ")
+    } else {
+      "none"
+    }
   ),
   "",
   "## Selection",
@@ -1352,9 +1641,11 @@ checkpoint_md <- c(
   "",
   md_tab(hyp_tests)
 )
-checkpoint_file <- out_path("tables", "checkpoint_summary", ".md")
-writeLines(checkpoint_md, checkpoint_file)
-cat("  wrote", checkpoint_file, "\n")
+if (write_m3) {
+  checkpoint_file <- out_path("tables", "checkpoint_summary", ".md")
+  writeLines(checkpoint_md, checkpoint_file)
+  cat("  wrote", checkpoint_file, "\n")
+}
 section_msg(6, "Regression check & checkpoint", "DONE")
 
 # 7. Selection-inside-bootstrap ----
@@ -1364,8 +1655,10 @@ section_msg(7, "Selection-inside-bootstrap", "START")
 # interrupted run resumes where it stopped. Seeds are fixed per
 # replicate, so results do not depend on worker scheduling.
 boot_out <- function(sub, stem, ext) {
-  file.path(out_dir, sub,
-            paste0(stem, "_", model_tag, "_", boot_run_id, ext))
+  file.path(
+    out_dir, sub,
+    paste0(stem, "_", model_tag, "_", boot_run_id, ext)
+  )
 }
 boot_chunk_file <- function(resp, reps) {
   boot_out(
@@ -1438,7 +1731,10 @@ if (run_boot_sel) {
       saveRDS(chunk, chunk_file)
       rep_s <- chunk$stats %>% distinct(rep, elapsed_s)
       cat(sprintf(
-        "  %s reps %d-%d: %.1f min wall, %.1f min per replicate, %d failed\n",
+        paste0(
+          "  %s reps %d-%d: %.1f min wall, ",
+          "%.1f min per replicate, %d failed\n"
+        ),
         resp, min(reps), max(reps),
         as.numeric(difftime(Sys.time(), t0, units = "mins")),
         mean(rep_s$elapsed_s) / 60, sum(failed)
@@ -1456,206 +1752,119 @@ section_msg(8, "Bootstrap summaries", "START")
 # Combine chunks for this run id. Unconditional results use each
 # replicate's selected model; per-equation results use every fitted
 # equation in every replicate (conditional on that equation).
-chunk_files_for <- function(resp) {
-  list.files(
-    file.path(out_dir, "validation"),
-    pattern = sprintf("^boot_sel_%s_reps.*_%s_%s\\.rds$", resp,
-                      model_tag, boot_run_id),
-    full.names = TRUE
-  )
-}
-
-boot_summ <- purrr::map(responses$resp, function(resp) {
-  files <- chunk_files_for(resp)
-  if (!length(files)) {
-    return(NULL)
-  }
-  chunks <- lapply(files, readRDS)
-  pick <- function(x) bind_rows(lapply(chunks, `[[`, x))
-  stats <- pick("stats")
-  pred <- pick("pred")
-  conv <- pick("conv")
-  sel <- stats %>% filter(selected) %>% select(rep, model)
-  list(
-    sel_freq = stats %>%
-      group_by(response, model, hypothesis, habitat) %>%
-      summarise(
-        n_reps = n_distinct(rep),
-        sel_freq = mean(selected),
-        fail_rate = mean(!converged),
-        error_rate = mean(is.na(AICc)),
-        singular_rate = mean(singular),
-        .groups = "drop"
-      ),
-    hyp_freq = stats %>%
+# Skipped when write_m3 is FALSE, which also skips the m3 figures.
+boot_summ <- list()
+if (write_m3) {
+  boot_summ <- purrr::map(responses$resp, function(resp) {
+    files <- chunk_files_for(resp)
+    if (!length(files)) {
+      return(NULL)
+    }
+    chunks <- lapply(files, readRDS)
+    pick <- function(x) bind_rows(lapply(chunks, `[[`, x))
+    stats <- pick("stats")
+    pred <- pick("pred")
+    conv <- pick("conv")
+    sel <- stats %>%
       filter(selected) %>%
-      count(response, hypothesis) %>%
-      mutate(freq = n / sum(n)),
-    uncond_pred = pred %>%
-      semi_join(sel, by = c("rep", "model")) %>%
-      group_by(response, timelag_raw, dnbr_raw) %>%
-      summarise_pred(),
-    uncond_conv = conv %>%
-      semi_join(sel, by = c("rep", "model")) %>%
-      group_by(response, dnbr_raw) %>%
-      summarise_conv(),
-    eq_pred = pred %>%
-      group_by(response, model, timelag_raw, dnbr_raw) %>%
-      summarise_pred(),
-    eq_conv = conv %>%
-      group_by(response, model, dnbr_raw) %>%
-      summarise_conv(),
-    eq_coef = pick("coefs") %>%
-      group_by(response, model, term) %>%
+      select(rep, model)
+    list(
+      sel_freq = stats %>%
+        group_by(response, model, hypothesis, habitat) %>%
+        summarise(
+          n_reps = n_distinct(rep),
+          sel_freq = mean(selected),
+          fail_rate = mean(!converged),
+          error_rate = mean(is.na(AICc)),
+          singular_rate = mean(singular),
+          .groups = "drop"
+        ),
+      hyp_freq = stats %>%
+        filter(selected) %>%
+        count(response, hypothesis) %>%
+        mutate(freq = n / sum(n)),
+      uncond_pred = pred %>%
+        semi_join(sel, by = c("rep", "model")) %>%
+        group_by(response, timelag_raw, dnbr_raw) %>%
+        summarise_pred(),
+      uncond_conv = conv %>%
+        semi_join(sel, by = c("rep", "model")) %>%
+        group_by(response, dnbr_raw) %>%
+        summarise_conv(),
+      eq_pred = pred %>%
+        group_by(response, model, timelag_raw, dnbr_raw) %>%
+        summarise_pred(),
+      eq_conv = conv %>%
+        group_by(response, model, dnbr_raw) %>%
+        summarise_conv(),
+      eq_coef = pick("coefs") %>%
+        group_by(response, model, term) %>%
+        summarise(
+          est_med = median(estimate),
+          lwr = quantile(estimate, 0.025),
+          upr = quantile(estimate, 0.975),
+          n_reps = n(),
+          .groups = "drop"
+        ),
+      timing = stats %>% distinct(response, rep, elapsed_s),
+      errors = pick("errors") %>% mutate(response = resp)
+    )
+  })
+  names(boot_summ) <- responses$resp
+  boot_summ <- purrr::compact(boot_summ)
+
+  if (length(boot_summ)) {
+    boot_tables <- purrr::map(
+      setNames(nm = names(boot_summ[[1]])),
+      function(k) bind_rows(purrr::map(boot_summ, k))
+    )
+    saveRDS(
+      boot_tables,
+      boot_out("validation", "boot_sel_summary", ".rds")
+    )
+    csv_out <- c(
+      sel_freq = "boot_selection_freq",
+      hyp_freq = "boot_hypothesis_freq",
+      uncond_conv = "boot_uncond_conv",
+      eq_conv = "boot_equation_conv",
+      eq_coef = "boot_equation_coefs"
+    )
+    for (k in names(csv_out)) {
+      write.csv(boot_tables[[k]],
+        boot_out("tables", csv_out[[k]], ".csv"),
+        row.names = FALSE
+      )
+    }
+    print(boot_tables$hyp_freq)
+    cat("  replicate errors:", nrow(boot_tables$errors), "\n")
+
+    # Runtime per replicate, extrapolated to a 500-replicate run.
+    rep_time <- boot_tables$timing %>%
+      group_by(response) %>%
       summarise(
-        est_med = median(estimate),
-        lwr = quantile(estimate, 0.025),
-        upr = quantile(estimate, 0.975),
-        n_reps = n(),
+        n_reps = n(), mean_min = mean(elapsed_s) / 60,
         .groups = "drop"
+      )
+    print(rep_time)
+    cat(sprintf(
+      paste0(
+        "  est. wall time, 500 replicates on %d workers ",
+        "(80%% efficiency): %.1f h\n"
       ),
-    timing = stats %>% distinct(response, rep, elapsed_s),
-    errors = pick("errors") %>% mutate(response = resp)
-  )
-})
-names(boot_summ) <- responses$resp
-boot_summ <- purrr::compact(boot_summ)
-
-if (length(boot_summ)) {
-  boot_tables <- purrr::map(
-    setNames(nm = names(boot_summ[[1]])),
-    function(k) bind_rows(purrr::map(boot_summ, k))
-  )
-  saveRDS(boot_tables,
-          boot_out("validation", "boot_sel_summary", ".rds"))
-  csv_out <- c(
-    sel_freq = "boot_selection_freq",
-    hyp_freq = "boot_hypothesis_freq",
-    uncond_conv = "boot_uncond_conv",
-    eq_conv = "boot_equation_conv",
-    eq_coef = "boot_equation_coefs"
-  )
-  for (k in names(csv_out)) {
-    write.csv(boot_tables[[k]],
-              boot_out("tables", csv_out[[k]], ".csv"),
-              row.names = FALSE)
+      n_workers,
+      sum(rep_time$mean_min) * 500 / n_workers / 0.8 / 60
+    ))
+  } else {
+    cat("  no bootstrap chunks found for run id", boot_run_id, "\n")
   }
-  print(boot_tables$hyp_freq)
-  cat("  replicate errors:", nrow(boot_tables$errors), "\n")
-
-  # Runtime per replicate, extrapolated to a 500-replicate run.
-  rep_time <- boot_tables$timing %>%
-    group_by(response) %>%
-    summarise(n_reps = n(), mean_min = mean(elapsed_s) / 60,
-              .groups = "drop")
-  print(rep_time)
-  cat(sprintf(
-    paste0("  est. wall time, 500 replicates on %d workers ",
-           "(80%% efficiency): %.1f h\n"),
-    n_workers,
-    sum(rep_time$mean_min) * 500 / n_workers / 0.8 / 60
-  ))
-} else {
-  cat("  no bootstrap chunks found for run id", boot_run_id, "\n")
 }
 section_msg(8, "Bootstrap summaries", "DONE")
 
 # 9. Recovery figures ----
 section_msg(9, "Recovery figures", "START")
 # Unconditional curves, an H1/H2/H3 panel for each response's
-# selected covariate groups, and one figure per equation. Plot style
-# is copied from 6_validation.R Section 6.
-nbr_pal <- setNames(
-  c("#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#08306b"),
-  as.character(dnbr_levels)
-)
-y_labels <- c(
-  richness = "Richness",
-  shan = "Shannon diversity",
-  FRic = "Functional richness (FRic)",
-  FEve = "Functional evenness (FEve)",
-  FDiv = "Functional divergence (FDiv)",
-  FDis = "Functional dispersion (FDis)"
-)
-theme_val <- theme(
-  panel.background = element_blank(),
-  legend.key = element_rect(colour = "transparent", fill = "white"),
-  axis.ticks = element_blank(),
-  panel.border = element_rect(color = "black", fill = NA,
-                              linewidth = .2),
-  axis.title.y = element_text(margin = margin(r = 10)),
-  axis.title.x = element_text(margin = margin(t = 10)),
-  panel.grid.major = element_blank(),
-  panel.grid.minor = element_blank(),
-  legend.position = "right"
-)
-
-#' Plot bootstrap recovery curves against the pre-harvest baseline
-#'
-#' Adapted from `plot_recovery()` in 6_validation.R to take the
-#' curve and convergence summaries directly.
-#'
-#' @param pdat tibble. `timelag_raw`, `dnbr_raw`, `pred_med`,
-#'   `lwr`, `upr`.
-#' @param cdat tibble. Convergence summary with `ref_med`,
-#'   `ref_lwr`, `ref_upr`.
-#' @param ylab character. y-axis label.
-#' @param title character. Panel title, or NULL.
-#' @return ggplot object, or NULL when `pdat` is empty.
-#'
-#' @example
-#' plot_recovery(pdat, cdat, "Richness", "H2_LC")
-plot_recovery <- function(pdat, cdat, ylab, title = NULL) {
-  if (!nrow(pdat) || !nrow(cdat)) {
-    return(NULL)
-  }
-  ref <- cdat %>% distinct(ref_med, ref_lwr, ref_upr) %>% slice(1)
-  cross_dat <- pdat %>%
-    group_by(dnbr_raw) %>%
-    arrange(timelag_raw, .by_group = TRUE) %>%
-    summarise(
-      conv_curve = nth_crossing(timelag_raw, pred_med, ref$ref_med),
-      .groups = "drop"
-    ) %>%
-    filter(!is.na(conv_curve)) %>%
-    mutate(ref_med = ref$ref_med)
-
-  p <- ggplot(pdat, aes(timelag_raw, pred_med,
-                        colour = factor(dnbr_raw),
-                        fill = factor(dnbr_raw)))
-  if (is.finite(ref$ref_lwr) && is.finite(ref$ref_upr)) {
-    p <- p + annotate("rect", xmin = -Inf, xmax = Inf,
-                      ymin = ref$ref_lwr, ymax = ref$ref_upr,
-                      fill = "grey70", alpha = 0.30)
-  }
-  p +
-    geom_hline(yintercept = ref$ref_med, linetype = "dashed",
-               colour = "grey30") +
-    geom_ribbon(aes(ymin = lwr, ymax = upr), colour = NA,
-                alpha = 0.20) +
-    geom_line(linewidth = 0.7) +
-    geom_segment(
-      data = cross_dat,
-      aes(x = conv_curve, xend = conv_curve, y = ref_med,
-          yend = -Inf, colour = factor(dnbr_raw)),
-      inherit.aes = FALSE, linewidth = 0.6, linetype = "dotted",
-      show.legend = FALSE
-    ) +
-    scale_colour_manual(
-      values = nbr_pal,
-      name = expression(R * Delta * "NBR bin (%)"),
-      limits = as.character(dnbr_levels),
-      labels = dnbr_labels,
-      drop = FALSE
-    ) +
-    scale_fill_manual(values = nbr_pal, guide = "none",
-                      limits = as.character(dnbr_levels),
-                      drop = FALSE) +
-    coord_cartesian(xlim = c(0, 25)) +
-    labs(x = "Time since harvest (yr)", y = ylab, title = title) +
-    theme_val
-}
-
+# selected covariate groups, and one figure per equation, using the
+# plot helpers in Section 3.9.
 if (length(boot_summ)) {
   fig_dir <- file.path(out_dir, "figures")
   eq_fig_dir <- file.path(fig_dir, "per_equation")
@@ -1668,12 +1877,19 @@ if (length(boot_summ)) {
     ylab <- y_labels[[resp]]
 
     ## 9.1 Unconditional curves ----
-    g_unc <- plot_recovery(by_resp("uncond_pred"),
-                           by_resp("uncond_conv"), ylab,
-                           "Selection-inside-bootstrap")
-    ggsave(boot_out("figures", paste0("recovery_uncond_", resp),
-                    ".png"),
-           g_unc, width = 7, height = 4, dpi = 300)
+    g_unc <- plot_recovery(
+      by_resp("uncond_pred"),
+      by_resp("uncond_conv"), ylab,
+      "Selection-inside-bootstrap"
+    )
+    ggsave(
+      boot_out(
+        "figures", paste0("recovery_uncond_", resp),
+        ".png"
+      ),
+      g_unc,
+      width = 7, height = 4, dpi = 300
+    )
     uncond_figs[[resp]] <- g_unc + labs(title = NULL)
 
     ## 9.2 H1-H3 for the selected covariate groups ----
@@ -1682,30 +1898,42 @@ if (length(boot_summ)) {
       pull(habitat)
     eq_pred_r <- by_resp("eq_pred")
     eq_conv_r <- by_resp("eq_conv")
-    hyp_plots <- lapply(paste0(c("H1_", "H2_", "H3_"), hab),
-                        function(m) {
-      plot_recovery(filter(eq_pred_r, model == m),
-                    filter(eq_conv_r, model == m), ylab, m)
-    })
+    hyp_plots <- lapply(
+      paste0(c("H1_", "H2_", "H3_"), hab),
+      function(m) {
+        plot_recovery(
+          filter(eq_pred_r, model == m),
+          filter(eq_conv_r, model == m), ylab, m
+        )
+      }
+    )
     hyp_plots <- purrr::compact(hyp_plots)
     if (length(hyp_plots)) {
       g_hyp <- patchwork::wrap_plots(hyp_plots, ncol = 3) +
         patchwork::plot_layout(guides = "collect")
-      ggsave(boot_out("figures", paste0("recovery_hypotheses_", resp),
-                      ".png"),
-             g_hyp, width = 15, height = 4, dpi = 300)
+      ggsave(
+        boot_out(
+          "figures", paste0("recovery_hypotheses_", resp),
+          ".png"
+        ),
+        g_hyp,
+        width = 15, height = 4, dpi = 300
+      )
     }
 
     ## 9.3 Per-equation curves ----
     for (m in unique(eq_pred_r$model)) {
-      g_eq <- plot_recovery(filter(eq_pred_r, model == m),
-                            filter(eq_conv_r, model == m), ylab, m)
+      g_eq <- plot_recovery(
+        filter(eq_pred_r, model == m),
+        filter(eq_conv_r, model == m), ylab, m
+      )
       ggsave(
         file.path(eq_fig_dir, paste0(
           "recovery_", resp, "_", m, "_", model_tag, "_",
           boot_run_id, ".png"
         )),
-        g_eq, width = 7, height = 4, dpi = 150
+        g_eq,
+        width = 7, height = 4, dpi = 150
       )
     }
   }
@@ -1747,8 +1975,10 @@ cv_block <- function(resp, positive, formula, k = k_folds) {
     }
     tibble(
       obs = test[[resp]],
-      pred = predict(m, newdata = test, re.form = NA,
-                     type = "response"),
+      pred = predict(m,
+        newdata = test, re.form = NA,
+        type = "response"
+      ),
       fold = f
     )
   })
@@ -1782,12 +2012,15 @@ if (run_cv) {
     resp <- responses$resp[i]
     # Seed per response so skipping one does not shift the others.
     set.seed(boot_seed + i)
-    cv_metrics(cv_block(resp, responses$positive[i],
-                        m3_formulas[[resp]])) %>%
+    cv_metrics(cv_block(
+      resp, responses$positive[i],
+      m3_formulas[[resp]]
+    )) %>%
       mutate(response = resp, .before = 1)
   })
   write.csv(cv_results, out_path("tables", "cv_results", ".csv"),
-            row.names = FALSE)
+    row.names = FALSE
+  )
 } else {
   cv_results <- read.csv(
     latest_output("tables", "^cv_results_m3_.*\\.csv$")
@@ -1801,378 +2034,1859 @@ section_msg(11, "Manuscript tables & figures", "START")
 # Every table and figure the manuscript needs, written to
 # tables/manuscript/ and figures/manuscript/ with an index that maps
 # manuscript labels to files. Bootstrap-based items are skipped when
-# no chunks exist for `boot_run_id`.
-ms_tab_dir <- file.path(out_dir, "tables", "manuscript")
-ms_fig_dir <- file.path(out_dir, "figures", "manuscript")
-cmp_dir <- file.path(out_dir, "tables", "comparison")
-for (p in c(ms_tab_dir, ms_fig_dir, cmp_dir)) {
-  dir.create(p, showWarnings = FALSE, recursive = TRUE)
-}
-ms_file <- function(dir, stem, ext) {
-  file.path(dir, paste0(stem, "_", model_tag, "_", boot_run_id, ext))
-}
-ms_index <- tibble(item = character(), file = character())
+# no chunks exist for `boot_run_id`; the whole section is skipped
+# when write_m3 is FALSE.
+if (write_m3) {
+  ms_tab_dir <- file.path(out_dir, "tables", "manuscript")
+  ms_fig_dir <- file.path(out_dir, "figures", "manuscript")
+  cmp_dir <- file.path(out_dir, "tables", "comparison")
+  for (p in c(ms_tab_dir, ms_fig_dir, cmp_dir)) {
+    dir.create(p, showWarnings = FALSE, recursive = TRUE)
+  }
+  ms_file <- function(dir, stem, ext) {
+    file.path(
+      dir,
+      paste0(stem, "_", model_tag, "_", boot_run_id, ext)
+    )
+  }
+  ms_index <- tibble(item = character(), file = character())
 
-#' Write a table as .csv and .md and record it in the index
+  #' Write a table as .csv and .md and record it in the index
+  #'
+  #' @param df data.frame. Table to write.
+  #' @param stem character. File stem.
+  #' @param item character. Manuscript label for the index.
+  #' @param dir character. Output folder.
+  #' @return The .csv path, invisibly.
+  #'
+  #' @example
+  #' write_ms_table(head(mtcars), "demo", "Demo table")
+  write_ms_table <- function(df, stem, item, dir = ms_tab_dir) {
+    csv <- ms_file(dir, stem, ".csv")
+    write.csv(df, csv, row.names = FALSE)
+    writeLines(
+      c(paste0("**", item, "**"), "", md_tab(df)),
+      ms_file(dir, stem, ".md")
+    )
+    ms_index <<- bind_rows(ms_index, tibble(item = item, file = csv))
+    invisible(csv)
+  }
+
+  ## 11.1 Selected models ----
+  sel_rows <- selection_all %>% filter(selected)
+  sel_model_of <- setNames(sel_rows$model, sel_rows$response)
+  sel_fits <- purrr::map(setNames(nm = responses$resp), function(r) {
+    saved <- readRDS(
+      latest_output("models", paste0("^cand_", r, "_m3_.*\\.rds$"))
+    )
+    saved$fits[[sel_model_of[[r]]]]$model
+  })
+
+  ## 11.2 Table 3: selected models ----
+  harvest_label <- c(
+    M0 = "",
+    H1 = "time + time^2",
+    H2 = "time + time^2 + RdNBR",
+    H3 = "(time + time^2) x RdNBR"
+  )
+  # Bootstrap evidence for each choice: how often the selected
+  # hypothesis and the exact selected model win across replicates.
+  table3 <- sel_rows %>%
+    left_join(rule_log %>% select(response, aicc_best),
+      by = "response"
+    )
+  table3 <- if (length(boot_summ)) {
+    table3 %>%
+      left_join(
+        boot_tables$sel_freq %>%
+          select(response, model, model_freq = sel_freq),
+        by = c("response", "model")
+      ) %>%
+      left_join(
+        boot_tables$hyp_freq %>%
+          select(response, hypothesis, hyp_freq = freq),
+        by = c("response", "hypothesis")
+      )
+  } else {
+    table3 %>% mutate(model_freq = NA_real_, hyp_freq = NA_real_)
+  }
+  table3 <- table3 %>%
+    mutate(
+      covariates = purrr::map_chr(habitat, function(g) {
+        paste(unlist(group_vars[habitat_sets[[g]]]), collapse = " + ")
+      }),
+      fixed = purrr::map2_chr(hypothesis, covariates, function(h,
+                                                               cv) {
+        parts <- c(harvest_label[[h]], cv)
+        paste(parts[nzchar(parts)], collapse = " + ")
+      })
+    ) %>%
+    transmute(
+      Response = resp_lab(response),
+      Hypothesis = hypothesis,
+      `Covariate groups` = habitat,
+      `Fixed effects` = fixed,
+      R2m, R2c,
+      `Lowest-AICc model` = aicc_best,
+      `dAICc (selected)` = dAICc,
+      `Hypothesis selected (% reps)` = round(100 * hyp_freq),
+      `Model selected (% reps)` = round(100 * model_freq)
+    )
+  write_ms_table(
+    table3, "table3_selected_models",
+    "Table 3 (tab:4topModels): selected models"
+  )
+
+  ## 11.2b Best model per hypothesis ----
+  # Lowest-AICc eligible model within each of H1-H3, to compare the
+  # hypotheses on their best covariate sets.
+  best_by_hyp <- selection_all %>%
+    filter(hypothesis %in% c("H1", "H2", "H3"), eligible) %>%
+    group_by(response, hypothesis) %>%
+    slice_min(AICc, n = 1, with_ties = FALSE) %>%
+    ungroup()
+  best_by_hyp <- if (length(boot_summ)) {
+    best_by_hyp %>%
+      left_join(
+        boot_tables$sel_freq %>%
+          select(response, model, model_freq = sel_freq),
+        by = c("response", "model")
+      ) %>%
+      left_join(
+        boot_tables$hyp_freq %>%
+          select(response, hypothesis, hyp_freq = freq),
+        by = c("response", "hypothesis")
+      )
+  } else {
+    best_by_hyp %>% mutate(model_freq = NA_real_, hyp_freq = NA_real_)
+  }
+  hyp_order <- c("H3", "H2", "H1")
+  write_ms_table(
+    best_by_hyp %>%
+      arrange(
+        factor(response, levels = responses$resp),
+        factor(hypothesis, levels = hyp_order)
+      ) %>%
+      transmute(
+        Response = resp_lab(response), Hypothesis = hypothesis,
+        Model = model, df, AICc, dAICc, Weight = weight, R2m, R2c,
+        Converged = converged,
+        `Model selected (% reps)` = round(100 * model_freq),
+        `Hypothesis selected (% reps)` = round(100 * hyp_freq),
+        Selected = selected
+      ),
+    "table_best_by_hypothesis",
+    "Best model within each hypothesis (H1-H3)"
+  )
+  ## 11.3 Table S1: full candidate sets ----
+  table_s1 <- selection_all %>%
+    arrange(response, is.na(dAICc), dAICc) %>%
+    transmute(
+      Response = resp_lab(response), Model = model,
+      Hypothesis = hypothesis, `Covariate groups` = habitat,
+      df, logLik, AICc, dAICc, Weight = weight, R2m, R2c,
+      Converged = converged, Selected = selected
+    )
+  write_ms_table(
+    table_s1, "tableS1_candidate_sets",
+    "Table S1 (tab:S1aic): a priori candidate sets"
+  )
+
+  ## 11.4 Table S2: coefficients of the selected models ----
+  table_s2 <- purrr::imap_dfr(sel_fits, function(m, r) {
+    cf <- summary(m)$coefficients
+    tibble(
+      response = r, term = rownames(cf), estimate = cf[, 1],
+      se = cf[, 2], statistic = cf[, 3], p_value = cf[, 4]
+    )
+  }) %>%
+    mutate(
+      wald_lwr = estimate - 1.96 * se,
+      wald_upr = estimate + 1.96 * se
+    )
+  if (length(boot_summ)) {
+    boot_ci_sel <- boot_tables$eq_coef %>%
+      inner_join(sel_rows %>% select(response, model),
+        by = c("response", "model")
+      ) %>%
+      select(response, term, boot_lwr = lwr, boot_upr = upr)
+    table_s2 <- left_join(table_s2, boot_ci_sel,
+      by = c("response", "term")
+    )
+  }
+  # Semi-partial R2 as in 7_visualize_results.Rmd (r2beta, sgv).
+  # r2beta reports one value per model term, so both poly() time
+  # coefficients share their term's value; coefficients are matched
+  # to terms by dropping the poly() degree suffix.
+  if (requireNamespace("r2glmm", quietly = TRUE)) {
+    sp_r2 <- purrr::imap_dfr(sel_fits, function(m, r) {
+      pos <- responses$positive[responses$resp == r]
+      sp <- r2glmm::r2beta(m,
+        method = "sgv",
+        data = prep_data_apriori(r, pos),
+        partial = TRUE
+      )
+      tibble(
+        response = r, model_term = as.character(sp$Effect),
+        semi_partial_R2 = sp$Rsq, lower_CL = sp$lower.CL,
+        upper_CL = sp$upper.CL
+      )
+    })
+    write_ms_table(
+      sp_r2 %>% mutate(response = resp_lab(response)) %>%
+        arrange(response, desc(semi_partial_R2)),
+      "table_semi_partial_r2",
+      "Semi-partial R2 by model term (Results text)"
+    )
+    table_s2 <- table_s2 %>%
+      mutate(
+        model_term = gsub("(raw = TRUE\\))[12]", "\\1", term)
+      ) %>%
+      left_join(
+        sp_r2 %>% select(response, model_term,
+          semi_partial_R2_term = semi_partial_R2
+        ),
+        by = c("response", "model_term")
+      ) %>%
+      select(-model_term)
+  } else {
+    cat("  r2glmm not installed -> semi-partial R2 omitted from S2\n")
+  }
+  table_s2 <- table_s2 %>%
+    mutate(response = resp_lab(response)) %>%
+    rename(Response = response, Term = term)
+  write_ms_table(
+    table_s2, "tableS2_coefficients",
+    "Table S2 (tab:S2coef): selected-model coefficients"
+  )
+
+  ## 11.5 Hypothesis tests ----
+  write_ms_table(
+    hyp_tests %>% mutate(response = resp_lab(response)),
+    "table_hypothesis_tests",
+    "New table: retention, intensity and group-drop tests"
+  )
+
+  ## 11.6 Cross-validation table ----
+  write_ms_table(
+    cv_results %>%
+      transmute(
+        Response = resp_lab(response), n, Spearman = spearman,
+        RMSE = rmse, R2 = r2_oos
+      ),
+    "table_cv_performance",
+    "Table (tab:cvPerf): grouped cross-validation"
+  )
+
+  ## 11.7 Tables 4-5 and Figures 3-4: recovery ----
+  if (length(boot_summ)) {
+    ref_uncond <- boot_tables$uncond_conv %>%
+      group_by(response) %>%
+      summarise(ref_med = ref_med[1], .groups = "drop")
+    cross_m3 <- curve_crossings(boot_tables$uncond_pred, ref_uncond)
+    # Share of replicates whose selected model has an intensity term:
+    # crossings from H1/M0 replicates are not recovery from harvest.
+    prop_int <- boot_tables$hyp_freq %>%
+      group_by(response) %>%
+      summarise(
+        `Intensity selected (% reps)` =
+          round(100 * sum(freq[hypothesis %in% c("H2", "H3")])),
+        .groups = "drop"
+      )
+    conv_cells <- boot_tables$uncond_conv %>%
+      left_join(cross_m3, by = c("response", "dnbr_raw")) %>%
+      mutate(
+        bin = dnbr_labels[match(dnbr_raw, dnbr_levels)],
+        first = fmt_ci(cross1, conv_lwr, conv_upr),
+        second = fmt_ci(cross2, conv2_lwr, conv2_upr)
+      )
+    wide_cells <- function(col) {
+      conv_cells %>%
+        select(response, bin, all_of(col)) %>%
+        tidyr::pivot_wider(
+          names_from = bin,
+          values_from = all_of(col)
+        ) %>%
+        left_join(prop_int, by = "response") %>%
+        mutate(response = factor(resp_lab(response),
+          levels = unname(y_labels)
+        )) %>%
+        arrange(response) %>%
+        rename(Response = response) %>%
+        select(
+          Response, any_of(dnbr_labels),
+          `Intensity selected (% reps)`
+        )
+    }
+    write_ms_table(
+      wide_cells("first"), "table4_first_crossing",
+      "Table 4 (tab:firstCross): first baseline crossing"
+    )
+    write_ms_table(
+      wide_cells("second"), "table5_second_crossing",
+      "Table 5 (tab:secondCross): second baseline crossing"
+    )
+
+    panel_groups <- list(
+      figure3_recovery_taxonomic = c("richness", "shan"),
+      figure4_recovery_functional = c("FRic", "FEve", "FDiv", "FDis")
+    )
+    panel_dims <- list(
+      figure3_recovery_taxonomic = c(10, 4),
+      figure4_recovery_functional = c(10, 8)
+    )
+    for (grp in names(panel_groups)) {
+      figs <- purrr::compact(uncond_figs[panel_groups[[grp]]])
+      if (!length(figs)) {
+        next
+      }
+      g <- patchwork::wrap_plots(figs, ncol = 2) +
+        patchwork::plot_layout(guides = "collect") +
+        patchwork::plot_annotation(tag_levels = "a") &
+        theme(legend.position = "right")
+      f <- ms_file(ms_fig_dir, grp, ".png")
+      ggsave(f, g,
+        width = panel_dims[[grp]][1],
+        height = panel_dims[[grp]][2], dpi = 300
+      )
+      ms_index <- bind_rows(ms_index, tibble(
+        item = if (grepl("taxonomic", grp)) {
+          "Figure 3 (fig:recovTax)"
+        } else {
+          "Figure 4 (fig:recovFunc)"
+        },
+        file = f
+      ))
+    }
+
+    ## 11.8 m2 vs m3 comparison (for the response letter) ----
+    # Pinned m2 bootstrap; crossings use the same median-curve rule.
+    m2_env <- new.env()
+    load(m2_boot_file, envir = m2_env)
+    ref_m2 <- m2_env$conv_ci_all %>%
+      group_by(response) %>%
+      summarise(ref_med = ref_med[1], .groups = "drop")
+    cross_m2 <- curve_crossings(m2_env$pred_ci_all, ref_m2)
+    cmp_cross <- cross_m2 %>%
+      rename(m2_first = cross1, m2_second = cross2) %>%
+      full_join(
+        cross_m3 %>% rename(
+          m3_first = cross1,
+          m3_second = cross2
+        ),
+        by = c("response", "dnbr_raw")
+      ) %>%
+      mutate(
+        bin = dnbr_labels[match(dnbr_raw, dnbr_levels)],
+        first_diff = m3_first - m2_first,
+        flag = (!is.na(first_diff) & abs(first_diff) > 2) |
+          (is.na(m2_first) != is.na(m3_first)) |
+          (is.na(m2_second) != is.na(m3_second))
+      ) %>%
+      select(
+        response, bin, m2_first, m3_first, first_diff, m2_second,
+        m3_second, flag
+      )
+    write_ms_table(cmp_cross, "compare_crossings_m2_m3",
+      "Comparison: m2 vs m3 baseline crossings",
+      dir = cmp_dir
+    )
+    cat("  flagged response x bin changes:", sum(cmp_cross$flag),
+        "\n")
+  }
+
+  ## 11.9 Model and CV comparison ----
+  m2_cv <- load_obj(m2_cv_file)
+  cmp_models <- tibble(
+    response = responses$resp,
+    m2_formula = purrr::map_chr(m2_formulas, fmt_formula),
+    m3_formula = purrr::map_chr(
+      m3_formulas[responses$resp],
+      fmt_formula
+    )
+  ) %>%
+    left_join(
+      sel_rows %>% select(response,
+        m3_model = model,
+        m3_R2m = R2m, m3_R2c = R2c
+      ),
+      by = "response"
+    ) %>%
+    left_join(
+      m2_cv %>% select(response,
+        m2_spearman = spearman,
+        m2_rmse = rmse, m2_r2_oos = r2_oos
+      ),
+      by = "response"
+    ) %>%
+    left_join(
+      cv_results %>% select(response,
+        m3_spearman = spearman,
+        m3_rmse = rmse, m3_r2_oos = r2_oos
+      ),
+      by = "response"
+    )
+  write_ms_table(cmp_models, "compare_models_m2_m3",
+    "Comparison: m2 vs m3 formulas, R2 and CV",
+    dir = cmp_dir
+  )
+
+  ## 11.10 Static figures and index ----
+  for (nm in names(static_figs)) {
+    ext <- tools::file_ext(nm)
+    dest <- ms_file(
+      ms_fig_dir, tools::file_path_sans_ext(nm),
+      paste0(".", ext)
+    )
+    stopifnot(file.copy(static_figs[[nm]], dest, overwrite = TRUE))
+    ms_index <- bind_rows(ms_index, tibble(
+      item = paste0(if (grepl("figure1", nm)) {
+        "Figure 1"
+      } else {
+        "Figure 2"
+      }, " (copied from ", static_figs[[nm]], ")"),
+      file = dest
+    ))
+  }
+  writeLines(
+    c(
+      "# Manuscript outputs index", "",
+      sprintf(
+        "_Generated %s, bootstrap run id `%s`._", run_date,
+        boot_run_id
+      ), "",
+      md_tab(ms_index %>% arrange(item))
+    ),
+    ms_file(ms_tab_dir, "manuscript_outputs_index", ".md")
+  )
+  print(ms_index)
+}
+section_msg(11, "Manuscript tables & figures", "DONE")
+
+# 12. Convergence check with allFit (m3e) ----
+section_msg(12, "Convergence check (m3e)", "START")
+# Refit every flagged full-data candidate with all available
+# optimizers (lme4::allFit). A warning is a false positive when all
+# successful optimizers agree on the fixed effects and the
+# log-likelihood; otherwise the model is refitted with nAGQ = 0 and
+# maxfun = 2e5, and excluded from weights if that also fails. optimx
+# and dfoptim are not installed, so allFit uses five optimizers.
+m3e_path <- function(sub, stem, ext) {
+  file.path(
+    out_dir, sub,
+    paste0(stem, "_", m3e_tag, "_", m3e_date, ext)
+  )
+}
+m3e_index <- tibble(item = character(), file = character())
+
+#' Write an m3e table as .csv (and optionally .md) and index it
 #'
 #' @param df data.frame. Table to write.
+#' @param sub character. Subfolder of `out_dir`.
 #' @param stem character. File stem.
-#' @param item character. Manuscript label for the index.
-#' @param dir character. Output folder.
+#' @param item character. Description for the index.
+#' @param md logical. Also write a markdown copy.
 #' @return The .csv path, invisibly.
 #'
 #' @example
-#' write_ms_table(head(mtcars), "demo", "Demo table")
-write_ms_table <- function(df, stem, item, dir = ms_tab_dir) {
-  csv <- ms_file(dir, stem, ".csv")
-  write.csv(df, csv, row.names = FALSE)
-  writeLines(c(paste0("**", item, "**"), "", md_tab(df)),
-             ms_file(dir, stem, ".md"))
-  ms_index <<- bind_rows(ms_index, tibble(item = item, file = csv))
-  invisible(csv)
-}
-resp_lab <- function(r) unname(y_labels[r])
-
-# Format a point estimate with its 95 % interval.
-fmt_ci <- function(pt, lwr, upr) {
-  ifelse(
-    is.na(pt), "—",
-    ifelse(is.finite(lwr) & is.finite(upr),
-           sprintf("%.1f (%.1f–%.1f)", pt, lwr, upr),
-           sprintf("%.1f", pt))
+#' m3e_write(head(mtcars), "tables", "demo", "Demo", md = TRUE)
+m3e_write <- function(df, sub, stem, item, md = FALSE) {
+  dir.create(file.path(out_dir, sub),
+    showWarnings = FALSE,
+    recursive = TRUE
   )
-}
-
-# First and second crossings of median curves and the baseline.
-curve_crossings <- function(pred_ci, ref) {
-  pred_ci %>%
-    left_join(ref, by = "response") %>%
-    group_by(response, dnbr_raw) %>%
-    arrange(timelag_raw, .by_group = TRUE) %>%
-    summarise(
-      cross1 = nth_crossing(timelag_raw, pred_med, ref_med[1], 1L),
-      cross2 = nth_crossing(timelag_raw, pred_med, ref_med[1], 2L),
-      .groups = "drop"
-    )
-}
-
-## 11.1 Selected models ----
-sel_rows <- selection_all %>% filter(selected)
-sel_model_of <- setNames(sel_rows$model, sel_rows$response)
-sel_fits <- purrr::map(setNames(nm = responses$resp), function(r) {
-  saved <- readRDS(
-    latest_output("models", paste0("^cand_", r, "_m3_.*\\.rds$"))
-  )
-  saved$fits[[sel_model_of[[r]]]]$model
-})
-
-## 11.2 Table 3: selected models ----
-harvest_label <- c(
-  M0 = "",
-  H1 = "time + time^2",
-  H2 = "time + time^2 + RdNBR",
-  H3 = "(time + time^2) x RdNBR"
-)
-# Bootstrap evidence for each choice: how often the selected
-# hypothesis and the exact selected model win across replicates.
-table3 <- sel_rows %>%
-  left_join(rule_log %>% select(response, aicc_best),
-            by = "response")
-table3 <- if (length(boot_summ)) {
-  table3 %>%
-    left_join(boot_tables$sel_freq %>%
-                select(response, model, model_freq = sel_freq),
-              by = c("response", "model")) %>%
-    left_join(boot_tables$hyp_freq %>%
-                select(response, hypothesis, hyp_freq = freq),
-              by = c("response", "hypothesis"))
-} else {
-  table3 %>% mutate(model_freq = NA_real_, hyp_freq = NA_real_)
-}
-table3 <- table3 %>%
-  mutate(
-    covariates = purrr::map_chr(habitat, function(g) {
-      paste(unlist(group_vars[habitat_sets[[g]]]), collapse = " + ")
-    }),
-    fixed = purrr::map2_chr(hypothesis, covariates, function(h, cv) {
-      parts <- c(harvest_label[[h]], cv)
-      paste(parts[nzchar(parts)], collapse = " + ")
-    })
-  ) %>%
-  transmute(
-    Response = resp_lab(response),
-    Hypothesis = hypothesis,
-    `Covariate groups` = habitat,
-    `Fixed effects` = fixed,
-    R2m, R2c,
-    `Lowest-AICc model` = aicc_best,
-    `dAICc (selected)` = dAICc,
-    `Hypothesis selected (% reps)` = round(100 * hyp_freq),
-    `Model selected (% reps)` = round(100 * model_freq)
-  )
-write_ms_table(table3, "table3_selected_models",
-               "Table 3 (tab:4topModels): selected models")
-
-## 11.2b Best model per hypothesis ----
-# Lowest-AICc eligible model within each of H1-H3, to compare the
-# hypotheses on their best covariate sets.
-best_by_hyp <- selection_all %>%
-  filter(hypothesis %in% c("H1", "H2", "H3"), eligible) %>%
-  group_by(response, hypothesis) %>%
-  slice_min(AICc, n = 1, with_ties = FALSE) %>%
-  ungroup()
-best_by_hyp <- if (length(boot_summ)) {
-  best_by_hyp %>%
-    left_join(boot_tables$sel_freq %>%
-                select(response, model, model_freq = sel_freq),
-              by = c("response", "model")) %>%
-    left_join(boot_tables$hyp_freq %>%
-                select(response, hypothesis, hyp_freq = freq),
-              by = c("response", "hypothesis"))
-} else {
-  best_by_hyp %>% mutate(model_freq = NA_real_, hyp_freq = NA_real_)
-}
-hyp_order <- c("H3", "H2", "H1")
-write_ms_table(
-  best_by_hyp %>%
-    arrange(factor(response, levels = responses$resp),
-            factor(hypothesis, levels = hyp_order)) %>%
-    transmute(
-      Response = resp_lab(response), Hypothesis = hypothesis,
-      Model = model, df, AICc, dAICc, Weight = weight, R2m, R2c,
-      Converged = converged,
-      `Model selected (% reps)` = round(100 * model_freq),
-      `Hypothesis selected (% reps)` = round(100 * hyp_freq),
-      Selected = selected
-    ),
-  "table_best_by_hypothesis",
-  "Best model within each hypothesis (H1-H3)"
-)
-## 11.3 Table S1: full candidate sets ----
-table_s1 <- selection_all %>%
-  arrange(response, is.na(dAICc), dAICc) %>%
-  transmute(
-    Response = resp_lab(response), Model = model,
-    Hypothesis = hypothesis, `Covariate groups` = habitat,
-    df, logLik, AICc, dAICc, Weight = weight, R2m, R2c,
-    Converged = converged, Selected = selected
-  )
-write_ms_table(table_s1, "tableS1_candidate_sets",
-               "Table S1 (tab:S1aic): a priori candidate sets")
-
-## 11.4 Table S2: coefficients of the selected models ----
-table_s2 <- purrr::imap_dfr(sel_fits, function(m, r) {
-  cf <- summary(m)$coefficients
-  tibble(
-    response = r, term = rownames(cf), estimate = cf[, 1],
-    se = cf[, 2], statistic = cf[, 3], p_value = cf[, 4]
-  )
-}) %>%
-  mutate(wald_lwr = estimate - 1.96 * se,
-         wald_upr = estimate + 1.96 * se)
-if (length(boot_summ)) {
-  boot_ci_sel <- boot_tables$eq_coef %>%
-    inner_join(sel_rows %>% select(response, model),
-               by = c("response", "model")) %>%
-    select(response, term, boot_lwr = lwr, boot_upr = upr)
-  table_s2 <- left_join(table_s2, boot_ci_sel,
-                        by = c("response", "term"))
-}
-# Semi-partial R2 as in 7_visualize_results.Rmd (r2beta, sgv).
-# r2beta reports one value per model term, so both poly() time
-# coefficients share their term's value; coefficients are matched
-# to terms by dropping the poly() degree suffix.
-if (requireNamespace("r2glmm", quietly = TRUE)) {
-  sp_r2 <- purrr::imap_dfr(sel_fits, function(m, r) {
-    pos <- responses$positive[responses$resp == r]
-    sp <- r2glmm::r2beta(m, method = "sgv",
-                         data = prep_data_apriori(r, pos),
-                         partial = TRUE)
-    tibble(response = r, model_term = as.character(sp$Effect),
-           semi_partial_R2 = sp$Rsq, lower_CL = sp$lower.CL,
-           upper_CL = sp$upper.CL)
-  })
-  write_ms_table(
-    sp_r2 %>% mutate(response = resp_lab(response)) %>%
-      arrange(response, desc(semi_partial_R2)),
-    "table_semi_partial_r2",
-    "Semi-partial R2 by model term (Results text)"
-  )
-  table_s2 <- table_s2 %>%
-    mutate(model_term = gsub("(raw = TRUE\\))[12]", "\\1", term)) %>%
-    left_join(sp_r2 %>% select(response, model_term,
-                               semi_partial_R2_term = semi_partial_R2),
-              by = c("response", "model_term")) %>%
-    select(-model_term)
-} else {
-  cat("  r2glmm not installed -> semi-partial R2 omitted from S2\n")
-}
-table_s2 <- table_s2 %>%
-  mutate(response = resp_lab(response)) %>%
-  rename(Response = response, Term = term)
-write_ms_table(table_s2, "tableS2_coefficients",
-               "Table S2 (tab:S2coef): selected-model coefficients")
-
-## 11.5 Hypothesis tests ----
-write_ms_table(
-  hyp_tests %>% mutate(response = resp_lab(response)),
-  "table_hypothesis_tests",
-  "New table: retention, intensity and group-drop tests"
-)
-
-## 11.6 Cross-validation table ----
-write_ms_table(
-  cv_results %>%
-    transmute(Response = resp_lab(response), n, Spearman = spearman,
-              RMSE = rmse, R2 = r2_oos),
-  "table_cv_performance",
-  "Table (tab:cvPerf): grouped cross-validation"
-)
-
-## 11.7 Tables 4-5 and Figures 3-4: recovery ----
-if (length(boot_summ)) {
-  ref_uncond <- boot_tables$uncond_conv %>%
-    group_by(response) %>%
-    summarise(ref_med = ref_med[1], .groups = "drop")
-  cross_m3 <- curve_crossings(boot_tables$uncond_pred, ref_uncond)
-  # Share of replicates whose selected model has an intensity term:
-  # crossings from H1/M0 replicates are not recovery from harvest.
-  prop_int <- boot_tables$hyp_freq %>%
-    group_by(response) %>%
-    summarise(
-      `Intensity selected (% reps)` =
-        round(100 * sum(freq[hypothesis %in% c("H2", "H3")])),
-      .groups = "drop"
-    )
-  conv_cells <- boot_tables$uncond_conv %>%
-    left_join(cross_m3, by = c("response", "dnbr_raw")) %>%
-    mutate(
-      bin = dnbr_labels[match(dnbr_raw, dnbr_levels)],
-      first = fmt_ci(cross1, conv_lwr, conv_upr),
-      second = fmt_ci(cross2, conv2_lwr, conv2_upr)
-    )
-  wide_cells <- function(col) {
-    conv_cells %>%
-      select(response, bin, all_of(col)) %>%
-      tidyr::pivot_wider(names_from = bin, values_from = all_of(col)) %>%
-      left_join(prop_int, by = "response") %>%
-      mutate(response = factor(resp_lab(response),
-                               levels = unname(y_labels))) %>%
-      arrange(response) %>%
-      rename(Response = response) %>%
-      select(Response, any_of(dnbr_labels),
-             `Intensity selected (% reps)`)
+  files <- m3e_path(sub, stem, ".csv")
+  write.csv(df, files, row.names = FALSE)
+  if (md) {
+    md_file <- m3e_path(sub, stem, ".md")
+    writeLines(c(paste0("**", item, "**"), "", md_tab(df)), md_file)
+    files <- c(files, md_file)
   }
-  write_ms_table(wide_cells("first"), "table4_first_crossing",
-                 "Table 4 (tab:firstCross): first baseline crossing")
-  write_ms_table(wide_cells("second"), "table5_second_crossing",
-                 "Table 5 (tab:secondCross): second baseline crossing")
-
-  panel_groups <- list(
-    figure3_recovery_taxonomic = c("richness", "shan"),
-    figure4_recovery_functional = c("FRic", "FEve", "FDiv", "FDis")
+  m3e_index <<- bind_rows(
+    m3e_index,
+    tibble(item = item, file = files)
   )
-  panel_dims <- list(
-    figure3_recovery_taxonomic = c(10, 4),
-    figure4_recovery_functional = c(10, 8)
-  )
-  for (grp in names(panel_groups)) {
-    figs <- purrr::compact(uncond_figs[panel_groups[[grp]]])
-    if (!length(figs)) {
-      next
-    }
-    g <- patchwork::wrap_plots(figs, ncol = 2) +
-      patchwork::plot_layout(guides = "collect") +
-      patchwork::plot_annotation(tag_levels = "a") &
-      theme(legend.position = "right")
-    f <- ms_file(ms_fig_dir, grp, ".png")
-    ggsave(f, g, width = panel_dims[[grp]][1],
-           height = panel_dims[[grp]][2], dpi = 300)
-    ms_index <- bind_rows(ms_index, tibble(
-      item = if (grepl("taxonomic", grp)) {
-        "Figure 3 (fig:recovTax)"
-      } else {
-        "Figure 4 (fig:recovFunc)"
-      },
-      file = f
-    ))
-  }
-
-  ## 11.8 m2 vs m3 comparison (for the response letter) ----
-  # Pinned m2 bootstrap; crossings use the same median-curve rule.
-  m2_env <- new.env()
-  load(m2_boot_file, envir = m2_env)
-  ref_m2 <- m2_env$conv_ci_all %>%
-    group_by(response) %>%
-    summarise(ref_med = ref_med[1], .groups = "drop")
-  cross_m2 <- curve_crossings(m2_env$pred_ci_all, ref_m2)
-  cmp_cross <- cross_m2 %>%
-    rename(m2_first = cross1, m2_second = cross2) %>%
-    full_join(cross_m3 %>% rename(m3_first = cross1,
-                                  m3_second = cross2),
-              by = c("response", "dnbr_raw")) %>%
-    mutate(
-      bin = dnbr_labels[match(dnbr_raw, dnbr_levels)],
-      first_diff = m3_first - m2_first,
-      flag = (!is.na(first_diff) & abs(first_diff) > 2) |
-        (is.na(m2_first) != is.na(m3_first)) |
-        (is.na(m2_second) != is.na(m3_second))
-    ) %>%
-    select(response, bin, m2_first, m3_first, first_diff, m2_second,
-           m3_second, flag)
-  write_ms_table(cmp_cross, "compare_crossings_m2_m3",
-                 "Comparison: m2 vs m3 baseline crossings",
-                 dir = cmp_dir)
-  cat("  flagged response x bin changes:", sum(cmp_cross$flag), "\n")
+  invisible(files[1])
 }
 
-## 11.9 Model and CV comparison ----
-m2_cv <- load_obj(m2_cv_file)
-cmp_models <- tibble(
-  response = responses$resp,
-  m2_formula = purrr::map_chr(m2_formulas, fmt_formula),
-  m3_formula = purrr::map_chr(m3_formulas[responses$resp],
-                              fmt_formula)
-) %>%
-  left_join(sel_rows %>% select(response, m3_model = model,
-                                m3_R2m = R2m, m3_R2c = R2c),
-            by = "response") %>%
-  left_join(m2_cv %>% select(response, m2_spearman = spearman,
-                             m2_rmse = rmse, m2_r2_oos = r2_oos),
-            by = "response") %>%
-  left_join(cv_results %>% select(response, m3_spearman = spearman,
-                                  m3_rmse = rmse, m3_r2_oos = r2_oos),
-            by = "response")
-write_ms_table(cmp_models, "compare_models_m2_m3",
-               "Comparison: m2 vs m3 formulas, R2 and CV",
-               dir = cmp_dir)
+#' Save an m3e figure as .png (and optionally .pdf) and index it
+#'
+#' @param g ggplot or patchwork object.
+#' @param sub character. Subfolder of `out_dir`.
+#' @param stem character. File stem.
+#' @param item character. Description for the index.
+#' @param width,height numeric. Size in inches.
+#' @param pdf logical. Also write a .pdf copy.
+#' @return The .png path, invisibly.
+#'
+#' @example
+#' m3e_save_fig(g, "figures", "demo", "Demo", 7, 4)
+m3e_save_fig <- function(g, sub, stem, item, width, height,
+                         pdf = FALSE) {
+  dir.create(file.path(out_dir, sub),
+    showWarnings = FALSE,
+    recursive = TRUE
+  )
+  files <- m3e_path(sub, stem, ".png")
+  ggsave(files, g, width = width, height = height, dpi = 300)
+  if (pdf) {
+    pdf_file <- m3e_path(sub, stem, ".pdf")
+    ggsave(pdf_file, g, width = width, height = height)
+    files <- c(files, pdf_file)
+  }
+  m3e_index <<- bind_rows(
+    m3e_index,
+    tibble(item = item, file = files)
+  )
+  invisible(files[1])
+}
 
-## 11.10 Static figures and index ----
-for (nm in names(static_figs)) {
-  ext <- tools::file_ext(nm)
-  dest <- ms_file(ms_fig_dir, tools::file_path_sans_ext(nm),
-                  paste0(".", ext))
-  stopifnot(file.copy(static_figs[[nm]], dest, overwrite = TRUE))
-  ms_index <- bind_rows(ms_index, tibble(
-    item = paste0(if (grepl("figure1", nm)) "Figure 1" else
-      "Figure 2", " (copied from ", static_figs[[nm]], ")"),
-    file = dest
+# Saved full-data candidate fits for one response.
+load_cand_fits <- function(r) {
+  readRDS(latest_output(
+    "models",
+    paste0("^cand_", r, "_m3_.*\\.rds$")
   ))
 }
-writeLines(
-  c("# Manuscript outputs index", "",
-    sprintf("_Generated %s, bootstrap run id `%s`._", run_date,
-            boot_run_id), "",
-    md_tab(ms_index %>% arrange(item))),
-  ms_file(ms_tab_dir, "manuscript_outputs_index", ".md")
-)
-print(ms_index)
-section_msg(11, "Manuscript tables & figures", "DONE")
+model_set <- function(habitat) {
+  if_else(grepl(mediator_group, habitat), "mediated", "total")
+}
 
-# 12. Session info ----
-section_msg(12, "Session info", "START")
+#' Classify one allFit result as a false positive or a real failure
+#'
+#' @param a list. Fixed effects, log-likelihoods and messages from
+#'   `summary(allFit())` for one model.
+#' @return list: per-optimizer tibble and the agreement verdict.
+#'
+#' @example
+#' classify_allfit(af_out[[1]])
+classify_allfit <- function(a) {
+  n_ok <- sum(a$which_ok)
+  if (n_ok == 0) {
+    return(list(
+      per_opt = tibble(
+        response = a$response, model = a$model,
+        optimizer = "none", logLik = NA_real_,
+        max_rel_diff_fixef = NA_real_,
+        message = "all optimizers failed"
+      ),
+      agree = FALSE, n_ok = 0L
+    ))
+  }
+  fe <- a$fixef
+  ref <- apply(fe, 2, median)
+  rel <- abs(sweep(fe, 2, ref)) /
+    matrix(pmax(abs(ref), allfit_rel_floor), nrow(fe), ncol(fe),
+      byrow = TRUE
+    )
+  ll <- a$llik[rownames(fe)]
+  per_opt <- tibble(
+    response = a$response, model = a$model,
+    optimizer = rownames(fe), logLik = unname(ll),
+    max_rel_diff_fixef = apply(rel, 1, max),
+    message = unname(unlist(a$msgs[rownames(fe)]))
+  )
+  agree <- n_ok >= 2 && max(rel) < allfit_fixef_tol &&
+    diff(range(ll)) < allfit_loglik_tol
+  list(per_opt = per_opt, agree = agree, n_ok = n_ok)
+}
+
+if (run_m3e) {
+  ## 12.1 allFit on flagged models ----
+  flagged <- selection_all %>%
+    filter(!converged, !is.na(AICc)) %>%
+    select(response, model)
+  cat("  flagged full-data fits:", nrow(flagged), "\n")
+  allfit_file <- m3e_path("models", "allfit_flagged", ".rds")
+  if (file.exists(allfit_file)) {
+    af_out <- readRDS(allfit_file)
+    cat("  reusing", allfit_file, "\n")
+  } else {
+    # Stored calls hold the symbols `family` and `optimizer`; they
+    # are replaced so allFit can re-evaluate each call, and the
+    # modelling rows are passed explicitly.
+    tasks <- list()
+    for (r in unique(flagged$response)) {
+      cand <- load_cand_fits(r)
+      pos <- responses$positive[responses$resp == r]
+      d_r <- prep_data_apriori(r, pos)
+      for (nm in flagged$model[flagged$response == r]) {
+        m <- cand$fits[[nm]]$model
+        m@call$family <- get_family(r)
+        m@call$control <- NULL
+        tasks[[length(tasks) + 1]] <- list(
+          response = r, model = nm, fit = m, data = d_r
+        )
+      }
+      rm(cand)
+    }
+    cl <- parallel::makeCluster(min(n_workers, length(tasks)))
+    invisible(parallel::clusterEvalQ(cl, {
+      suppressPackageStartupMessages(library(lme4))
+      NULL
+    }))
+    af_out <- parallel::parLapplyLB(cl, tasks, function(t) {
+      af <- lme4::allFit(t$fit, data = t$data, verbose = FALSE)
+      s <- summary(af)
+      list(
+        response = t$response, model = t$model,
+        which_ok = s$which.OK, fixef = s$fixef, llik = s$llik,
+        msgs = lapply(s$msgs, function(x) {
+          if (is.null(x)) "none" else paste(x, collapse = " | ")
+        })
+      )
+    })
+    parallel::stopCluster(cl)
+    rm(tasks)
+    saveRDS(af_out, allfit_file)
+  }
+
+  ## 12.2 Verdicts and nAGQ = 0 refits ----
+  verdict_file <- m3e_path("models", "convergence_verdicts", ".rds")
+  if (file.exists(verdict_file)) {
+    conv_check <- readRDS(verdict_file)
+  } else {
+    conv_check <- purrr::map_dfr(af_out, function(a) {
+      cls <- classify_allfit(a)
+      if (cls$agree) {
+        return(cls$per_opt %>% mutate(verdict = "false_positive"))
+      }
+      pos <- responses$positive[responses$resp == a$response]
+      f <- load_cand_fits(a$response)$cands %>%
+        filter(model == a$model) %>%
+        pull(formula)
+      refit <- fit_model(f[[1]], prep_data_apriori(a$response, pos),
+        get_family(a$response),
+        retry = FALSE,
+        nagq = 0L, maxfun = 2e5
+      )
+      ok0 <- !is.null(refit$model) && refit$converged
+      bind_rows(
+        cls$per_opt,
+        tibble(
+          response = a$response, model = a$model,
+          optimizer = "bobyqa_nAGQ0",
+          logLik = if (is.null(refit$model)) {
+            NA_real_
+          } else {
+            as.numeric(logLik(refit$model))
+          },
+          max_rel_diff_fixef = NA_real_,
+          message = if (nzchar(refit$warnings)) {
+            refit$warnings
+          } else {
+            "none"
+          }
+        )
+      ) %>%
+        mutate(verdict = if (ok0) "resolved_nAGQ0" else "failed")
+    })
+    saveRDS(conv_check, verdict_file)
+  }
+  m3e_write(
+    conv_check %>%
+      select(
+        response, model, optimizer, logLik,
+        max_rel_diff_fixef, verdict, message
+      ),
+    "tables", "convergence_check",
+    "Convergence check: allFit refits of flagged models"
+  )
+  print(conv_check %>% distinct(response, model, verdict) %>%
+    count(verdict))
+
+  ## 12.3 Selection tables with verdicts applied ----
+  # Fits that remain failed are excluded from ranking and weights
+  # for that model only (flagged_ok = FALSE).
+  verdicts <- conv_check %>% distinct(response, model, verdict)
+  selection_m3e <- selection_all %>%
+    left_join(verdicts, by = c("response", "model")) %>%
+    mutate(
+      conv_verdict = case_when(
+        !is.na(verdict) ~ verdict,
+        is.na(AICc) ~ "no_fit",
+        converged ~ "converged",
+        TRUE ~ "unchecked"
+      ),
+      converged = conv_verdict %in%
+        c("converged", "false_positive", "resolved_nAGQ0"),
+      set = model_set(habitat)
+    ) %>%
+    select(-verdict) %>%
+    group_split(response) %>%
+    purrr::map_dfr(rank_and_select, flagged_ok = FALSE)
+  m3e_write(
+    selection_m3e %>%
+      select(
+        response, set, model, hypothesis, habitat, df, logLik,
+        AICc, dAICc, weight, R2m, R2c, conv_verdict, converged,
+        eligible, in_top_set, selected, n_obs
+      ),
+    "tables", "selection_all",
+    "Selection table with convergence verdicts applied"
+  )
+  m3e_write(
+    selection_m3e %>%
+      group_by(response) %>%
+      summarise(
+        aicc_best = model[which.min(if_else(eligible, AICc, Inf))],
+        n_top_set = sum(in_top_set),
+        top_set = paste(model[in_top_set], collapse = ", "),
+        selected = model[selected],
+        n_excluded = sum(!eligible),
+        .groups = "drop"
+      ),
+    "tables", "selection_rule_log",
+    "Selection rule log with convergence verdicts applied"
+  )
+}
+section_msg(12, "Convergence check (m3e)", "DONE")
+
+# 13. Hypothesis weights: total and mediated sets (m3e) ----
+section_msg(13, "Hypothesis weights (m3e)", "START")
+# Total set: M0 and H1-H3 crossed with {none, LC, SP, LC_SP}.
+# Mediated set: the H1-H3 models whose habitat set includes VS.
+# dAICc and Akaike weights are recomputed within each set from the
+# existing fits (no refitting).
+
+#' Summarise hypothesis support within one candidate set
+#'
+#' @param tab tibble. Selection table with `set` and `eligible`.
+#' @param which_set character. "total" or "mediated".
+#' @return tibble per response x hypothesis: best model, its dAICc
+#'   and R2m, summed Akaike weight, and ER_intensity, the evidence
+#'   ratio of H2 + H3 against H1.
+#'
+#' @example
+#' summarise_hypotheses(selection_m3e, "total")
+summarise_hypotheses <- function(tab, which_set) {
+  tab %>%
+    filter(set == which_set, eligible) %>%
+    group_by(response) %>%
+    mutate(
+      dAICc_set = AICc - min(AICc),
+      w_set = exp(-dAICc_set / 2) / sum(exp(-dAICc_set / 2))
+    ) %>%
+    group_by(response, hypothesis) %>%
+    summarise(
+      best_model = model[which.min(AICc)],
+      dAICc = min(dAICc_set),
+      sum_weight = sum(w_set),
+      R2m_best = R2m[which.min(AICc)],
+      n_models = n(),
+      .groups = "drop"
+    ) %>%
+    group_by(response) %>%
+    mutate(
+      ER_intensity = sum(sum_weight[hypothesis %in% c("H2", "H3")]) /
+        sum(sum_weight[hypothesis == "H1"])
+    ) %>%
+    ungroup()
+}
+
+#' Apply the pre-specified selection rule within one set
+#'
+#' @param tab tibble. Selection table with `set`.
+#' @param which_set character. "total" or "mediated".
+#' @return tibble: response and the selected model in that set.
+#'
+#' @example
+#' select_in_set(selection_m3e, "total")
+select_in_set <- function(tab, which_set) {
+  tab %>%
+    filter(set == which_set) %>%
+    group_split(response) %>%
+    purrr::map_dfr(function(x) {
+      rank_and_select(x, flagged_ok = FALSE) %>%
+        filter(selected) %>%
+        select(response, selected_in_set = model)
+    })
+}
+
+if (run_m3e) {
+  hyp_weights <- purrr::map(
+    c(total = "total", mediated = "mediated"),
+    function(s) {
+      summarise_hypotheses(selection_m3e, s) %>%
+        left_join(select_in_set(selection_m3e, s),
+          by = "response"
+        ) %>%
+        mutate(set = s, .after = response)
+    }
+  )
+  # Weights must sum to 1 within each response and set.
+  for (s in names(hyp_weights)) {
+    w_sum <- hyp_weights[[s]] %>%
+      group_by(response) %>%
+      summarise(w = sum(sum_weight), .groups = "drop")
+    stopifnot(all(abs(w_sum$w - 1) < 1e-8))
+    m3e_write(hyp_weights[[s]], "tables",
+      paste0("hypothesis_weights_", s),
+      paste0("Hypothesis weights, ", s, " set"),
+      md = TRUE
+    )
+  }
+  print(hyp_weights$total)
+}
+section_msg(13, "Hypothesis weights (m3e)", "DONE")
+
+# 14. Estimation models, sensitivity and bootstrap curves (m3e) ----
+section_msg(14, "Estimation & sensitivity curves (m3e)", "START")
+# Recovery curves from the pre-specified estimation model
+# (H2_LC_SP), its H3 alternative, the best H2 without VS
+# (re-selected in each replicate) and the unconditional curves
+# (each replicate's selected model within the total set), all from
+# the saved bootstrap chunks. Within-replicate selection keeps the
+# original bootstrap's eligibility rule (include_flagged).
+
+#' Select the best H2 variant without vegetation structure
+#'
+#' Applies the pre-specified rule to `sensitivity_set` only.
+#'
+#' @param tab tibble. Selection rows for one response (or one
+#'   bootstrap replicate).
+#' @param flagged_ok logical. Rank fits with convergence warnings.
+#' @return The selected row.
+#'
+#' @example
+#' select_best_h2(filter(selection_m3e, response == "FDiv"))
+select_best_h2 <- function(tab, flagged_ok = FALSE) {
+  tab %>%
+    filter(model %in% sensitivity_set) %>%
+    rank_and_select(flagged_ok = flagged_ok) %>%
+    filter(selected)
+}
+
+m3e_models <- unique(c(
+  estimation_model, alt_estimation_model,
+  sensitivity_set, mediated_model
+))
+approach_labels <- c(
+  estimation = estimation_model,
+  H3 = alt_estimation_model,
+  bestH2_total = "best total-set H2",
+  unconditional = "unconditional (total set)"
+)
+
+#' Summarise the m3e bootstrap quantities for one response
+#'
+#' Verifies that the chunks hold every required model, then builds
+#' curves and recovery years for each approach, the mediation
+#' ratios, intensity coefficients and selection frequencies.
+#'
+#' @param resp character. Response name.
+#' @return list of tibbles.
+#'
+#' @example
+#' boot_m3e("FDiv")
+boot_m3e <- function(resp) {
+  files <- chunk_files_for(resp)
+  if (!length(files)) {
+    stop(
+      "No bootstrap chunks for ", resp, " (run id ",
+      boot_run_id, ")"
+    )
+  }
+  chunks <- lapply(files, readRDS)
+  pick <- function(x) bind_rows(lapply(chunks, `[[`, x))
+  parts <- list(
+    stats = pick("stats"), coefs = pick("coefs"),
+    pred = pick("pred"), conv = pick("conv")
+  )
+  errors <- pick("errors")
+  rm(chunks)
+
+  # Task 0: every part holds the columns and models used here.
+  need_cols <- list(
+    stats = c(
+      "rep", "model", "hypothesis", "habitat", "df", "AICc",
+      "converged"
+    ),
+    coefs = c("rep", "model", "term", "estimate"),
+    pred = c("rep", "model", "timelag_raw", "dnbr_raw", "pred"),
+    conv = c(
+      "rep", "model", "dnbr_raw", "conv_year", "conv_year2",
+      "ref_mean"
+    )
+  )
+  for (k in names(need_cols)) {
+    miss <- setdiff(need_cols[[k]], names(parts[[k]]))
+    if (length(miss)) {
+      stop(
+        resp, ": chunk part '", k, "' lacks ",
+        paste(miss, collapse = ", ")
+      )
+    }
+    miss_m <- setdiff(m3e_models, parts[[k]]$model)
+    if (length(miss_m)) {
+      stop(
+        resp, ": chunk part '", k, "' lacks models ",
+        paste(miss_m, collapse = ", "), " (bootstrap rerun needed)"
+      )
+    }
+  }
+  stats <- parts$stats %>% mutate(set = model_set(habitat))
+  coefs <- parts$coefs
+  pred <- parts$pred
+  conv <- parts$conv
+  n_attempted <- n_distinct(stats$rep) + nrow(errors)
+
+  fail <- stats %>%
+    filter(model %in% m3e_models) %>%
+    group_by(model) %>%
+    summarise(
+      n_reps = n(),
+      fit_error_rate = mean(is.na(AICc)),
+      conv_warning_rate = mean(!converged & !is.na(AICc)),
+      .groups = "drop"
+    ) %>%
+    mutate(
+      response = resp,
+      replicate_error_rate = nrow(errors) / n_attempted,
+      .before = 1
+    )
+
+  # Within-replicate selections.
+  per_rep <- split(stats, stats$rep)
+  uncond_sel <- purrr::map_dfr(per_rep, function(s) {
+    rank_and_select(filter(s, set == "total"),
+      flagged_ok = include_flagged
+    ) %>%
+      filter(selected) %>%
+      select(rep, model, hypothesis)
+  })
+  best_h2_sel <- purrr::map_dfr(per_rep, function(s) {
+    select_best_h2(s, flagged_ok = include_flagged) %>%
+      select(rep, model)
+  })
+  reps <- sort(unique(stats$rep))
+  selections <- list(
+    estimation = tibble(rep = reps, model = estimation_model),
+    H3 = tibble(rep = reps, model = alt_estimation_model),
+    bestH2_total = best_h2_sel,
+    unconditional = select(uncond_sel, rep, model)
+  )
+  curves <- purrr::imap(selections, function(sel, nm) {
+    list(
+      pred = pred %>%
+        semi_join(sel, by = c("rep", "model")) %>%
+        group_by(timelag_raw, dnbr_raw) %>%
+        summarise_pred() %>%
+        mutate(response = resp, approach = nm),
+      conv = conv %>%
+        semi_join(sel, by = c("rep", "model")) %>%
+        group_by(dnbr_raw) %>%
+        summarise_conv() %>%
+        mutate(response = resp, approach = nm)
+    )
+  })
+  rec_years <- purrr::map_dfr(curves, function(cu) {
+    ref <- cu$conv %>%
+      group_by(response) %>%
+      summarise(ref_med = ref_med[1], .groups = "drop")
+    curve_crossings(cu$pred, ref) %>%
+      left_join(cu$conv, by = c("response", "dnbr_raw"))
+  }) %>%
+    mutate(bin = dnbr_labels[match(dnbr_raw, dnbr_levels)])
+
+  # Intensity coefficient with and without vegetation structure.
+  b <- coefs %>%
+    filter(
+      term == "dNBR_perc",
+      model %in% c(estimation_model, mediated_model)
+    ) %>%
+    select(rep, model, estimate) %>%
+    tidyr::pivot_wider(names_from = model, values_from = estimate)
+  b_tot <- b[[estimation_model]]
+  b_med <- b[[mediated_model]]
+  att <- 1 - b_med / b_tot
+  q <- function(x, p) unname(quantile(x, p, na.rm = TRUE))
+
+  list(
+    fail = fail,
+    pred = bind_rows(purrr::map(curves, "pred")),
+    conv = bind_rows(purrr::map(curves, "conv")),
+    rec_years = rec_years,
+    mediation = tibble(
+      response = resp,
+      beta_total_boot_med = median(b_tot, na.rm = TRUE),
+      beta_mediated_boot_med = median(b_med, na.rm = TRUE),
+      attenuation_med = median(att, na.rm = TRUE),
+      attenuation_lwr = q(att, 0.025),
+      attenuation_upr = q(att, 0.975),
+      n_reps = sum(!is.na(att))
+    ),
+    beta_boot = tibble(
+      response = resp, beta_boot_med = median(b_tot, na.rm = TRUE),
+      beta_boot_lwr = q(b_tot, 0.025),
+      beta_boot_upr = q(b_tot, 0.975)
+    ),
+    coef_ci = coefs %>%
+      filter(model %in% c(estimation_model, alt_estimation_model)) %>%
+      group_by(model, term) %>%
+      summarise(
+        boot_med = median(estimate),
+        boot_lwr = q(estimate, 0.025),
+        boot_upr = q(estimate, 0.975), .groups = "drop"
+      ) %>%
+      mutate(response = resp, .before = 1),
+    variant_freq = best_h2_sel %>%
+      count(model) %>%
+      mutate(response = resp, freq = n / sum(n), .before = 1),
+    hyp_freq_total = uncond_sel %>%
+      count(hypothesis) %>%
+      mutate(response = resp, freq = n / sum(n), .before = 1)
+  )
+}
+
+if (run_m3e) {
+  ## 14.1 Full-data sensitivity choice ----
+  best_h2_full <- selection_m3e %>%
+    group_split(response) %>%
+    purrr::map_dfr(select_best_h2) %>%
+    select(response, model, df, AICc,
+      dAICc_within_set = dAICc,
+      R2m, R2c, conv_verdict
+    )
+  m3e_write(
+    best_h2_full, "tables", "bestH2_total_selected",
+    "Best total-set H2 variant chosen on the full data"
+  )
+
+  ## 14.2 Bootstrap summaries ----
+  m3e_boot <- purrr::map(setNames(nm = responses$resp), boot_m3e)
+  boot_tab <- function(k) bind_rows(purrr::map(m3e_boot, k))
+  boot_fail <- boot_tab("fail")
+  print(boot_fail)
+  bad <- boot_fail %>%
+    filter(fit_error_rate > max_boot_fail |
+      replicate_error_rate > max_boot_fail)
+  if (nrow(bad)) {
+    stop(
+      "Bootstrap failure rate above ", max_boot_fail, " for: ",
+      paste(unique(paste(bad$response, bad$model)),
+        collapse = "; "
+      )
+    )
+  }
+  m3e_write(
+    boot_fail, "tables", "bootstrap_failure_rates",
+    "Bootstrap fit errors and convergence warnings"
+  )
+  rec_all <- boot_tab("rec_years")
+  rec_cols <- c(
+    "response", "approach", "bin", "dnbr_raw", "cross1",
+    "conv_med", "conv_lwr", "conv_upr",
+    "prop_no_recovery", "cross2", "conv2_med",
+    "conv2_lwr", "conv2_upr", "prop_second", "ref_med",
+    "ref_lwr", "ref_upr", "n_reps"
+  )
+  rec_files <- c(
+    estimation = "recovery_years_estimation",
+    H3 = "recovery_years_H3",
+    unconditional = "recovery_years_unconditional",
+    bestH2_total = "recovery_years_bestH2_total"
+  )
+  for (a in names(rec_files)) {
+    m3e_write(
+      rec_all %>% filter(approach == a) %>%
+        select(all_of(rec_cols)),
+      "tables", rec_files[[a]],
+      paste0("Recovery years: ", approach_labels[[a]])
+    )
+  }
+  m3e_write(
+    boot_tab("variant_freq"), "tables",
+    "bestH2_variant_freq",
+    "Bootstrap selection frequency of the H2 variants"
+  )
+  m3e_write(
+    boot_tab("hyp_freq_total"), "tables",
+    "hypothesis_freq_total",
+    "Bootstrap hypothesis frequency within the total set"
+  )
+
+  ## 14.3 Recovery comparison across approaches ----
+  est_years <- rec_all %>%
+    filter(approach == "estimation") %>%
+    select(response, dnbr_raw,
+      e_cross = cross1, e_lwr = conv_lwr,
+      e_upr = conv_upr
+    )
+  compare_rec <- rec_all %>%
+    left_join(est_years, by = c("response", "dnbr_raw")) %>%
+    mutate(
+      diff_vs_estimation = cross1 - e_cross,
+      ci_overlap = !(conv_lwr > e_upr | conv_upr < e_lwr),
+      flag = approach != "estimation" &
+        ((!is.na(diff_vs_estimation) & abs(diff_vs_estimation) > 2) |
+          (!is.na(ci_overlap) & !ci_overlap) |
+          (is.na(cross1) != is.na(e_cross))),
+      first_crossing = fmt_ci(cross1, conv_lwr, conv_upr),
+      approach = factor(approach, levels = names(approach_labels))
+    ) %>%
+    arrange(
+      factor(response, levels = responses$resp), dnbr_raw,
+      approach
+    ) %>%
+    transmute(response, bin,
+      approach = approach_labels[approach],
+      first_crossing, cross1, conv_lwr, conv_upr,
+      diff_vs_estimation, ci_overlap, flag
+    )
+  m3e_write(compare_rec, "tables", "compare_recovery_models",
+    "First crossing by approach, with flags",
+    md = TRUE
+  )
+  cat(
+    "  flagged response x bin x approach rows:",
+    sum(compare_rec$flag), "\n"
+  )
+
+  ## 14.4 Mediation and intensity effect ----
+  sc_n <- scale_attrs$dNBR_perc[["scale"]]
+  pct_step <- function(b) 100 * (exp(b * nbr_step / sc_n) - 1)
+  full_coefs <- list()
+  full_effect <- purrr::map_dfr(responses$resp, function(r) {
+    fits <- load_cand_fits(r)$fits
+    cf <- purrr::map(
+      setNames(nm = c(
+        estimation_model, alt_estimation_model,
+        mediated_model
+      )),
+      function(m) summary(fits[[m]]$model)$coefficients
+    )
+    full_coefs[[r]] <<- purrr::imap_dfr(
+      cf[c(estimation_model, alt_estimation_model)],
+      function(x, m) {
+        tibble(
+          response = r, model = m, term = rownames(x),
+          estimate = x[, 1], se = x[, 2], statistic = x[, 3],
+          p_value = x[, 4]
+        )
+      }
+    )
+    row_t <- selection_m3e %>%
+      filter(response == r, model == estimation_model)
+    row_m <- selection_m3e %>%
+      filter(response == r, model == mediated_model)
+    tibble(
+      response = r,
+      beta = cf[[estimation_model]]["dNBR_perc", 1],
+      se = cf[[estimation_model]]["dNBR_perc", 2],
+      beta_mediated = cf[[mediated_model]]["dNBR_perc", 1],
+      R2m = row_t$R2m, R2c = row_t$R2c,
+      dAICc_add_VS = row_m$AICc - row_t$AICc,
+      dR2m_add_VS = row_m$R2m - row_t$R2m
+    )
+  })
+  intensity_effect <- full_effect %>%
+    left_join(boot_tab("beta_boot"), by = "response") %>%
+    transmute(
+      response, beta, se,
+      wald_lwr = beta - 1.96 * se, wald_upr = beta + 1.96 * se,
+      beta_boot_med, beta_boot_lwr, beta_boot_upr,
+      pct_per_10pt = pct_step(beta),
+      pct_per_10pt_boot_lwr = pct_step(beta_boot_lwr),
+      pct_per_10pt_boot_upr = pct_step(beta_boot_upr),
+      R2m, R2c
+    )
+  m3e_write(
+    intensity_effect, "tables", "intensity_effect",
+    paste0(
+      "RdNBR effect in ", estimation_model,
+      " (log link; % change per 10 points)"
+    )
+  )
+  mediation <- full_effect %>%
+    transmute(response,
+      beta_total = beta, beta_mediated,
+      attenuation_full = 1 - beta_mediated / beta,
+      dAICc_add_VS, dR2m_add_VS
+    ) %>%
+    left_join(boot_tab("mediation"), by = "response")
+  m3e_write(
+    mediation, "tables", "mediation_VS",
+    paste0(
+      "Attenuation of the RdNBR effect when VS is ",
+      "added (", mediated_model, " vs ",
+      estimation_model, ")"
+    )
+  )
+  coef_est <- bind_rows(full_coefs) %>%
+    mutate(
+      wald_lwr = estimate - 1.96 * se,
+      wald_upr = estimate + 1.96 * se
+    ) %>%
+    left_join(boot_tab("coef_ci"),
+      by = c("response", "model", "term")
+    )
+
+  ## 14.5 Recovery figures and check plots ----
+  m3_summ_file <- boot_out("validation", "boot_sel_summary", ".rds")
+  m3_uncond <- if (file.exists(m3_summ_file)) {
+    readRDS(m3_summ_file)$uncond_pred
+  } else {
+    NULL
+  }
+  pred_all <- boot_tab("pred")
+  conv_all <- boot_tab("conv")
+  variant_freq <- boot_tab("variant_freq")
+  est_figs <- list()
+  h3_figs <- list()
+  check_pages <- list()
+  for (r in responses$resp) {
+    ylab <- y_labels[[r]]
+    get_ap <- function(tab, a) {
+      filter(tab, response == r, approach == a)
+    }
+    # Same y-axis as the m3 recovery figure for this response.
+    ylim_r <- if (is.null(m3_uncond)) {
+      NULL
+    } else {
+      m3_r <- filter(m3_uncond, response == r)
+      range(c(
+        m3_r$lwr, m3_r$upr,
+        get_ap(pred_all, "estimation")$lwr,
+        get_ap(pred_all, "estimation")$upr
+      ))
+    }
+    est_figs[[r]] <- plot_recovery(
+      get_ap(pred_all, "estimation"), get_ap(conv_all, "estimation"),
+      ylab,
+      overlay = get_ap(pred_all, "unconditional")
+    )
+    h3_figs[[r]] <- plot_recovery(
+      get_ap(pred_all, "H3"),
+      get_ap(conv_all, "H3"), ylab
+    )
+    m3e_save_fig(
+      est_figs[[r]] + labs(title = paste0(
+        estimation_model, " (solid) and unconditional curves ",
+        "(dashed)"
+      )),
+      "figures", paste0("recovery_", r, "_estimation"),
+      paste0("Recovery curves, ", estimation_model, ": ", r), 7, 4
+    )
+    m3e_save_fig(
+      h3_figs[[r]] + labs(title = alt_estimation_model),
+      "figures", paste0("recovery_", r, "_H3"),
+      paste0("Recovery curves, ", alt_estimation_model, ": ", r),
+      7, 4
+    )
+
+    # Panel A: estimation (solid) vs best total-set H2 (dashed).
+    pa <- plot_recovery(
+      get_ap(pred_all, "estimation"), get_ap(conv_all, "estimation"),
+      ylab, paste0(
+        "A. ", estimation_model,
+        " (solid) vs best total-set H2 (dashed)"
+      ),
+      overlay = get_ap(pred_all, "bestH2_total"), ylim = ylim_r
+    )
+    # Panel B: the same curves faceted by intensity bin.
+    curve_lab <- setNames(
+      c("solid", "dashed"),
+      c(estimation_model, "best total-set H2")
+    )
+    pb_dat <- bind_rows(
+      get_ap(pred_all, "estimation") %>%
+        mutate(curve = estimation_model),
+      get_ap(pred_all, "bestH2_total") %>%
+        mutate(curve = "best total-set H2")
+    ) %>%
+      mutate(bin = factor(dnbr_labels[match(dnbr_raw, dnbr_levels)],
+        levels = dnbr_labels
+      ))
+    ref_est <- get_ap(conv_all, "estimation")$ref_med[1]
+    pb <- ggplot(pb_dat, aes(timelag_raw, pred_med,
+      colour = factor(dnbr_raw),
+      fill = factor(dnbr_raw),
+      linetype = curve
+    )) +
+      geom_hline(
+        yintercept = ref_est, linetype = "dashed",
+        colour = "grey30"
+      ) +
+      geom_ribbon(aes(ymin = lwr, ymax = upr, alpha = curve),
+        colour = NA
+      ) +
+      geom_line(linewidth = 0.6) +
+      facet_wrap(~bin, nrow = 1) +
+      scale_linetype_manual(values = curve_lab, name = NULL) +
+      scale_alpha_manual(
+        values = setNames(
+          c(0.20, 0.07),
+          names(curve_lab)
+        ),
+        guide = "none"
+      ) +
+      scale_colour_manual(values = nbr_pal, guide = "none") +
+      scale_fill_manual(values = nbr_pal, guide = "none") +
+      coord_cartesian(xlim = c(0, 25), ylim = ylim_r) +
+      labs(
+        x = "Time since harvest (yr)", y = ylab,
+        title = "B. By intensity bin"
+      ) +
+      theme_val +
+      theme(legend.position = "bottom")
+    # Panel C: first crossing by approach and bin.
+    pc_dat <- rec_all %>%
+      filter(response == r) %>%
+      mutate(
+        bin = factor(bin, levels = dnbr_labels),
+        approach = factor(approach_labels[approach],
+          levels = unname(approach_labels)
+        )
+      )
+    dodge <- position_dodge(width = 0.6)
+    pc <- ggplot(pc_dat, aes(bin, cross1, colour = approach)) +
+      geom_errorbar(aes(ymin = conv_lwr, ymax = conv_upr),
+        width = 0.2, position = dodge, na.rm = TRUE
+      ) +
+      geom_point(position = dodge, size = 2, na.rm = TRUE) +
+      labs(
+        x = "RdNBR bin (%)", y = "First baseline crossing (yr)",
+        colour = NULL, title = "C. First crossing (95% CI)"
+      ) +
+      theme_val +
+      theme(legend.position = "bottom")
+    vf <- variant_freq %>% filter(response == r)
+    sub_txt <- sprintf(
+      "Full-data best total-set H2: %s | bootstrap: %s",
+      best_h2_full$model[best_h2_full$response == r],
+      paste0(vf$model, " ", round(100 * vf$freq), "%",
+        collapse = ", "
+      )
+    )
+    page <- (pa / pb / pc) +
+      patchwork::plot_layout(heights = c(1.2, 1, 1)) +
+      patchwork::plot_annotation(title = ylab, subtitle = sub_txt)
+    check_pages[[r]] <- page
+    m3e_save_fig(
+      page, "figures/check_bestH2",
+      paste0("recovery_check_", r),
+      paste0("Check plot (best total-set H2): ", r),
+      12, 13
+    )
+  }
+  check_pdf <- m3e_path(
+    "figures/check_bestH2", "recovery_check_all",
+    ".pdf"
+  )
+  grDevices::pdf(check_pdf, width = 12, height = 13)
+  for (pg in check_pages) print(pg)
+  grDevices::dev.off()
+  m3e_index <- bind_rows(m3e_index, tibble(
+    item = "Check plots, all responses (multipage PDF)",
+    file = check_pdf
+  ))
+}
+section_msg(14, "Estimation & sensitivity curves (m3e)", "DONE")
+
+# 15. Objective 3: RdNBR against CAS-FRI classes (m3e) ----
+section_msg(15, "Objective 3 comparison (m3e)", "START")
+# On harvest areas with a CAS-FRI disturbance-extent class (Boreal
+# and Foothills, as in casfri_rdnbr_calibration.R) plus all
+# reference locations, fit time only, time + RdNBR and time + CAS-FRI
+# class on identical rows. A feasibility report is always written.
+obj3 <- NULL
+if (run_m3e) {
+  obj3_inputs <- c(casfri_util, casfri_file, xy_file, regions_file)
+  obj3_error <- NULL
+  if (all(file.exists(obj3_inputs))) {
+    obj3 <- tryCatch(
+      {
+        source(casfri_util) # defines build_casfri_rdnbr_blocks()
+        e3 <- new.env()
+        load(casfri_file, envir = e3) # ss_xy_harvest_df
+        load(xy_file, envir = e3) # ss_xy
+        nat_regions <- sf::st_read(regions_file, quiet = TRUE) %>%
+          sf::st_transform(3400)
+        blocks <- build_casfri_rdnbr_blocks(
+          bd_cov_processed_scaled_filtered, e3$ss_xy_harvest_df,
+          e3$ss_xy, nat_regions, casfri_classes,
+          max_counts = 5, study_regions = casfri_regions, year_tol = 1
+        )
+        class_of <- blocks %>%
+          filter(!is.na(casfri_class)) %>%
+          transmute(HFI_chr = as.character(HFI_ID), casfri_class)
+        res <- purrr::map(seq_len(nrow(responses)), function(i) {
+          r <- responses$resp[i]
+          d_full <- prep_data_apriori(r, responses$positive[i])
+          d <- d_full %>%
+            mutate(HFI_chr = as.character(HFI_ID)) %>%
+            left_join(class_of, by = "HFI_chr") %>%
+            mutate(casfri_class = if_else(harvest == "n", "reference",
+              casfri_class
+            )) %>%
+            filter(!is.na(casfri_class)) %>%
+            mutate(casfri_class = factor(
+              casfri_class,
+              levels = c("reference", unname(casfri_classes))
+            )) %>%
+            droplevels()
+          fam <- get_family(r)
+          mk <- function(terms) {
+            as.formula(paste(r, "~", paste(
+              c(terms, group_vars$LC, group_vars$SP, base_terms),
+              collapse = " + "
+            )), env = globalenv())
+          }
+          forms <- list(
+            H1_LC_SP = mk(harvest_terms$H1),
+            H2_LC_SP = mk(harvest_terms$H2),
+            H2cat_LC_SP = mk(c(harvest_terms$H1, "casfri_class"))
+          )
+          null_fit <- fit_model(
+            as.formula(paste(r, "~ 1 + (1 | HFI_ID/survey_year)"),
+              env = globalenv()
+            ),
+            d, fam
+          )
+          fits <- lapply(forms, fit_model, data = d, family = fam)
+          tab <- purrr::imap_dfr(fits, function(f, nm) {
+            model_stats(f, null_fit$model) %>%
+              mutate(
+                model = nm, converged = f$converged,
+                warnings = f$warnings, .before = 1
+              )
+          }) %>%
+            mutate(response = r, .before = 1)
+          if (n_distinct(tab$n_obs[!is.na(tab$n_obs)]) != 1) {
+            stop(r, ": n_obs differs between the Objective 3 models")
+          }
+          tab <- rank_and_select(tab, flagged_ok = TRUE) %>%
+            select(
+              response, model, df, logLik, AICc, dAICc, weight,
+              R2m, R2c, converged, n_obs, warnings
+            )
+          counts <- d %>%
+            group_by(casfri_class) %>%
+            summarise(
+              rows = n(), harvest_areas = n_distinct(HFI_ID),
+              .groups = "drop"
+            ) %>%
+            mutate(response = r, .before = 1)
+          list(
+            tab = tab, counts = counts, n_full = nrow(d_full),
+            n_sub = nrow(d)
+          )
+        })
+        list(
+          blocks = blocks,
+          tab = bind_rows(purrr::map(res, "tab")),
+          counts = bind_rows(purrr::map(res, "counts")),
+          sizes = tibble(
+            response = responses$resp,
+            n_full = purrr::map_int(res, "n_full"),
+            n_sub = purrr::map_int(res, "n_sub")
+          )
+        )
+      },
+      error = function(e) {
+        obj3_error <<- conditionMessage(e)
+        NULL
+      }
+    )
+  } else {
+    obj3_error <- paste(
+      "missing inputs:",
+      paste(obj3_inputs[!file.exists(obj3_inputs)],
+        collapse = ", "
+      )
+    )
+  }
+
+  if (!is.null(obj3)) {
+    m3e_write(obj3$tab, "tables", "obj3_nbr_vs_categorical",
+      "Objective 3: RdNBR vs CAS-FRI class",
+      md = TRUE
+    )
+    m3e_write(
+      obj3$counts, "tables", "obj3_class_counts",
+      "Objective 3: rows and harvest areas per class"
+    )
+  }
+
+  ## 15.1 Feasibility report ----
+  feas <- c(
+    "# Objective 3 feasibility: RdNBR vs CAS-FRI class", "",
+    sprintf("_Generated %s, run tag %s._", m3e_date, m3e_tag),
+    ""
+  )
+  if (is.null(obj3)) {
+    feas <- c(
+      feas, "**Class column found:** no", "",
+      paste0("**Reason:** ", obj3_error)
+    )
+  } else {
+    small <- obj3$counts %>%
+      filter(
+        casfri_class != "reference",
+        harvest_areas < min_class_areas
+      )
+    conv_bad <- obj3$tab %>% filter(!converged)
+    feas <- c(
+      feas,
+      paste0(
+        "**Class column found:** yes (`dist_ext_upper_1` in ",
+        "`ss_xy_harvest_df`, via ", casfri_util, ")"
+      ),
+      "",
+      sprintf(
+        paste0(
+          "**Harvest areas with a CAS-FRI class:** %d of ",
+          "%d in %s (year-matched within 1 yr: %d)."
+        ),
+        sum(!is.na(obj3$blocks$casfri_class)),
+        nrow(obj3$blocks),
+        paste(casfri_regions, collapse = " and "),
+        sum(obj3$blocks$year_match &
+          !is.na(obj3$blocks$casfri_class))
+      ),
+      "",
+      "**Subset size per response:**", "",
+      md_tab(obj3$sizes %>%
+        mutate(share = n_sub / n_full)),
+      "",
+      "**Rows and harvest areas per class:**", "",
+      md_tab(obj3$counts),
+      "",
+      sprintf(
+        "**Classes with fewer than %d harvest areas:** %s",
+        min_class_areas,
+        if (nrow(small)) {
+          paste(unique(paste(
+            small$response, small$casfri_class
+          )), collapse = "; ")
+        } else {
+          "none"
+        }
+      ),
+      "",
+      sprintf(
+        "**Convergence problems:** %s",
+        if (nrow(conv_bad)) {
+          paste(paste(
+            conv_bad$response, conv_bad$model
+          ), collapse = "; ")
+        } else {
+          "none"
+        }
+      )
+    )
+  }
+  feas_file <- m3e_path("tables", "obj3_feasibility", ".md")
+  writeLines(feas, feas_file)
+  m3e_index <- bind_rows(m3e_index, tibble(
+    item = "Objective 3 feasibility report", file = feas_file
+  ))
+}
+section_msg(15, "Objective 3 comparison (m3e)", "DONE")
+
+# 16. Manuscript-ready tables and figures (m3e) ----
+section_msg(16, "Manuscript tables & figures (m3e)", "START")
+# Candidate manuscript items in tables/manuscript_m3e/ (.csv + .md)
+# and figures/manuscript_m3e/ (.png + .pdf), with Table 2 predictor
+# names. Which items go in the main text is decided elsewhere.
+
+# Table 2 display names for model terms.
+pretty_term <- function(x) {
+  x %>%
+    gsub(
+      "poly\\(ss_dst_timelag_nbr, 2, raw = TRUE\\)1",
+      "ss_dst_timelag_nbr", .
+    ) %>%
+    gsub(
+      "poly\\(ss_dst_timelag_nbr, 2, raw = TRUE\\)2",
+      "ss_dst_timelag_nbr^2", .
+    ) %>%
+    gsub("dNBR_perc", "RΔNBR", .) %>%
+    gsub(":", " × ", .) %>%
+    gsub("^casfri_class", "CAS-FRI class ", .)
+}
+
+if (run_m3e) {
+  ms3e_tab <- "tables/manuscript_m3e"
+  ms3e_fig <- "figures/manuscript_m3e"
+  for (s in names(hyp_weights)) {
+    m3e_write(
+      hyp_weights[[s]] %>%
+        transmute(
+          Response = resp_lab(response), Hypothesis = hypothesis,
+          `Best model` = best_model, dAICc,
+          `Summed weight` = sum_weight, `R2m (best)` = R2m_best,
+          ER_intensity, `Selected in set` = selected_in_set
+        ),
+      ms3e_tab, paste0("hypothesis_weights_", s),
+      paste0("Hypothesis support, ", s, " set"),
+      md = TRUE
+    )
+  }
+  m3e_write(
+    intensity_effect %>%
+      transmute(
+        Response = resp_lab(response), beta, se,
+        `beta boot 95% CI` = sprintf(
+          "%.3f to %.3f", beta_boot_lwr,
+          beta_boot_upr
+        ),
+        `% change per 10 pts` = pct_per_10pt,
+        `% change boot 95% CI` = sprintf(
+          "%.1f to %.1f",
+          pct_per_10pt_boot_lwr,
+          pct_per_10pt_boot_upr
+        ),
+        R2m, R2c
+      ),
+    ms3e_tab, "estimation_model_summary",
+    paste0(estimation_model, ": RdNBR effect and R2"),
+    md = TRUE
+  )
+  rec_cells <- rec_all %>%
+    mutate(
+      first = fmt_ci(cross1, conv_lwr, conv_upr),
+      second = fmt_ci(cross2, conv2_lwr, conv2_upr),
+      Response = factor(resp_lab(response),
+        levels = unname(y_labels)
+      )
+    )
+  m3e_write(
+    rec_cells %>%
+      filter(approach == "estimation") %>%
+      select(Response, bin, first, second) %>%
+      tidyr::pivot_longer(c(first, second),
+        names_to = "Crossing",
+        values_to = "years"
+      ) %>%
+      tidyr::pivot_wider(names_from = bin, values_from = years) %>%
+      arrange(Response, Crossing) %>%
+      select(Response, Crossing, any_of(dnbr_labels)),
+    ms3e_tab, "recovery_years_main",
+    paste0("Recovery years by RdNBR bin, ", estimation_model),
+    md = TRUE
+  )
+  m3e_write(
+    rec_cells %>%
+      mutate(approach = factor(approach,
+        levels = names(approach_labels)
+      )) %>%
+      arrange(Response, approach, dnbr_raw) %>%
+      transmute(Response,
+        Approach = approach_labels[approach],
+        `RdNBR bin` = bin, `First crossing` = first,
+        `Second crossing` = second
+      ),
+    ms3e_tab, "recovery_years_all_models",
+    "Recovery years from all estimation approaches",
+    md = TRUE
+  )
+  m3e_write(
+    mediation %>%
+      transmute(
+        Response = resp_lab(response), beta_total,
+        beta_mediated, attenuation_full, attenuation_med,
+        attenuation_lwr, attenuation_upr, dAICc_add_VS,
+        dR2m_add_VS
+      ),
+    ms3e_tab, "mediation_VS",
+    "Attenuation of the RdNBR effect when VS is added",
+    md = TRUE
+  )
+  m3e_write(
+    selection_m3e %>%
+      arrange(
+        factor(response, levels = responses$resp), set,
+        is.na(AICc), AICc
+      ) %>%
+      transmute(
+        Response = resp_lab(response), Set = set,
+        Model = model, Hypothesis = hypothesis,
+        `Covariate groups` = habitat, df, AICc,
+        `dAICc (all 25)` = dAICc, Weight = weight, R2m, R2c,
+        Convergence = conv_verdict, Selected = selected
+      ),
+    ms3e_tab, "candidate_sets_all",
+    "All candidates, labelled total or mediated",
+    md = TRUE
+  )
+  m3e_write(
+    coef_est %>%
+      transmute(
+        Response = resp_lab(response), Model = model,
+        Term = pretty_term(term), estimate, se, p_value,
+        wald_lwr, wald_upr, boot_lwr, boot_upr
+      ),
+    ms3e_tab, "coefficients_estimation",
+    paste0(
+      "Coefficients of ", estimation_model, " and ",
+      alt_estimation_model
+    ),
+    md = TRUE
+  )
+  if (!is.null(obj3)) {
+    m3e_write(
+      obj3$tab %>%
+        transmute(
+          Response = resp_lab(response), Model = model, df,
+          AICc, dAICc, Weight = weight, R2m, R2c,
+          Converged = converged, n = n_obs
+        ),
+      ms3e_tab, "obj3_comparison",
+      "Objective 3: RdNBR vs CAS-FRI class",
+      md = TRUE
+    )
+  }
+
+  ## 16.1 Multipanel recovery figures ----
+  panel_groups <- list(
+    taxonomic = c("richness", "shan"),
+    functional = c("FRic", "FEve", "FDiv", "FDis")
+  )
+  panel_height <- c(taxonomic = 4, functional = 8)
+  fig_sets <- list(
+    recovery_curves = est_figs,
+    recovery_curves_H3 = h3_figs
+  )
+  for (fs in names(fig_sets)) {
+    for (grp in names(panel_groups)) {
+      figs <- purrr::compact(fig_sets[[fs]][panel_groups[[grp]]])
+      g <- patchwork::wrap_plots(figs, ncol = 2) +
+        patchwork::plot_layout(guides = "collect") +
+        patchwork::plot_annotation(tag_levels = "a") &
+        theme(legend.position = "right")
+      stem <- if (fs == "recovery_curves") {
+        paste0("recovery_curves_", grp)
+      } else {
+        paste0("recovery_curves_", grp, "_H3")
+      }
+      m3e_save_fig(g, ms3e_fig, stem,
+        paste0("Multipanel recovery figure: ", stem),
+        10, panel_height[[grp]],
+        pdf = TRUE
+      )
+    }
+  }
+}
+section_msg(16, "Manuscript tables & figures (m3e)", "DONE")
+
+# 17. Review packet (m3e) ----
+section_msg(17, "Review packet (m3e)", "START")
+# Key numbers from Sections 12-16 in one markdown file, with links
+# to every m3e output. Numbers only, without interpretation.
+if (run_m3e) {
+  packet_file <- m3e_path("tables", "review_packet", ".md")
+  # Links are relative to the packet, which sits in tables/.
+  rel_link <- function(f) sub(paste0("^", out_dir, "/"), "../", f)
+  hw_side <- full_join(
+    hyp_weights$total %>%
+      select(response, hypothesis,
+        total_best = best_model,
+        total_dAICc = dAICc, total_weight = sum_weight
+      ),
+    hyp_weights$mediated %>%
+      select(response, hypothesis,
+        mediated_best = best_model,
+        mediated_dAICc = dAICc, mediated_weight = sum_weight
+      ),
+    by = c("response", "hypothesis")
+  ) %>%
+    arrange(factor(response, levels = responses$resp), hypothesis)
+  er_side <- full_join(
+    hyp_weights$total %>% distinct(response,
+      ER_total = ER_intensity,
+      selected_total = selected_in_set
+    ),
+    hyp_weights$mediated %>%
+      distinct(response,
+        ER_mediated = ER_intensity,
+        selected_mediated = selected_in_set
+      ),
+    by = "response"
+  )
+  verdict_counts <- conv_check %>%
+    distinct(response, model, verdict) %>%
+    count(verdict)
+  still_flagged <- conv_check %>%
+    filter(verdict == "failed") %>%
+    distinct(response, model)
+  files_ok <- file.exists(m3e_index$file)
+  packet <- c(
+    "# Review packet (m3e)", "",
+    sprintf(
+      paste0(
+        "_Generated %s by apriori_models_pipeline.R; ",
+        "bootstrap run id %s; estimation model %s; ",
+        "alternative %s._"
+      ),
+      m3e_date, boot_run_id, estimation_model,
+      alt_estimation_model
+    ),
+    "",
+    "## 1. Convergence", "",
+    md_tab(verdict_counts), "",
+    sprintf(
+      "Models still flagged (excluded from weights): %s",
+      if (nrow(still_flagged)) {
+        paste(paste(
+          still_flagged$response, still_flagged$model
+        ), collapse = "; ")
+      } else {
+        "none"
+      }
+    ),
+    "",
+    "## 2. Hypothesis support (total vs mediated set)", "",
+    md_tab(hw_side), "",
+    md_tab(er_side), "",
+    "## 3. Intensity effect", "",
+    md_tab(intensity_effect %>%
+      select(
+        response, beta, beta_boot_lwr, beta_boot_upr,
+        pct_per_10pt, pct_per_10pt_boot_lwr,
+        pct_per_10pt_boot_upr
+      )),
+    "",
+    "## 4. Mediation by vegetation structure", "",
+    md_tab(mediation %>%
+      select(
+        response, attenuation_full, attenuation_med,
+        attenuation_lwr, attenuation_upr, dAICc_add_VS,
+        dR2m_add_VS
+      )),
+    "",
+    "## 5. Recovery years by approach", "",
+    md_tab(compare_rec %>%
+      select(
+        response, bin, approach, first_crossing,
+        diff_vs_estimation, flag
+      )),
+    "",
+    "## 6. Objective 3", "",
+    feas[-(1:2)], "",
+    if (!is.null(obj3)) {
+      md_tab(obj3$tab %>% select(-warnings))
+    } else {
+      "_(comparison not fitted)_"
+    },
+    "",
+    "## 7. Links", "",
+    paste0(
+      "- [", m3e_index$item, "](", rel_link(m3e_index$file), ")",
+      ifelse(files_ok, "", " **(missing)**")
+    )
+  )
+  writeLines(packet, packet_file)
+  cat("  wrote", packet_file, "\n")
+  cat("  linked files missing:", sum(!files_ok), "\n")
+}
+section_msg(17, "Review packet (m3e)", "DONE")
+
+# 18. Session info ----
+section_msg(18, "Session info", "START")
 print(sessionInfo())
-section_msg(12, "Session info", "DONE")
+section_msg(18, "Session info", "DONE")
 sink()
 
 # End of script ----
