@@ -540,3 +540,4 @@ if (is.null(f)) {
 \renewcommand{\thefigure}{\arabic{figure}}
 
 \pagebreak
+

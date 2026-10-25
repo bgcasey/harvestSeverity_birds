@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.7.23)  25 OCT 2026 06:19
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.7.23)  25 OCT 2026 08:06
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -274,6 +274,8 @@ Package graphics Info: Driver file: pdftex.def on input line 106.
 \pandoc@box=\box62
 \cslhangindent=\skip63
 \csllabelwidth=\skip64
+   defining Unicode char U+2212 (decimal 8722)
+   defining Unicode char U+2248 (decimal 8776)
 (c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lineno/lineno.sty
 Package: lineno 2025/01/29 line numbers on paragraphs v5.4
 \linenopenalty=\count298
@@ -391,7 +393,7 @@ Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 28
 )
 \Hy@SectionHShift=\skip65
 )
-Package hyperref Info: Option `colorlinks' set `true' on input line 109.
+Package hyperref Info: Option `colorlinks' set `true' on input line 117.
 (c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/multirow/multirow.sty
 Package: multirow 2024/11/12 v2.9 Span multiple rows of a table
 \multirow@colwidth=\skip66
@@ -653,8 +655,8 @@ File: bkm-pdftex.def 2023-12-10 v1.31 bookmark driver for pdfTeX and luaTeX (HO)
 )) (c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/xurl/xurl.sty
 Package: xurl 2022/01/09 v 0.10 modify URL breaks
 )
-Package hyperref Info: Option `colorlinks' set `true' on input line 137.
-LaTeX Font Info:    Trying to load font information for T1+lmr on input line 143.
+Package hyperref Info: Option `colorlinks' set `true' on input line 145.
+LaTeX Font Info:    Trying to load font information for T1+lmr on input line 151.
 (c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lm/t1lmr.fd
 File: t1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 ) (c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
@@ -664,24 +666,24 @@ File: l3backend-pdftex.def 2024-05-08 L3 backend support: PDF output (pdfTeX)
 ) (./harvestSeverity_manuscript.aux)
 \openout1 = `harvestSeverity_manuscript.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 143.
-LaTeX Font Info:    ... okay on input line 143.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 143.
-LaTeX Font Info:    ... okay on input line 143.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 143.
-LaTeX Font Info:    ... okay on input line 143.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 143.
-LaTeX Font Info:    ... okay on input line 143.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 143.
-LaTeX Font Info:    ... okay on input line 143.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 143.
-LaTeX Font Info:    ... okay on input line 143.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 143.
-LaTeX Font Info:    ... okay on input line 143.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 143.
-LaTeX Font Info:    ... okay on input line 143.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 143.
-LaTeX Font Info:    ... okay on input line 143.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 151.
+LaTeX Font Info:    ... okay on input line 151.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 151.
+LaTeX Font Info:    ... okay on input line 151.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 151.
+LaTeX Font Info:    ... okay on input line 151.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 151.
+LaTeX Font Info:    ... okay on input line 151.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 151.
+LaTeX Font Info:    ... okay on input line 151.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 151.
+LaTeX Font Info:    ... okay on input line 151.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 151.
+LaTeX Font Info:    ... okay on input line 151.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 151.
+LaTeX Font Info:    ... okay on input line 151.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 151.
+LaTeX Font Info:    ... okay on input line 151.
 (c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 485.
@@ -722,49 +724,49 @@ File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Live
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-Package hyperref Info: Link coloring ON on input line 143.
+Package hyperref Info: Link coloring ON on input line 151.
 Package caption Info: Begin \AtBeginDocument code.
 Package caption Info: End \AtBeginDocument code.
-LaTeX Font Info:    Trying to load font information for T1+lmss on input line 145.
+LaTeX Font Info:    Trying to load font information for T1+lmss on input line 153.
 (c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lm/t1lmss.fd
 File: t1lmss.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 145.
+LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 153.
 (c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lm/ot1lmr.fd
 File: ot1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OML+lmm on input line 145.
+LaTeX Font Info:    Trying to load font information for OML+lmm on input line 153.
 (c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lm/omllmm.fd
 File: omllmm.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 145.
+LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 153.
 (c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lm/omslmsy.fd
 File: omslmsy.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
-LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 145.
+LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 153.
 (c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lm/omxlmex.fd
 File: omxlmex.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <14.4> on input line 145.
+(Font)              <14.4> on input line 153.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 145.
+(Font)              <10> on input line 153.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 145.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 145.
+(Font)              <7> on input line 153.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 153.
 (c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 145.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 153.
 (c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 145.
+LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 153.
 (c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/tex/latex/lm/ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 145.
+(Font)              <5> on input line 153.
 
 
 [1
@@ -775,11 +777,11 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 
 [3]
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <12> on input line 164.
+(Font)              <12> on input line 172.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <8> on input line 164.
+(Font)              <8> on input line 172.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <6> on input line 164.
+(Font)              <6> on input line 172.
 
 
 [4{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}]
@@ -788,7 +790,7 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 <../3_output/maps/study_area_map_2026-10-02.png, id=155, 542.025pt x 638.1441pt>
 File: ../3_output/maps/study_area_map_2026-10-02.png Graphic file (type png)
 <use ../3_output/maps/study_area_map_2026-10-02.png>
-Package pdftex.def Info: ../3_output/maps/study_area_map_2026-10-02.png  used on input line 181.
+Package pdftex.def Info: ../3_output/maps/study_area_map_2026-10-02.png  used on input line 189.
 (pdftex.def)             Requested size: 469.75502pt x 553.07762pt.
 
 
@@ -798,14 +800,14 @@ Package pdftex.def Info: ../3_output/maps/study_area_map_2026-10-02.png  used on
 
 [8]
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10.95> on input line 196.
+(Font)              <10.95> on input line 204.
 
 
 [9]
 
 [10{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc}]
 
-LaTeX Warning: Citation `ref-jarronDifferentiationAlternateHarvesting2016' on page 11 undefined on input line 263.
+LaTeX Warning: Citation `ref-jarronDifferentiationAlternateHarvesting2016' on page 11 undefined on input line 271.
 
 
 
@@ -813,34 +815,34 @@ LaTeX Warning: Citation `ref-jarronDifferentiationAlternateHarvesting2016' on pa
 <figures_tables_images/harvest-nbr/NBR_workflow.pdf, id=269, 580.4411pt x 541.56367pt>
 File: figures_tables_images/harvest-nbr/NBR_workflow.pdf Graphic file (type pdf)
 <use figures_tables_images/harvest-nbr/NBR_workflow.pdf>
-Package pdftex.def Info: figures_tables_images/harvest-nbr/NBR_workflow.pdf  used on input line 270.
+Package pdftex.def Info: figures_tables_images/harvest-nbr/NBR_workflow.pdf  used on input line 278.
 (pdftex.def)             Requested size: 469.75502pt x 438.29231pt.
 
 
 [12]
-Overfull \hbox (33.4886pt too wide) in alignment at lines 283--288
+Overfull \hbox (33.4886pt too wide) in alignment at lines 291--296
  [] [] [] [] 
  []
 
 
-Overfull \hbox (33.4886pt too wide) in alignment at lines 288--293
+Overfull \hbox (33.4886pt too wide) in alignment at lines 296--301
  [] [] [] [] 
  []
 
 
-Overfull \hbox (33.4886pt too wide) in alignment at lines 293--295
+Overfull \hbox (33.4886pt too wide) in alignment at lines 301--303
  [] [] [] [] 
  []
 
 
-Overfull \hbox (33.4886pt too wide) in alignment at lines 295--297
+Overfull \hbox (33.4886pt too wide) in alignment at lines 303--305
  [] [] [] [] 
  []
 
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <9> on input line 298.
+(Font)              <9> on input line 306.
 
-Overfull \hbox (33.4886pt too wide) in alignment at lines 297--310
+Overfull \hbox (33.4886pt too wide) in alignment at lines 305--318
  [] [] [] [] 
  []
 
@@ -853,32 +855,32 @@ Overfull \hbox (33.4886pt too wide) in alignment at lines 297--310
 [16]
 
 [17]
-Overfull \hbox (5.34744pt too wide) in paragraph at lines 367--368
+Overfull \hbox (5.34744pt too wide) in paragraph at lines 375--376
 []\T1/lmr/m/n/12 w(H1)  
  []
 
 
-Overfull \hbox (5.34744pt too wide) in paragraph at lines 369--370
+Overfull \hbox (5.34744pt too wide) in paragraph at lines 377--378
 []\T1/lmr/m/n/12 w(H2)  
  []
 
 
-Overfull \hbox (5.34744pt too wide) in paragraph at lines 371--372
+Overfull \hbox (5.34744pt too wide) in paragraph at lines 379--380
 []\T1/lmr/m/n/12 w(H3)  
  []
 
 
-Overfull \hbox (5.34744pt too wide) in paragraph at lines 383--384
+Overfull \hbox (5.34744pt too wide) in paragraph at lines 391--392
 []\T1/lmr/m/n/12 w(H1)  
  []
 
 
-Overfull \hbox (5.34744pt too wide) in paragraph at lines 385--386
+Overfull \hbox (5.34744pt too wide) in paragraph at lines 393--394
 []\T1/lmr/m/n/12 w(H2)  
  []
 
 
-Overfull \hbox (5.34744pt too wide) in paragraph at lines 387--388
+Overfull \hbox (5.34744pt too wide) in paragraph at lines 395--396
 []\T1/lmr/m/n/12 w(H3)  
  []
 
@@ -892,12 +894,12 @@ Overfull \hbox (5.34744pt too wide) in paragraph at lines 387--388
 <../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24.pdf, id=441, 722.7pt x 289.08pt>
 File: ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24.pdf Graphic file (type pdf)
 <use ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24.pdf>
-Package pdftex.def Info: ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24.pdf  used on input line 511.
+Package pdftex.def Info: ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24.pdf  used on input line 519.
 (pdftex.def)             Requested size: 469.75502pt x 187.90417pt.
 <../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24.pdf, id=442, 722.7pt x 578.16pt>
 File: ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24.pdf Graphic file (type pdf)
 <use ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24.pdf>
-Package pdftex.def Info: ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24.pdf  used on input line 515.
+Package pdftex.def Info: ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24.pdf  used on input line 523.
 (pdftex.def)             Requested size: 469.75502pt x 375.80836pt.
 
 
@@ -940,27 +942,27 @@ Package pdftex.def Info: ../3_output/cjfm_revisions/figures/manuscript_m3f/recov
 [40]
 
 [41] [42] [43] [44]
-Overfull \hbox (40.76662pt too wide) in alignment at lines 1074--1079
+Overfull \hbox (40.76662pt too wide) in alignment at lines 1082--1087
  [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (40.76662pt too wide) in alignment at lines 1079--1084
+Overfull \hbox (40.76662pt too wide) in alignment at lines 1087--1092
  [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (40.76662pt too wide) in alignment at lines 1084--1086
+Overfull \hbox (40.76662pt too wide) in alignment at lines 1092--1094
  [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (40.76662pt too wide) in alignment at lines 1086--1088
+Overfull \hbox (40.76662pt too wide) in alignment at lines 1094--1096
  [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (40.76662pt too wide) in alignment at lines 1088--1232
+Overfull \hbox (40.76662pt too wide) in alignment at lines 1096--1240
  [] [] [] [] [] [] 
  []
 
@@ -970,31 +972,31 @@ Overfull \hbox (40.76662pt too wide) in alignment at lines 1088--1232
 pdfTeX warning (ext4): destination with the same identifier (name{table.3}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.1232 \end{longtable}
+l.1240 \end{longtable}
                        [46] [47]
 
 [48]
-Overfull \hbox (89.29507pt too wide) in alignment at lines 1258--1263
+Overfull \hbox (89.29507pt too wide) in alignment at lines 1266--1271
  [] [] [] [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (89.29507pt too wide) in alignment at lines 1263--1268
+Overfull \hbox (89.29507pt too wide) in alignment at lines 1271--1276
  [] [] [] [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (89.29507pt too wide) in alignment at lines 1268--1270
+Overfull \hbox (89.29507pt too wide) in alignment at lines 1276--1278
  [] [] [] [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (89.29507pt too wide) in alignment at lines 1270--1272
+Overfull \hbox (89.29507pt too wide) in alignment at lines 1278--1280
  [] [] [] [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (89.29507pt too wide) in alignment at lines 1272--1301
+Overfull \hbox (89.29507pt too wide) in alignment at lines 1280--1309
  [] [] [] [] [] [] [] [] [] 
  []
 
@@ -1002,33 +1004,33 @@ Overfull \hbox (89.29507pt too wide) in alignment at lines 1272--1301
 pdfTeX warning (ext4): destination with the same identifier (name{table.5}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.1301 \end{longtable}
+l.1309 \end{longtable}
                       
 
 LaTeX Warning: `!h' float specifier changed to `!ht'.
 
 
-Overfull \hbox (62.32387pt too wide) in alignment at lines 1341--1346
+Overfull \hbox (62.32387pt too wide) in alignment at lines 1349--1354
  [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (62.32387pt too wide) in alignment at lines 1346--1351
+Overfull \hbox (62.32387pt too wide) in alignment at lines 1354--1359
  [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (62.32387pt too wide) in alignment at lines 1351--1353
+Overfull \hbox (62.32387pt too wide) in alignment at lines 1359--1361
  [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (62.32387pt too wide) in alignment at lines 1353--1355
+Overfull \hbox (62.32387pt too wide) in alignment at lines 1361--1363
  [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (62.32387pt too wide) in alignment at lines 1355--1485
+Overfull \hbox (62.32387pt too wide) in alignment at lines 1363--1493
  [] [] [] [] [] [] 
  []
 
@@ -1038,12 +1040,12 @@ Overfull \hbox (62.32387pt too wide) in alignment at lines 1355--1485
 pdfTeX warning (ext4): destination with the same identifier (name{table.7}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.1485 \end{longtable}
+l.1493 \end{longtable}
                        [50] [51] [52]
 <../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_all_H3_LC_VS_SP_m3f_2026-10-24.pdf, id=763, 722.7pt x 794.97pt>
 File: ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_all_H3_LC_VS_SP_m3f_2026-10-24.pdf Graphic file (type pdf)
 <use ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_all_H3_LC_VS_SP_m3f_2026-10-24.pdf>
-Package pdftex.def Info: ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_all_H3_LC_VS_SP_m3f_2026-10-24.pdf  used on input line 1495.
+Package pdftex.def Info: ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_all_H3_LC_VS_SP_m3f_2026-10-24.pdf  used on input line 1503.
 (pdftex.def)             Requested size: 469.75502pt x 516.73651pt.
 
 
@@ -1051,7 +1053,7 @@ Package pdftex.def Info: ../3_output/cjfm_revisions/figures/manuscript_m3f/recov
 <../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_all_total_H2_LC_SP_m3f_2026-10-24.pdf, id=772, 722.7pt x 794.97pt>
 File: ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_all_total_H2_LC_SP_m3f_2026-10-24.pdf Graphic file (type pdf)
 <use ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_all_total_H2_LC_SP_m3f_2026-10-24.pdf>
-Package pdftex.def Info: ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_all_total_H2_LC_SP_m3f_2026-10-24.pdf  used on input line 1499.
+Package pdftex.def Info: ../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_all_total_H2_LC_SP_m3f_2026-10-24.pdf  used on input line 1507.
 (pdftex.def)             Requested size: 469.75502pt x 516.73651pt.
 
 
@@ -1067,10 +1069,10 @@ LaTeX Warning: There were undefined references.
 
  ) 
 Here is how much of TeX's memory you used:
- 25524 strings out of 475172
- 488802 string characters out of 5763658
- 1001133 words of memory out of 5000000
- 47886 multiletter control sequences out of 15000+600000
+ 25526 strings out of 475172
+ 488814 string characters out of 5763658
+ 1001151 words of memory out of 5000000
+ 47888 multiletter control sequences out of 15000+600000
  653587 words of font info for 105 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  99i,13n,101p,2540b,839s stack positions out of 10000i,1000n,20000p,200000b,200000s

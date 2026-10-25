@@ -1,3 +1,11 @@
+% Map Unicode characters pasted into manuscript.md that pdflatex
+% does not know: minus sign (U+2212) and almost-equal (U+2248).
+% Guarded because the command exists only under pdflatex; xelatex
+% (used for the track-changes PDFs) handles Unicode natively.
+\ifdefined\DeclareUnicodeCharacter
+  \DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+  \DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\fi
 \usepackage{booktabs}
 \usepackage{lineno}
 \linenumbers
