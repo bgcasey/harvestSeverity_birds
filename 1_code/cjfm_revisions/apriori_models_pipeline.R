@@ -55,6 +55,17 @@
 #   - Section 18: figures/manuscript_m3e/
 #     recovery_curves_{taxonomic,functional,all}_<curve_model>_
 #     m3e_<m3e_date> (.png and .pdf)
+#   - Section 19 (m3f), all tagged _m3f_<m3f_date>:
+#     - tables/: hypothesis_weights_full, interaction_check
+#       (.csv + .md), bootstrap_failure_rates,
+#       hypothesis_freq_unconditional, recovery_years_all,
+#       coefficients_all, intensity_effect_with_without_VS,
+#       cv_estimation
+#     - tables/manuscript_m3f/: manuscript tables (.csv + .md) and
+#       manuscript_outputs_index_m3f_<m3f_date>.md
+#     - figures/manuscript_m3f/: recovery_curves_{taxonomic,
+#       functional,all}_<curve_model>[_overlay], _all_H3_*,
+#       _all_total_* (.png and .pdf)
 #   - m3e also reads (read only) the CAS-FRI inputs of
 #     1_code/r_scripts/casfri_rdnbr_calibration.R and sources its
 #     function file 1_code/r_scripts/utils/casfri_rdnbr_blocks.R.
@@ -102,6 +113,15 @@
 #     response (`curve_model`, default H2_LC_VS_SP; Option 8 in
 #     exploration_since_m3e.md). `Rscript <script> curvefig` builds
 #     only this figure.
+#   - Section 19 (m3f) writes the manuscript outputs for the fixed
+#     curve model: hypothesis weights over all 25 models, the
+#     interaction check, recovery years from the curve model and
+#     three sensitivity approaches (its H3 form, H2_LC_SP without
+#     VS, and unconditional selection over all 25 models),
+#     coefficients, the intensity effect with and without VS,
+#     grouped CV of the curve model, and the supplementary tables.
+#     All are summarized from saved outputs; only the CV refits.
+#     `Rscript <script> m3f` runs only this section.
 #   - m3e assumptions: allFit agreement uses relative differences
 #     with a 0.01 denominator floor; bootstrap failure means a fit
 #     error, with convergence warnings reported separately; the
@@ -117,7 +137,7 @@
 
 # Helper: section banner ----
 # Print section start and end timestamps (as in 6_validation.R).
-n_sections <- 19L
+n_sections <- 20L
 section_msg <- function(n, title, phase = c("START", "DONE")) {
   phase <- match.arg(phase)
   cat(sprintf(
@@ -362,12 +382,33 @@ min_class_areas <- 10 # flag classes with fewer harvest areas
 run_curve_fig <- TRUE
 curve_model <- "H2_LC_VS_SP"
 
+## 2.7 Fixed curve-model outputs (m3f) ----
+# Manuscript outputs for `curve_model` (Section 19), summarized from
+# saved outputs. Outputs carry the m3f tag and never overwrite m3 or
+# m3e outputs.
+run_m3f <- TRUE
+run_cv_m3f <- TRUE # FALSE loads the saved m3f CV instead
+m3f_tag <- "m3f"
+# Date stamp of the m3f outputs, fixed so reruns overwrite them.
+m3f_date <- as.Date("2026-10-24")
+# Curve model and its sensitivity models, by approach name.
+m3f_models <- c(
+  main = curve_model,
+  H3 = sub("^H2", "H3", curve_model),
+  noVS = "H2_LC_SP"
+)
+# ER_intensity thresholds for the support labels: ER > e (a
+# difference of 2 AICc units) is support, ER >= 1 weak support.
+er_supported <- exp(1)
+er_weak <- 1
+
 # `Rscript <script> tables` rebuilds summaries, figures and tables
 # from saved outputs without refitting the bootstrap, CV or the
 # regression check.
 if ("tables" %in% commandArgs(trailingOnly = TRUE)) {
   run_boot_sel <- FALSE
   run_cv <- FALSE
+  run_cv_m3f <- FALSE
   run_regression_check <- FALSE
 }
 # `Rscript <script> m3e` runs only the extension (Sections 12-17)
@@ -378,6 +419,7 @@ if ("m3e" %in% commandArgs(trailingOnly = TRUE)) {
   run_boot_sel <- FALSE
   run_cv <- FALSE
   write_m3 <- FALSE
+  run_m3f <- FALSE
 }
 # `Rscript <script> curvefig` builds only the Section 18 figure from
 # saved outputs, writing nothing else.
@@ -388,6 +430,18 @@ if ("curvefig" %in% commandArgs(trailingOnly = TRUE)) {
   run_cv <- FALSE
   write_m3 <- FALSE
   run_m3e <- FALSE
+  run_m3f <- FALSE
+}
+# `Rscript <script> m3f` runs only Section 19 from saved m3 and m3e
+# outputs, writing nothing with the m3 or m3e tags.
+if ("m3f" %in% commandArgs(trailingOnly = TRUE)) {
+  run_selection <- FALSE
+  run_regression_check <- FALSE
+  run_boot_sel <- FALSE
+  run_cv <- FALSE
+  write_m3 <- FALSE
+  run_m3e <- FALSE
+  run_curve_fig <- FALSE
 }
 
 # Published m2 objects (read only) for the regression check.
@@ -2495,10 +2549,11 @@ section_msg(12, "Convergence check (m3e)", "START")
 # log-likelihood; otherwise the model is refitted with nAGQ = 0 and
 # maxfun = 2e5, and excluded from weights if that also fails. optimx
 # and dfoptim are not installed, so allFit uses five optimizers.
-m3e_path <- function(sub, stem, ext) {
+# `tag` and `date` default to m3e; Section 19 passes the m3f ones.
+m3e_path <- function(sub, stem, ext, tag = m3e_tag, date = m3e_date) {
   file.path(
     out_dir, sub,
-    paste0(stem, "_", m3e_tag, "_", m3e_date, ext)
+    paste0(stem, "_", tag, "_", date, ext)
   )
 }
 m3e_index <- tibble(item = character(), file = character())
@@ -2510,19 +2565,21 @@ m3e_index <- tibble(item = character(), file = character())
 #' @param stem character. File stem.
 #' @param item character. Description for the index.
 #' @param md logical. Also write a markdown copy.
+#' @param tag,date File-name tag and date stamp (m3e by default).
 #' @return The .csv path, invisibly.
 #'
 #' @example
 #' m3e_write(head(mtcars), "tables", "demo", "Demo", md = TRUE)
-m3e_write <- function(df, sub, stem, item, md = FALSE) {
+m3e_write <- function(df, sub, stem, item, md = FALSE,
+                      tag = m3e_tag, date = m3e_date) {
   dir.create(file.path(out_dir, sub),
     showWarnings = FALSE,
     recursive = TRUE
   )
-  files <- m3e_path(sub, stem, ".csv")
+  files <- m3e_path(sub, stem, ".csv", tag, date)
   write.csv(df, files, row.names = FALSE)
   if (md) {
-    md_file <- m3e_path(sub, stem, ".md")
+    md_file <- m3e_path(sub, stem, ".md", tag, date)
     writeLines(c(paste0("**", item, "**"), "", md_tab(df)), md_file)
     files <- c(files, md_file)
   }
@@ -2541,20 +2598,22 @@ m3e_write <- function(df, sub, stem, item, md = FALSE) {
 #' @param item character. Description for the index.
 #' @param width,height numeric. Size in inches.
 #' @param pdf logical. Also write a .pdf copy.
+#' @param tag,date File-name tag and date stamp (m3e by default).
 #' @return The .png path, invisibly.
 #'
 #' @example
 #' m3e_save_fig(g, "figures", "demo", "Demo", 7, 4)
 m3e_save_fig <- function(g, sub, stem, item, width, height,
-                         pdf = FALSE) {
+                         pdf = FALSE, tag = m3e_tag,
+                         date = m3e_date) {
   dir.create(file.path(out_dir, sub),
     showWarnings = FALSE,
     recursive = TRUE
   )
-  files <- m3e_path(sub, stem, ".png")
+  files <- m3e_path(sub, stem, ".png", tag, date)
   ggsave(files, g, width = width, height = height, dpi = 300)
   if (pdf) {
-    pdf_file <- m3e_path(sub, stem, ".pdf")
+    pdf_file <- m3e_path(sub, stem, ".pdf", tag, date)
     ggsave(pdf_file, g, width = width, height = height)
     files <- c(files, pdf_file)
   }
@@ -3968,10 +4027,599 @@ if (run_curve_fig) {
 }
 section_msg(18, "Fixed-model recovery figure", "DONE")
 
-# 19. Session info ----
-section_msg(19, "Session info", "START")
+# 19. Fixed curve-model outputs (m3f) ----
+section_msg(19, "Fixed curve-model outputs (m3f)", "START")
+# Manuscript outputs for the fixed curve model (`curve_model`) used
+# in the revised manuscript: hypothesis weights over all 25 models,
+# the interaction check, recovery years from the curve model and
+# three sensitivity approaches, coefficients, the intensity effect
+# with and without VS, grouped CV of the curve model, and the
+# supplementary tables and figures. Inputs are the m3e selection
+# table (convergence verdicts applied), the saved m3 bootstrap
+# chunks and candidate fits, and the m3e Objective 3 and
+# convergence tables; only the CV refits models.
+
+#' Write an m3f table (m3e_write() with the m3f tag and date)
+#'
+#' @param df data.frame. Table to write.
+#' @param sub character. Subfolder of `out_dir`.
+#' @param stem character. File stem.
+#' @param item character. Description for the index.
+#' @param md logical. Also write a markdown copy.
+#' @return The .csv path, invisibly.
+#'
+#' @example
+#' m3f_write(head(mtcars), "tables", "demo", "Demo")
+m3f_write <- function(df, sub, stem, item, md = FALSE) {
+  m3e_write(df, sub, stem, item,
+    md = md, tag = m3f_tag,
+    date = m3f_date
+  )
+}
+
+#' Save an m3f figure (m3e_save_fig() with the m3f tag and date)
+#'
+#' @param g ggplot or patchwork object.
+#' @param sub character. Subfolder of `out_dir`.
+#' @param stem character. File stem.
+#' @param item character. Description for the index.
+#' @param width,height numeric. Size in inches.
+#' @param pdf logical. Also write a .pdf copy.
+#' @return The .png path, invisibly.
+#'
+#' @example
+#' m3f_save_fig(g, "figures", "demo", "Demo", 7, 4)
+m3f_save_fig <- function(g, sub, stem, item, width, height,
+                         pdf = FALSE) {
+  m3e_save_fig(g, sub, stem, item, width, height,
+    pdf = pdf,
+    tag = m3f_tag, date = m3f_date
+  )
+}
+
+#' Summarise the m3f bootstrap quantities for one response
+#'
+#' Builds curves and recovery years for each model in `m3f_models`
+#' (fixed in every replicate) and for the unconditional selection
+#' (the selection rule re-applied to all 25 candidates in each
+#' replicate), with bootstrap coefficient intervals, failure rates
+#' and the hypothesis frequency of the unconditional selection.
+#'
+#' @param resp character. Response name.
+#' @return list of tibbles: fail, pred, conv, rec_years, coef_ci,
+#'   hyp_freq.
+#'
+#' @example
+#' boot_m3f("FDiv")
+boot_m3f <- function(resp) {
+  files <- chunk_files_for(resp)
+  if (!length(files)) {
+    stop(
+      "No bootstrap chunks for ", resp, " (run id ",
+      boot_run_id, ")"
+    )
+  }
+  chunks <- lapply(files, readRDS)
+  pick <- function(x) bind_rows(lapply(chunks, `[[`, x))
+  stats <- pick("stats")
+  coefs <- pick("coefs")
+  pred <- pick("pred")
+  conv <- pick("conv")
+  rm(chunks)
+  miss <- setdiff(m3f_models, unique(pred$model))
+  if (length(miss)) {
+    stop(resp, ": chunks lack models ", paste(miss, collapse = ", "))
+  }
+
+  fail <- stats %>%
+    filter(model %in% m3f_models) %>%
+    group_by(model) %>%
+    summarise(
+      n_reps = n(),
+      fit_error_rate = mean(is.na(AICc)),
+      conv_warning_rate = mean(!converged & !is.na(AICc)),
+      .groups = "drop"
+    ) %>%
+    mutate(response = resp, .before = 1)
+
+  # Unconditional: the selection rule over all 25 candidates, with
+  # the original bootstrap's eligibility rule (include_flagged).
+  uncond_sel <- purrr::map_dfr(split(stats, stats$rep), function(s) {
+    rank_and_select(s, flagged_ok = include_flagged) %>%
+      filter(selected) %>%
+      select(rep, model, hypothesis)
+  })
+  reps <- sort(unique(stats$rep))
+  selections <- c(
+    purrr::map(m3f_models, function(m) tibble(rep = reps, model = m)),
+    list(unconditional = select(uncond_sel, rep, model))
+  )
+  curves <- purrr::imap(selections, function(sel, nm) {
+    list(
+      pred = pred %>%
+        semi_join(sel, by = c("rep", "model")) %>%
+        group_by(timelag_raw, dnbr_raw) %>%
+        summarise_pred() %>%
+        mutate(response = resp, approach = nm),
+      conv = conv %>%
+        semi_join(sel, by = c("rep", "model")) %>%
+        group_by(dnbr_raw) %>%
+        summarise_conv() %>%
+        mutate(response = resp, approach = nm)
+    )
+  })
+  # Crossings of the median curve with the median baseline, with
+  # replicate-based intervals (as in Section 14).
+  rec_years <- purrr::map_dfr(curves, function(cu) {
+    ref <- tibble(response = resp, ref_med = cu$conv$ref_med[1])
+    curve_crossings(cu$pred, ref) %>%
+      left_join(cu$conv, by = c("response", "dnbr_raw"))
+  }) %>%
+    mutate(bin = dnbr_labels[match(dnbr_raw, dnbr_levels)])
+  q <- function(x, p) unname(quantile(x, p, na.rm = TRUE))
+
+  list(
+    fail = fail,
+    pred = bind_rows(purrr::map(curves, "pred")),
+    conv = bind_rows(purrr::map(curves, "conv")),
+    rec_years = rec_years,
+    coef_ci = coefs %>%
+      filter(model %in% m3f_models) %>%
+      group_by(model, term) %>%
+      summarise(
+        boot_med = median(estimate, na.rm = TRUE),
+        boot_lwr = q(estimate, 0.025),
+        boot_upr = q(estimate, 0.975), .groups = "drop"
+      ) %>%
+      mutate(response = resp, .before = 1),
+    hyp_freq = uncond_sel %>%
+      count(hypothesis) %>%
+      mutate(response = resp, freq = n / sum(n), .before = 1)
+  )
+}
+
+if (run_m3f) {
+  ms3f_tab <- "tables/manuscript_m3f"
+  ms3f_fig <- "figures/manuscript_m3f"
+  m3f_approach_labels <- c(
+    main = paste0(m3f_models[["main"]], " (estimation)"),
+    H3 = m3f_models[["H3"]],
+    noVS = paste0(m3f_models[["noVS"]], " (no VS)"),
+    unconditional = "unconditional (all 25)"
+  )
+
+  ## 19.1 Inputs ----
+  # The m3e selection table carries the convergence verdicts; read
+  # it from disk when Section 12 did not run in this session.
+  if (!exists("selection_m3e")) {
+    selection_m3e <- read.csv(latest_output(
+      "tables", "^selection_all_m3e_.*\\.csv$"
+    ))
+  }
+  conv_check_m3e <- read.csv(latest_output(
+    "tables", "^convergence_check_m3e_.*\\.csv$"
+  ))
+  obj3_m3e <- read.csv(latest_output(
+    "tables", "^obj3_nbr_vs_categorical_m3e_.*\\.csv$"
+  ))
+  stopifnot(all(m3f_models %in% selection_m3e$model))
+
+  ## 19.2 Hypothesis weights ----
+  # Full set: all 25 models; total set: the 13 without VS
+  # (sensitivity). ER_intensity is (w_H2 + w_H3) / w_H1.
+  support_label <- function(er) {
+    case_when(
+      er > er_supported ~ "supported",
+      er >= er_weak ~ "weak",
+      TRUE ~ "not supported"
+    )
+  }
+  hyp_full <- summarise_hypotheses(
+    mutate(selection_m3e, set = "full"), "full"
+  ) %>%
+    left_join(
+      selection_m3e %>%
+        filter(selected) %>%
+        select(response, selected_in_set = model),
+      by = "response"
+    ) %>%
+    mutate(set = "full", .after = response) %>%
+    mutate(support = support_label(ER_intensity))
+  hyp_total <- summarise_hypotheses(selection_m3e, "total") %>%
+    left_join(select_in_set(selection_m3e, "total"),
+      by = "response"
+    ) %>%
+    mutate(set = "total", .after = response) %>%
+    mutate(support = support_label(ER_intensity))
+  for (h in list(hyp_full, hyp_total)) {
+    w_sum <- h %>%
+      group_by(response) %>%
+      summarise(w = sum(sum_weight), .groups = "drop")
+    stopifnot(all(abs(w_sum$w - 1) < 1e-8))
+  }
+  m3f_write(hyp_full, "tables", "hypothesis_weights_full",
+    "Hypothesis weights, all 25 models",
+    md = TRUE
+  )
+  print(hyp_full %>% distinct(response, ER_intensity, support))
+
+  ## 19.3 Interaction check ----
+  # H3 against H2 with the same covariate groups; the interaction is
+  # supported where H3 is at least `daicc_threshold` AICc better.
+  interaction_check <- selection_m3e %>%
+    filter(hypothesis %in% c("H2", "H3"), eligible) %>%
+    select(response, hypothesis, habitat, AICc, dAICc) %>%
+    tidyr::pivot_wider(
+      names_from = hypothesis,
+      values_from = c(AICc, dAICc)
+    ) %>%
+    mutate(
+      H3_gain = AICc_H2 - AICc_H3,
+      H3_supported = H3_gain >= daicc_threshold,
+      curve_groups = habitat == sub("^H2_", "", curve_model)
+    ) %>%
+    arrange(factor(response, levels = responses$resp), habitat)
+  m3f_write(interaction_check, "tables", "interaction_check",
+    "Interaction check: AICc of H2 minus H3, same covariate groups",
+    md = TRUE
+  )
+  print(interaction_check %>% filter(H3_supported | curve_groups))
+
+  ## 19.4 Bootstrap summaries ----
+  m3f_boot <- purrr::map(setNames(nm = responses$resp), boot_m3f)
+  boot_tab_f <- function(k) bind_rows(purrr::map(m3f_boot, k))
+  fail_f <- boot_tab_f("fail")
+  if (any(fail_f$fit_error_rate > max_boot_fail)) {
+    stop("Bootstrap fit-error rate above ", max_boot_fail)
+  }
+  m3f_write(fail_f, "tables", "bootstrap_failure_rates",
+    "Bootstrap fit errors and convergence warnings, m3f models"
+  )
+  m3f_write(boot_tab_f("hyp_freq"), "tables",
+    "hypothesis_freq_unconditional",
+    "Hypothesis selected per replicate, all 25 models"
+  )
+  rec_f <- boot_tab_f("rec_years")
+  m3f_write(
+    rec_f %>%
+      select(
+        response, approach, bin, dnbr_raw, cross1, conv_med,
+        conv_lwr, conv_upr, prop_no_recovery, cross2, conv2_med,
+        conv2_lwr, conv2_upr, prop_second, ref_med, ref_lwr,
+        ref_upr, n_reps
+      ),
+    "tables", "recovery_years_all",
+    "Recovery years, curve model and sensitivity approaches"
+  )
+
+  ## 19.5 Coefficients ----
+  # Wald estimates from the saved full-data fits, with bootstrap
+  # intervals from the same replicates as the curves.
+  coef_f <- purrr::map_dfr(responses$resp, function(r) {
+    fits <- load_cand_fits(r)$fits
+    purrr::map_dfr(m3f_models, function(m) {
+      x <- summary(fits[[m]]$model)$coefficients
+      tibble(
+        response = r, model = m, term = rownames(x),
+        estimate = x[, 1], se = x[, 2], statistic = x[, 3],
+        p_value = x[, 4]
+      )
+    })
+  }) %>%
+    mutate(
+      wald_lwr = estimate - 1.96 * se,
+      wald_upr = estimate + 1.96 * se
+    ) %>%
+    left_join(boot_tab_f("coef_ci"),
+      by = c("response", "model", "term")
+    )
+  m3f_write(coef_f, "tables", "coefficients_all",
+    "Coefficients of the curve model and its sensitivity models"
+  )
+
+  ## 19.6 Intensity effect with and without VS ----
+  sc_n <- scale_attrs$dNBR_perc[["scale"]]
+  pct_step_f <- function(b) 100 * (exp(b * nbr_step / sc_n) - 1)
+  intensity_vs <- purrr::map_dfr(responses$resp, function(r) {
+    b <- function(m, col) {
+      coef_f[[col]][coef_f$response == r & coef_f$model == m &
+        coef_f$term == "dNBR_perc"]
+    }
+    s <- function(m, col) {
+      selection_m3e[[col]][selection_m3e$response == r &
+        selection_m3e$model == m]
+    }
+    mw <- m3f_models[["main"]]
+    mo <- m3f_models[["noVS"]]
+    tibble(
+      response = r,
+      beta_with_VS = b(mw, "estimate"), se_with_VS = b(mw, "se"),
+      boot_lwr_with_VS = b(mw, "boot_lwr"),
+      boot_upr_with_VS = b(mw, "boot_upr"),
+      beta_without_VS = b(mo, "estimate"),
+      se_without_VS = b(mo, "se"),
+      boot_lwr_without_VS = b(mo, "boot_lwr"),
+      boot_upr_without_VS = b(mo, "boot_upr"),
+      pct_per_10pt_with_VS = pct_step_f(beta_with_VS),
+      pct_per_10pt_without_VS = pct_step_f(beta_without_VS),
+      dAICc_add_VS = s(mw, "AICc") - s(mo, "AICc"),
+      dR2m_add_VS = s(mw, "R2m") - s(mo, "R2m")
+    )
+  })
+  m3f_write(intensity_vs, "tables",
+    "intensity_effect_with_without_VS",
+    "RdNBR coefficient with and without VS (log link)"
+  )
+
+  ## 19.7 Grouped CV of the curve model ----
+  # Same folds and seeds as Section 10 (boot_seed + response index).
+  if (run_cv_m3f) {
+    cv_est <- purrr::map_dfr(seq_len(nrow(responses)), function(i) {
+      r <- responses$resp[i]
+      f <- build_candidates(r) %>%
+        filter(model == curve_model) %>%
+        pull(formula)
+      set.seed(boot_seed + i)
+      cv_metrics(cv_block(r, responses$positive[i], f[[1]])) %>%
+        mutate(response = r, model = curve_model, .before = 1)
+    })
+    m3f_write(cv_est, "tables", "cv_estimation",
+      paste0("Grouped CV of ", curve_model)
+    )
+  } else {
+    cv_est <- read.csv(latest_output(
+      "tables", "^cv_estimation_m3f_.*\\.csv$"
+    ))
+  }
+  print(cv_est)
+
+  ## 19.8 Manuscript tables ----
+  pretty_hyp <- function(h) {
+    h %>%
+      transmute(
+        Response = resp_lab(response), Hypothesis = hypothesis,
+        `Best model` = best_model, dAICc,
+        `Summed weight` = sum_weight, `R2m (best)` = R2m_best,
+        ER_intensity, Support = support,
+        `Selected in set` = selected_in_set
+      )
+  }
+  m3f_write(pretty_hyp(hyp_full), ms3f_tab,
+    "hypothesis_weights_full",
+    "Hypothesis support, all 25 models (main text)",
+    md = TRUE
+  )
+  m3f_write(pretty_hyp(hyp_total), ms3f_tab,
+    "hypothesis_weights_total",
+    "Hypothesis support without VS (Table S5)",
+    md = TRUE
+  )
+  rec_cells_f <- rec_f %>%
+    mutate(
+      first = fmt_ci(cross1, conv_lwr, conv_upr),
+      second = fmt_ci(cross2, conv2_lwr, conv2_upr),
+      no_cross = sprintf("%.0f", 100 * prop_no_recovery),
+      Response = factor(resp_lab(response),
+        levels = unname(y_labels)
+      )
+    )
+  m3f_write(
+    rec_cells_f %>%
+      filter(approach == "main") %>%
+      select(Response, bin, first, second, no_cross) %>%
+      tidyr::pivot_longer(c(first, second, no_cross),
+        names_to = "Crossing", values_to = "years"
+      ) %>%
+      mutate(Crossing = recode(Crossing,
+        no_cross = "no first crossing (% reps)"
+      )) %>%
+      tidyr::pivot_wider(names_from = bin, values_from = years) %>%
+      arrange(Response, Crossing) %>%
+      select(Response, Crossing, any_of(dnbr_labels)),
+    ms3f_tab, "recovery_years_main",
+    paste0("Recovery years by RdNBR class, ", curve_model),
+    md = TRUE
+  )
+  m3f_write(
+    rec_cells_f %>%
+      mutate(approach = factor(approach,
+        levels = names(m3f_approach_labels)
+      )) %>%
+      arrange(Response, approach, dnbr_raw) %>%
+      transmute(Response,
+        Approach = unname(
+          m3f_approach_labels[as.character(approach)]
+        ),
+        `RdNBR class` = bin, `First crossing` = first,
+        `Second crossing` = second,
+        `No first crossing (%)` = no_cross
+      ),
+    ms3f_tab, "recovery_years_sensitivity",
+    "Recovery years, curve model and sensitivity approaches (S3)",
+    md = TRUE
+  )
+  m3f_write(
+    coef_f %>%
+      filter(model %in% m3f_models[c("main", "H3")]) %>%
+      transmute(
+        Response = resp_lab(response), Model = model,
+        Term = pretty_term(term), estimate, se, p_value,
+        wald_lwr, wald_upr, boot_lwr, boot_upr
+      ),
+    ms3f_tab, "coefficients_estimation",
+    paste0(
+      "Coefficients of ", m3f_models[["main"]], " and ",
+      m3f_models[["H3"]], " (S2)"
+    ),
+    md = TRUE
+  )
+  m3f_write(
+    intensity_vs %>%
+      transmute(
+        Response = resp_lab(response),
+        `b with VS (SE)` = sprintf(
+          "%.3f (%.3f)", beta_with_VS,
+          se_with_VS
+        ),
+        `Boot 95% CI with VS` = sprintf(
+          "%.3f to %.3f",
+          boot_lwr_with_VS, boot_upr_with_VS
+        ),
+        `b without VS (SE)` = sprintf(
+          "%.3f (%.3f)",
+          beta_without_VS, se_without_VS
+        ),
+        `Boot 95% CI without VS` = sprintf(
+          "%.3f to %.3f",
+          boot_lwr_without_VS, boot_upr_without_VS
+        ),
+        `% per 10 pts with VS` = pct_per_10pt_with_VS,
+        `% per 10 pts without VS` = pct_per_10pt_without_VS,
+        `dAICc adding VS` = dAICc_add_VS,
+        `dR2m adding VS` = dR2m_add_VS
+      ),
+    ms3f_tab, "intensity_effect_with_without_VS",
+    "RdNBR coefficient with and without VS (S4)",
+    md = TRUE
+  )
+  m3f_write(
+    selection_m3e %>%
+      arrange(
+        factor(response, levels = responses$resp),
+        is.na(AICc), AICc
+      ) %>%
+      transmute(
+        Response = resp_lab(response), Set = set,
+        Model = model, Hypothesis = hypothesis,
+        `Covariate groups` = habitat, df, AICc,
+        `dAICc (all 25)` = dAICc, Weight = weight, R2m, R2c,
+        Convergence = conv_verdict, Selected = selected
+      ),
+    ms3f_tab, "candidate_sets_all",
+    "All 25 candidates per response (S1)",
+    md = TRUE
+  )
+  m3f_write(
+    obj3_m3e %>%
+      transmute(
+        Response = resp_lab(response), Model = model, df,
+        AICc, dAICc, Weight = weight, R2m, R2c,
+        Converged = converged, n = n_obs
+      ),
+    ms3f_tab, "obj3_comparison",
+    "Objective 3: RdNBR vs CAS-FRI class (S6; from m3e)",
+    md = TRUE
+  )
+  m3f_write(
+    conv_check_m3e %>%
+      transmute(
+        Response = resp_lab(response), Model = model,
+        Optimizer = optimizer, logLik,
+        `Max rel. diff. fixef` = max_rel_diff_fixef,
+        Verdict = verdict
+      ),
+    ms3f_tab, "convergence_check",
+    "Convergence check of flagged fits (S7; from m3e)",
+    md = TRUE
+  )
+  m3f_write(
+    cv_est %>%
+      transmute(
+        Response = resp_lab(response), n,
+        Spearman = spearman, RMSE = rmse, R2 = r2_oos
+      ),
+    ms3f_tab, "cv_estimation",
+    paste0("Grouped CV of ", curve_model, " (main text)"),
+    md = TRUE
+  )
+
+  ## 19.9 Recovery figures ----
+  # Curve model alone and with the unconditional curves dashed (the
+  # overlay is a decision left to the writing plan), plus the H3 and
+  # no-VS sensitivity curves for the supplement.
+  pred_f <- boot_tab_f("pred")
+  conv_f <- boot_tab_f("conv")
+  get_ap_f <- function(tab, r, a) {
+    filter(tab, response == r, approach == a)
+  }
+  fig_sets_f <- list(plain = list(), overlay = list(), H3 = list(),
+                     noVS = list())
+  for (r in responses$resp) {
+    ylab <- y_labels[[r]]
+    main_p <- get_ap_f(pred_f, r, "main")
+    main_c <- get_ap_f(conv_f, r, "main")
+    fig_sets_f$plain[[r]] <- plot_recovery(main_p, main_c, ylab)
+    fig_sets_f$overlay[[r]] <- plot_recovery(main_p, main_c, ylab,
+      overlay = get_ap_f(pred_f, r, "unconditional")
+    )
+    fig_sets_f$H3[[r]] <- plot_recovery(
+      get_ap_f(pred_f, r, "H3"), get_ap_f(conv_f, r, "H3"), ylab
+    )
+    fig_sets_f$noVS[[r]] <- plot_recovery(
+      get_ap_f(pred_f, r, "noVS"), get_ap_f(conv_f, r, "noVS"), ylab
+    )
+  }
+  fig_stems_f <- c(
+    plain = curve_model,
+    overlay = paste0(curve_model, "_overlay"),
+    H3 = m3f_models[["H3"]],
+    noVS = paste0("total_", m3f_models[["noVS"]])
+  )
+  groups_f <- list(
+    taxonomic = list(resp = c("richness", "shan"), height = 4),
+    functional = list(resp = c("FRic", "FEve", "FDiv", "FDis"),
+                      height = 8),
+    all = list(resp = responses$resp, height = 11)
+  )
+  for (fs in names(fig_sets_f)) {
+    # Sensitivity curves are drawn for all six responses only.
+    grps <- if (fs %in% c("plain", "overlay")) {
+      names(groups_f)
+    } else {
+      "all"
+    }
+    for (grp in grps) {
+      figs <- fig_sets_f[[fs]][groups_f[[grp]]$resp]
+      figs[-1] <- lapply(figs[-1], function(g) {
+        g + theme(legend.position = "none")
+      })
+      g <- patchwork::wrap_plots(figs, ncol = 2) +
+        patchwork::plot_layout(guides = "collect") +
+        patchwork::plot_annotation(tag_levels = "a")
+      stem <- paste0("recovery_curves_", grp, "_", fig_stems_f[[fs]])
+      m3f_save_fig(g, ms3f_fig, stem,
+        paste0("Recovery curves: ", stem),
+        10, groups_f[[grp]]$height,
+        pdf = TRUE
+      )
+    }
+  }
+
+  ## 19.10 Output index ----
+  m3f_files <- m3e_index %>% filter(grepl("_m3f_", file))
+  index_file <- m3e_path(ms3f_tab, "manuscript_outputs_index", ".md",
+    tag = m3f_tag, date = m3f_date
+  )
+  writeLines(c(
+    paste0("# m3f outputs (", m3f_date, ")"), "",
+    paste0(
+      "Curve model: ", curve_model, "; sensitivity models: ",
+      paste(m3f_models[-1], collapse = ", "),
+      ", and unconditional selection over all 25 models. ",
+      "Bootstrap run id ", boot_run_id, "."
+    ), "",
+    md_tab(m3f_files %>% mutate(
+      file = sub(paste0("^", out_dir, "/"), "", file)
+    ))
+  ), index_file)
+  cat("  m3f files written:", nrow(m3f_files), "\n")
+}
+section_msg(19, "Fixed curve-model outputs (m3f)", "DONE")
+
+# 20. Session info ----
+section_msg(20, "Session info", "START")
 print(sessionInfo())
-section_msg(19, "Session info", "DONE")
+section_msg(20, "Session info", "DONE")
 sink()
 
 # End of script ----
