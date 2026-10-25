@@ -2,15 +2,13 @@
 
 Canada's boreal region contains large intact forest spanning over 270 million hectares, providing critical breeding habitat and stopover sites for North American bird species that migrate to the tropics during winter months [@Blancher2005; @NaturalResourcesCanada2017]. Almost half of all bird species in North America rely on this region for food, shelter, and nesting sites [@wells2014boreal]. However, forestry and energy exploration have altered the composition, structure, and age distribution of boreal forests, altering bird communities and populations [@Brandt2013; @Venier2014]. Therefore, understanding the impact of forestry activities on bird communities is crucial for the conservation of migratory birds in boreal forests.
 
-However, forestry practices change bird habitat by altering the structure, composition, spatial pattern, and age distribution of forests [@kuuluvainenYoungOldForest2018a; @Hobson1999; @Venier2014; @Schieck2006]. These changes affect the availability of food, shelter, and nesting resources for birds and, given species-specific habitat preferences, can alter the composition of bird communities. The magnitude and duration of these effects may also vary among forest cover types. Coniferous, deciduous, and mixedwood stands support partly distinct bird communities and follow different post-harvest successional trajectories [citation needed], so similar harvest intensities may produce different community responses depending on pre-harvest forest composition. Therefore, understanding the impact of forestry activities on bird communities is crucial for the conservation of migratory birds in boreal forests.
-
 Where such human-driven changes reduce a forest's ecological function or capacity to provide ecosystem services, they constitute forest degradation, a global concern that has prompted international calls for improved measurement [@venierMeasuringRespondingForest2025]. However, whether a given harvest constitutes degradation is not straightforward; the concept is inherently subjective, and retention-based harvesting is intended to maintain ecological structure and functioning post-harvest [@Lindenmayer2012]. Consistent approaches for measuring and responding to forest degradation remain underdeveloped, particularly for managed forests where harvesting is a dominant pressure but is increasingly designed to limit its effects on forest function and biodiversity.
 
 Retention harvesting is one such practice, adopted increasingly by forestry companies to reduce the negative effects of forestry on biodiversity and emulate natural disturbance regimes [@FedrowitzKoricheva2014; @galettoVariableRetentionHarvesting2019]. Variable retention forestry is used to promote multifunctional landscapes by maintaining pre-harvest legacy structures, such as patches of live standing trees, dead woody debris, and understory vegetation, throughout the harvest cycle [@Franklin2000; @Lindenmayer2012]. Retention accelerates the recovery of harvest areas by increasing structural complexity relative to clear cuts, emulates natural disturbances like fire and insect outbreaks, and optimizes habitat for "keystone" or protected species [@galettoVariableRetentionHarvesting2019; @Lindermayer2002]. By maintaining legacy structures, retention can improve the continuity of ecological processes and organisms across forest generations by maintaining habitat for species with low dispersal and/or small home ranges, enhancing ecological connectivity via residual stepping stones, accelerating stand recolonization by late-successional species, moderating changes to microclimate, and maximizing niche availability through the maintenance of structural complexity [@Franklin2000; @FedrowitzKoricheva2014; @ChanMcleod2007; @BakerJordan2016; @TewsBrose2004].
 
 Research has shown that retention forestry can accelerate post-harvest ecological recovery [@FedrowitzKoricheva2014]. However, the nonlinear effects of the interaction between forest harvest intensity and recovery time on the functional attributes of bird communities remain unclear, and may differ among forest cover types, which follow different successional trajectories and support partly distinct bird communities [@Schieck2006]. Furthermore, the duration needed for post-harvest bird communities in different retention treatments to reach parity with those of undisturbed, mature forests is uncertain.
 
-Studies assessing the impacts of retention on bird communities often compare a small number of discrete retention levels, defined by broad categorical harvest intensity metrics based on basal area or percent canopy coverage (e.g., 1-25%, 26-50%, 51-75%, 75-95%, 96-100% disturbance) to compare the short-term (<15 years) effects of harvesting on taxonomic diversity or the abundance of specific indicator species [@gustafssonTreeRetentionConservation2010]. While categorical harvest intensity metrics can predict post-harvest bird communities [@odsenBorealSongbirdsVariable2018; @priceLongtermResponseForest2020], they bring limitations and reflect a broader scarcity of convsistent, repeatable indicator data for measuring forest change. They are often obtained from intensive fieldwork or from digital land cover maps that can be slow to update, require specialized knowledge to produce, may not capture the full range of harvest intensities present in the landscape, and are produced with non-standardized methods that reduce comparability across studies. Furthermore, common harvest intensity variables do not differentiate between possible retention treatments, including understory protection, structural retention, dispersed single-tree retention, and aggregated retention.
+Studies assessing the impacts of retention on bird communities often compare a small number of discrete retention levels, defined by broad categorical harvest intensity metrics based on basal area or percent canopy coverage (e.g., 1-25%, 26-50%, 51-75%, 75-95%, 96-100% disturbance) to assess the short-term (<15 years) effects of harvesting on taxonomic diversity or the abundance of specific indicator species [@gustafssonTreeRetentionConservation2010]. While categorical harvest intensity metrics can predict post-harvest bird communities [@odsenBorealSongbirdsVariable2018; @priceLongtermResponseForest2020], they bring limitations and reflect a broader scarcity of convsistent, repeatable indicator data for measuring forest change. They are often obtained from intensive fieldwork or from digital land cover maps that can be slow to update, require specialized knowledge to produce, may not capture the full range of harvest intensities present in the landscape, and are produced with non-standardized methods that reduce comparability across studies. Furthermore, common harvest intensity variables do not differentiate between possible retention treatments, including understory protection, structural retention, dispersed single-tree retention, and aggregated retention.
 
 Remote sensing can provide detailed, up-to-date information on the magnitude and recovery of harvests, offering a promising alternative to categorical harvest intensity metrics, without intensive field-based vegetation surveys. Continuous measures of disturbance magnitude from remote sensing may reveal subtler relationships between forestry practices and bird communities. The Landsat program has collected a continuous 50-year archive of global land surface imagery, making it well suited for monitoring long-term vegetation change over broad spatial extents [@cohenLandsatsRoleEcological2004; @kennedyRemoteSensingChange2009]. A growing body of image processing and change detection methods, along with the public availability of the full Landsat archive, are providing new ways to analyze optical time series data [@zhuChangeDetectionUsing2017a]. For example, algorithms such as Landsat-based detection of Trends in Disturbance and Recovery (LandTrendr) [@Kennedy2018], Breaks For Additive Seasonal and Trend (BFAST) [@verbesseltDetectingTrendSeasonal2010], and the Continuous Change Detection and Classification (CCDC) [@zhuContinuousChangeDetection2014] can produce spectral recovery and disturbance metrics using Google Earth Engine.
 
@@ -22,7 +20,7 @@ For measuring harvest intensity, NBR offers several advantages over other indice
 
 Here, we used continuous NBR measures of harvest intensity to explore the impacts of retention forestry on bird communities and estimate the time for communities to reach parity with mature forest reference areas. Importantly, choice of community response variables can influence whether a harvest is considered "recovered". Taxonomic diversity metrics (e.g. richness and the Shannon diversity index) are common response variables in forestry. Alternatively, functional diversity (i.e. the diversity of species niches), quantifies the distribution of traits within a community and is more directly connected with underlying ecological phenomenon [@petchey2006functional; @gagicFunctionalIdentityDiversity2015]. By prioritizing the "types" of species over species richness and abundance, trait-based measures of diversity can offer a more generalizable understanding of the mechanisms shaping post-harvest communities [@lelliBiodiversityResponseForest2018] and enable researchers to compare forestry treatments across broader spatial scales [@aubin2013can]. Given these advantages, functional diversity response variables have been used to study forest structure and productivity [@Bae2018], ecosystem processes [@gagicFunctionalIdentityDiversity2015], land cover change [@bregmanUsingAvianFunctional2016; @mouillotFunctionalApproachReveals2013], and forest management [@aubin2013can; @CurzonKern2020; @leaver2019response].
 
-In this study, we used bird point count data, acoustic monitoring tools, and a 25 year time series of Landsat NBR to examine effects of the interaction between forest harvest intensity and successional age on bird communities compared against mature forest reference areas. Our objectives were to (1) quantify the influence of variable retention on the functional and taxonomic diversity of birds along a successional gradient of 0-25 years, (2) evaluate the time required for bird communities to recover to mature forest reference conditions following different harvest treatments, and (3) assess the efficacy of NBR as a remotely sensed indicator of harvest intensity for predicting bird community responses relative to conventional categorical metrics.
+In this study, we used bird point count data, acoustic monitoring tools, and a 25 year time series of Landsat NBR to examine how forest harvest intensity and successional age influence bird communities compared against mature forest reference areas. Our objectives were to (1) quantify the influence of variable retention on the functional and taxonomic diversity of birds along a successional gradient of 0-25 years, (2) evaluate the time required for bird communities to recover to mature forest reference conditions following different harvest treatments, and (3) assess the efficacy of NBR as a continuous indicator of harvest intensity for predicting bird community responses. We evaluated three hypotheses: (H1) bird diversity changes with time since harvest alone; (H2) harvest intensity shifts diversity independently of time since harvest; and (H3) harvest intensity alters the recovery trajectory, so that the effect of time since harvest depends on harvest intensity.
 
 # Methods
 
@@ -39,11 +37,31 @@ We used two sources of data to identify harvest areas (individual mapped harvest
 
 ## Bird data
 
-Bird detection data came from databases managed by the Boreal Avian Modelling Project (BAM) [@BAM2018] and the University of Alberta's Bioacoustic Unit (<http://bioacoustic.abmi.ca/>). Because surveys were drawn from these existing databases, sampling effort reflects the distribution of available surveys rather than an allocation between Natural Regions (Table \@ref(tab:designTable)). We included point counts conducted from 1995 to 2021, during the breeding season (May 16 to July 7), between sunrise and 10:00 h. The final dataset comprised [9700] point counts at 1,604 survey locations associated with [627] harvest areas (Table \@ref(tab:designTable)). Point counts within harvest areas sampled bird communities 5 to 25 years after harvest; while those outside harvest areas were in unharvested mature forest reference areas 500–1000 m from harvest edges (Section \@ref(forest-harvest-data)). The distance between each point count and the nearest harvest edge was included as a model covariate (Section \@ref(model-covariates)).
+Bird detection data came from databases managed by the Boreal Avian Modelling Project (BAM) [@BAM2018] and the University of Alberta's Bioacoustic Unit (<http://bioacoustic.abmi.ca/>). Because surveys were drawn from these existing databases, sampling effort reflects the distribution of available surveys rather than an allocation between Natural Regions (Table \@ref(tab:designTable)). We included point counts conducted from 1995 to 2021, during the breeding season (May 16 to July 7), between sunrise and 10:00 h. The final dataset comprised 8,648 point counts at 1,664 survey locations associated with 627 harvest areas (Table \@ref(tab:designTable)). Point counts within harvest areas sampled bird communities 1 to 31 years after harvest, while those outside harvest areas were in unharvested mature forest reference areas 500–1000 m from harvest edges (Section \@ref(forest-harvest-data)). The distance between each point count and the nearest harvest edge was included as a model covariate (Section \@ref(model-covariates)).
 
-Point counts were conducted by human observers (1,069 locations) and autonomous recording units (535 locations; Figure \@ref(fig:[studyAreaLabel])). Surveys were conducted within sampling radii ranging from 50-150 m and lasted 1-10 minutes. Each location was surveyed 3-10 times approximately three days apart. To account for differences in sampling effort, we included the log~10~ of effort (number of survey days × point count duration) as an offset in bird-habitat models.
+Point counts were conducted by human observers (1,106 locations) and autonomous recording units (558 locations; Figure \@ref(fig:4studyArea)). Surveys were conducted within sampling radii ranging from 50-150 m and lasted 1-10 minutes. Each location was surveyed 1 to 5 times per year (median = 3), approximately three days apart. To account for differences in sampling effort, we included standardized sampling effort (number of survey days × point count duration) as a fixed covariate in all models.
 
-For each point count location, we computed site-level bird species richness, Shannon diversity, and functional diversity indices based on the diet, foraging, and nesting traits of species [@EltonTraits2021] (Table \@ref(tab:4responseDes)). We calculated functional divergence (FDiv), functional evenness (FEve), functional richness (FRic), and functional dispersion (FDis) using the *dbFD* function in the *FD* package in R [@laliberteDistancebasedFrameworkMeasuring2010; @masonFunctionalRichnessFunctional2005; @villegerNewMultidimensionalFunctional2008; @R-FD]. Shannon diversity was calculated using the *diversity* function in the *vegan* package in R [@R-vegan]. The functional indices could not be estimated at a small number of species-poor sites, which were excluded prior to modelling. Our analysis was limited to bird species with known breeding ranges in the Foothills and Boreal Forest Natural Regions of Alberta, Canada and that were observed at > 3 point count locations.
+```{r designTable}
+# Survey effort by Natural Region and RdNBR class, from
+# 1_code/r_scripts/study_design_table.R (modelling rows only).
+design_tab <- read.csv(
+  "../3_output/tables/study_design/T2b_design_by_region_rdnbr_bin.csv",
+  check.names = FALSE,
+  stringsAsFactors = FALSE,
+  fileEncoding = "UTF-8-BOM"
+)
+design_tab[is.na(design_tab)] <- ""
+kable(
+  design_tab, "latex", booktabs = TRUE, row.names = FALSE,
+  col.names = c("Natural Region", "Measure", "0–20", "20–40",
+                "40–60", "60–80", "80–100", "Reference", "Total"),
+  caption = "Harvest areas, survey locations, and station-years (one location surveyed in one year) in the modelling data, by Natural Region and R$\\Delta$NBR class (\\%). Reference surveys have no harvest area count."
+) %>%
+  kable_styling(latex_options = c("scale_down", "hold_position"),
+                font_size = 8)
+```
+
+For each point count location, we computed site-level bird species richness, Shannon diversity, and functional diversity indices based on the diet, foraging, and nesting traits of species [@EltonTraits2021] (Table \@ref(tab:4responseDes)). We calculated functional divergence (FDiv), functional evenness (FEve), functional richness (FRic), and functional dispersion (FDis) using the *dbFD* function in the *FD* package in R [@laliberteDistancebasedFrameworkMeasuring2010; @masonFunctionalRichnessFunctional2005; @villegerNewMultidimensionalFunctional2008; @R-FD]. Shannon diversity was calculated using the *diversity* function in the *vegan* package in R [@R-vegan]. The functional indices could not be estimated at a small number of species-poor sites, which were excluded prior to modelling, as were zero values in responses modelled with a Gamma distribution. Of 3,054 station-years, 2,941 were retained for Shannon diversity and functional dispersion, and 2,810 for functional richness, evenness, and divergence. Our analysis was limited to bird species with known breeding ranges in the Foothills and Boreal Forest Natural Regions of Alberta, Canada and that were observed at > 3 point count locations.
 
 \renewcommand{\arraystretch}{2}
 
@@ -60,15 +78,15 @@ For each point count location, we computed site-level bird species richness, Sha
 
 ## Model covariates
 
-Model covariates fell into five groups (Table 2): harvest intensity, time since harvest, land cover, vegetation structure, and survey context. Harvest intensity, measured as R$\Delta$NBR, an inverse proxy for the level of retention (see below), and time since harvest were the focal predictors, used to quantify the effects of variable retention along the successional gradient (Objective 1), estimate the time required for recovery to reference conditions (Objective 2), and evaluate NBR as an indicator of harvest intensity (Objective 3). Land cover and vegetation structure covariates were included to account for variation in habitat among harvest areas that could otherwise confound harvest effects. Given the shared avifauna of the two regions, we assumed that bird responses to harvesting were broadly similar between the Boreal and Foothills; Natural Region was therefore not used as a sampling stratum or model term, and regional differences in forest composition were represented through fractional land cover and vegetation structure covariates. Survey context covariates included the distance between each point count and the nearest harvest edge, to account for edge effects and the position of surveys relative to harvest boundaries, and latitude, to account for broad geographic variation across the study area.
+Model covariates fell into five groups (Table \@ref(tab:4covDes)): harvest intensity, time since harvest, land cover, vegetation structure, and survey context. Harvest intensity, measured as R$\Delta$NBR, an inverse proxy for the level of retention (see below), and time since harvest were the focal predictors, used to quantify the effects of variable retention along the successional gradient (Objective 1), estimate the time required for recovery to reference conditions (Objective 2), and evaluate NBR as an indicator of harvest intensity (Objective 3). Land cover and vegetation structure covariates were included to account for variation in habitat among harvest areas that could otherwise confound harvest effects. Vegetation structure is itself partly shaped by harvest intensity and time since harvest. Effects of harvest intensity in models that include it are therefore conditional on post-harvest structure, and we report models without vegetation structure as a sensitivity analysis (Section \@ref(analyses)). Given the shared avifauna of the two regions, we assumed that bird responses to harvesting were broadly similar between the Boreal and Foothills; Natural Region was therefore not used as a sampling stratum or model term, and regional differences in forest composition were represented through fractional land cover and vegetation structure covariates. Survey context covariates included the distance between each point count and the nearest harvest edge, to account for edge effects and the position of surveys relative to harvest boundaries, and latitude, to account for broad geographic variation across the study area.
 
-We represented harvest intensity using relative spectral change in NBR (R$\Delta$NBR), calculated using methods developed by Hird et al. [-@hirdSatelliteTimeSeries2021] (Figure \@ref(fig:4NBRworkflow)). First, we pre-processed polygons of selected harvest areas using the *sf* package in R [@R-sf]. We repaired errors in polygon geometries, dissolved "doughnut shaped" polygons, buffered polygons by -30 m to minimize the influence of harvest edges on NBR estimates, and simplified polygons using a tolerance of 5 m. Once processed, we uploaded the harvest polygons as a shapefile to Google Earth Engine [@gorelickGoogleEarthEngine2017]. Next, we generated 30 m summer (June-September) composite NBR rasters from 1984 to 2021 using images from the Landsat 5 Thematic Mapper (bands 4 and 7), Landsat 7 Enhanced Thematic Mapper (bands 4 and 7), and Landsat 8 Operational Land Imager (bands 5 and 7) via Google Earth Engine's JavaScript API [@geologicalsurveyLandsat47Surface2018]. Snow, cloud, and cloud shadow pixels were masked and removed using the CFMask algorithm [@fogaCloudDetectionAlgorithm2017]. Finally, we applied the LandTrendr algorithm to NBR composites to derive, for each harvest area, the mean NBR value for the five years pre-harvest (NBR~pre-disturbance~), the lowest post-harvest NBR value (NBR~post-disturbance~), NBR spectral change ($\Delta$NBR = NBR~pre-disturbance~ − NBR~post-disturbance~), and the year of harvest. From these, we calculated relative spectral change [@MillerThode2007]:
+We represented harvest intensity using relative spectral change in NBR (R$\Delta$NBR), calculated using methods developed by Hird et al. [-@hirdSatelliteTimeSeries2021] (Figure \@ref(fig:4NBRworkflow)). First, we pre-processed polygons of selected harvest areas using the *sf* package in R [@R-sf]. We repaired errors in polygon geometries, dissolved "doughnut shaped" polygons, buffered polygons by -30 m to minimize the influence of harvest edges on NBR estimates, and simplified polygons using a tolerance of 5 m. Once processed, we uploaded the harvest polygons as a shapefile to Google Earth Engine [@gorelickGoogleEarthEngine2017]. Next, we generated 30 m summer (June-September) composite NBR rasters from 1984 to 2021 using images from the Landsat 5 Thematic Mapper (bands 4 and 7), Landsat 7 Enhanced Thematic Mapper (bands 4 and 7), and Landsat 8 Operational Land Imager (bands 5 and 7) via Google Earth Engine's JavaScript API [@geologicalsurveyLandsat47Surface2018]. Snow, cloud, and cloud shadow pixels were masked and removed using the CFMask algorithm [@fogaCloudDetectionAlgorithm2017]. Finally, we applied the LandTrendr algorithm to NBR composites to derive, for each harvest area, the mean NBR value for the five years pre-harvest (NBR~pre-disturbance~), the lowest post-harvest NBR value (NBR~post-disturbance~), NBR spectral change ($\Delta$NBR = NBR~pre-disturbance~ $-$ NBR~post-disturbance~), and the year of harvest. From these, we calculated relative spectral change (R$\Delta$NBR):
 
-$$R\Delta {NBR}=\frac{NBR_{pre-disturbance} - NBR_{post-disturbance}} {\sqrt{|NBR_{pre-disturbance}/1000|}}$$
+$$R\Delta NBR = \frac{NBR_{pre-disturbance} - NBR_{post-disturbance}}{NBR_{pre-disturbance}}$$
 
-Unlike absolute spectral change ($\Delta$NBR), R$\Delta$NBR scales the magnitude of change by pre-disturbance NBR, allowing harvests in stands with different pre-harvest vegetation to be compared on a common scale [@MillerThode2007]. Harvests with greater retention remove less canopy vegetation and therefore produce smaller post-harvest declines in NBR. The magnitude of NBR change follows the gradient of canopy cover removed, being largest in clearcuts and smallest in partial cuts, with residual trees reducing the magnitude of change [@jarronDifferentiationAlternateHarvesting2016]. We therefore treated R$\Delta$NBR as a continuous, inverse proxy for the level of retention, with lower values indicating more retained structure. R$\Delta$NBR reflects the amount of vegetation removed but not the type or spatial arrangement of retention (e.g., dispersed versus aggregated retention; see Section 4.3).
+Unlike absolute spectral change ($\Delta$NBR), R$\Delta$NBR expresses the loss of NBR as a proportion of pre-disturbance NBR, allowing harvests in stands with different pre-harvest vegetation to be compared on a common scale. This proportional form differs from the relative differenced NBR of Miller and Thode [-@MillerThode2007], which divides $\Delta$NBR by the square root of pre-disturbance NBR. Harvests with greater retention remove less canopy vegetation and therefore produce smaller post-harvest declines in NBR. The magnitude of NBR change follows the gradient of canopy cover removed, being largest in clearcuts and smallest in partial cuts, with residual trees reducing the magnitude of change [@jarronDifferentiationAlternateHarvesting2016]. We therefore treated R$\Delta$NBR as a continuous, inverse proxy for the level of retention, with lower values indicating more retained structure. R$\Delta$NBR reflects the amount of vegetation removed but not the type or spatial arrangement of retention (e.g., dispersed versus aggregated retention; see Section \@ref(moving-forward)).
 
-We filtered harvest areas to ensure that NBR metrics were based on enough reliable pixels. Harvest areas were retained only if at least 20% of pixels within the buffered polygon were unmasked and the largest patch of contiguous unmasked pixels contained at least five 30 m pixels (≈0.45 ha). We also excluded harvest areas with an uncertain year of harvest, defined as a standard deviation of the pixel-level LandTrendr year of disturbance $\geq$ 1.5 years, and harvest areas with R$\Delta$NBR > 100%. Because the −30 m buffer removed polygons narrower than approximately 60 m, these filters also set an effective minimum harvest size.
+We filtered harvest areas to ensure that NBR metrics were based on enough reliable pixels. Harvest areas were retained only if at least 20% of pixels within the buffered polygon were unmasked and the largest patch of contiguous unmasked pixels contained at least five 30 m pixels ($\approx$ 0.45 ha). We also excluded harvest areas with an uncertain year of harvest, defined as a standard deviation of the pixel-level LandTrendr year of disturbance $\geq$ 1.5 years, and harvest areas with R$\Delta$NBR > 100%. Because the $-$30 m buffer removed polygons narrower than approximately 60 m, these filters also set an effective minimum harvest size.
 
 Time since harvest was calculated as the number of years between the LandTrendr-detected harvest year and the year of the point count survey.
 
@@ -104,132 +122,150 @@ In addition to spectral change metrics, we calculated the Euclidean distance bet
 
 ## Analyses
 
-We employed mixed-effects regression models to investigate the impact of NBR harvest intensity indices on bird community metrics over time using the *glmer* function in the *lme4* package [@batesFittingLinearMixedeffects2015]. We used a Poisson generalized linear mixed model with a log link to predict species richness. To predict Shannon diversity, functional divergence, functional evenness, functional richness, and functional dispersion, we employed Gamma generalized linear mixed models with a log link. As mentioned, $\log$(survey days * point count durations) was used as an offset to correct for differential sampling effort.
+We employed mixed-effects regression models to investigate the impact of NBR harvest intensity indices and time since harvest on bird community metrics using the *glmer* function in the *lme4* package [@batesFittingLinearMixedeffects2015]. We used a Poisson generalized linear mixed model with a log link to predict species richness. To predict Shannon diversity, functional divergence, functional evenness, functional richness, and functional dispersion, we employed Gamma generalized linear mixed models with a log link. Continuous covariates were standardized to a mean of 0 and a standard deviation of 1, and standardized sampling effort was included as a fixed covariate in every model.
 
-We followed the same modelling process for each response variable. First, we fit a global model that included all potential predictor variables as fixed effects, and nested random effects for harvest ID and survey year. Second, we assessed the linearity of predictor-response relationships by fitting separate models using linear, quadratic, and cubic terms. Third, we addressed multicollinearity by calculating pairwise Pearson correlation coefficients and VIF scores for all predictors, and iteratively removed highly correlated predictors from the global model. We kept only predictors with low correlation (*r* < 0.5 and VIF < 3). Fourth, we used the *dredge* function from the R package *MuMIn* to assess the performance of models containing combinations of the remaining predictors [@bartonMuMInMultimodelInference2020]; the five best-supported models for each response are reported in Table \@ref(tab:S1aic). For each model we calculated pseudo-R2 as an indicator of model fit [@nakagawaGeneralSimpleMethod2013]. The model with the lowest Akaike's Information Criterion (AIC) was selected as the top model [@burnhamModelSelectionMultimodel2002]. Where models had similar AIC values (differing by less than two) we chose the one with the highest pseudo-$R^2$. Finally, we calculated semi-partial $R^2$ values for predictor variables using the *r2beta* function from the *r2glmm* R package with standardized general variances. Full fixed-effect coefficients for each top model are reported in Table \@ref(tab:S2coef).
+We evaluated the three hypotheses using an a priori candidate model set, fitted identically for each response variable. Harvest terms defined each hypothesis: time since harvest as a quadratic term (H1); time since harvest plus a linear term for R$\Delta$NBR (H2); and their interaction (H3). Each was combined with every subset of three covariate groups (land cover, vegetation structure, and survey context; Table \@ref(tab:4covDes)), giving 24 models plus a model with sampling effort and random effects only. All models included nested random intercepts for harvest area and survey year, and all models for a given response were fitted to identical observations. Covariates were screened for collinearity before fitting, and only those with pairwise *r* < 0.5 and VIF < 3 were retained; mean canopy height was removed at this step. Eighteen of the 150 fits (13 for functional richness) returned convergence warnings, and their estimates differed among alternative optimizers. All 18 converged when refitted with nAGQ = 0, so they were retained in the candidate set with their original likelihoods (Table \@ref(tab:S7conv)).
+
+Models were ranked by AICc, and Akaike weights were summed for each hypothesis across all 25 models [@burnhamModelSelectionMultimodel2002]. Support for an effect of harvest intensity was summarized as the evidence ratio (ER) of H2 and H3 combined against H1. We describe ER > 2.7 (equivalent to a difference of 2 AICc units) as support, ER between 1 and 2.7 as weak support, and ER < 1 as no support. The interaction was considered supported only where the H3 model improved on the H2 model with the same covariate groups by at least 2 AICc units. As a sensitivity analysis, hypothesis weights were recalculated among the 13 models without vegetation structure (Table \@ref(tab:S5hypTotal)). Marginal and conditional $R^2$ were calculated for all models using the *MuMIn* package [@nakagawaGeneralSimpleMethod2013; @bartonMuMInMultimodelInference2020]. All 25 models for each response are reported in Table \@ref(tab:S1aic).
+
+Hypothesis testing and estimation of recovery trajectories address different questions (Objectives 1 and 2), so we estimated recovery trajectories from a single model specified for all responses: H2 with all three covariate groups. We used the additive form because the interaction model with all covariate groups did not improve on it for any response, and fitted a common model so that trajectories remained comparable across responses. Sensitivity of recovery estimates was assessed with (i) the corresponding interaction model, (ii) the same additive model without vegetation structure, and (iii) bootstrap-unconditional trajectories (Section \@ref(model-evaluation-and-validation)). Because the estimation model holds vegetation structure at its mean, its trajectories describe effects conditional on post-harvest structure. Fixed-effect coefficients of the estimation model and its interaction alternative are reported in Table \@ref(tab:S2coef).
+
+We also compared R$\Delta$NBR with a conventional categorical metric by refitting the additive model with land cover and survey context covariates, with R$\Delta$NBR replaced by the CAS-FRI disturbance extent class, on harvest areas with a CAS-FRI class. The 96–100% class made up approximately 90% of the classified harvested observations and the 1–25% class contained four harvest areas, so we report this comparison in the supplement only (Table \@ref(tab:S6obj3)).
 
 ## Model evaluation and validation
 
-We cross-validated and bootstrapped each top model to estimate out-of-sample predictive skill and prediction uncertainty, resampling at the level of the harvest area throughout.
+We cross-validated and bootstrapped the estimation model to estimate out-of-sample predictive skill and prediction uncertainty, resampling at the level of the harvest area throughout.
 
 We cross-validated each model over 10 folds of whole harvest areas, so that no harvest area appeared in both the training and test sets. Models were refit on the training folds and used to predict held-out harvest areas from the fixed effects only, since an unsampled harvest area has no estimable random effect. We summarized skill as the Spearman correlation between observed and predicted values, the root-mean-square error, and an out-of-sample $R^2$.
 
-We quantified uncertainty in the recovery trajectories with a cluster bootstrap (500 replicates), refitting each replicate and predicting across a grid of time since harvest (0–25 yr) and five harvest-intensity classes, holding other covariates and sampling effort at their means. The reference level was the mean modelled prediction at unharvested reference areas; convergence was the first year a trajectory reached it.
+Uncertainty in the recovery trajectories was quantified with a cluster bootstrap (500 replicates) that resampled whole harvest areas. In each replicate, all candidate models were refitted, a single model was selected as the one with the fewest parameters among those within 2 AICc units of the best, and predictions were made across a grid of time since harvest (0–25 yr) and five R$\Delta$NBR classes (midpoints 10–90%). Other covariates, including vegetation structure, and sampling effort were held at their means. Trajectories were summarized from the estimation model, the two sensitivity models, and each replicate's selected model (unconditional trajectories, which incorporate model-selection uncertainty). Observed R$\Delta$NBR in harvest areas ranged from 29.5 to 99.4%, so predictions for the 0–20% class and the lower part of the 20–40% class extrapolate below the observed range. The reference level was the mean prediction at R$\Delta$NBR = 0 averaged across the time grid, with other covariates at their means; reference areas were coded with R$\Delta$NBR and time since harvest of 0. Recovery was defined as the first year a trajectory crossed the reference level.
 
 # Results
 
-Several fixed effects were common across the top models (Table \@ref(tab:4topModels)). Time since harvest and R$\Delta$NBR were applied to all the top models, and the interaction between these two variables were included in the top models for richness, functional richness, functional divergence, functional dispersion, and functional evenness. Standard deviation of canopy height and fractional water and shrub cover were common fixed effects that were top contributors to model performance across response variables. In contrast, tree species composition was not predictive of bird communities.
+## Support for the harvest hypotheses
 
-\renewcommand{\arraystretch}{2}
+Support for an effect of harvest intensity differed among responses (Table \@ref(tab:hypSupport)). Models with harvest intensity carried most of the Akaike weight for functional divergence (ER = 15.2) and species richness (ER = 3.5), weak support for functional richness (ER = 2.6) and functional evenness (ER = 1.7), and no support for Shannon diversity (ER = 0.49) or functional dispersion (ER = 0.47), for which the time-only hypothesis (H1) had the most weight. The best-supported model for every response included vegetation structure, and the model with sampling effort and random effects only received no weight ($\Delta$AICc $\geq$ 58.9). Marginal $R^2$ of the best-supported models ranged from 0.087 (functional evenness) to 0.266 (richness).
 
-```{r 4topModels}
-```
+| Response                     | w(H1) | w(H2) | w(H3) | ER~intensity~ | Best-supported model |
+| ---------------------------- | ----- | ----- | ----- | ------------- | -------------------- |
+| Richness                     | 0.220 | 0.467 | 0.312 | 3.54          | H2 (LC, VS, SP)      |
+| Shannon diversity            | 0.670 | 0.247 | 0.082 | 0.49          | H1 (LC, VS, SP)      |
+| Functional richness (FRic)   | 0.278 | 0.463 | 0.259 | 2.60          | H2 (LC, VS)          |
+| Functional evenness (FEve)   | 0.371 | 0.346 | 0.283 | 1.70          | H1 (VS, SP)          |
+| Functional divergence (FDiv) | 0.062 | 0.808 | 0.131 | 15.17         | H2 (LC, VS, SP)      |
+| Functional dispersion (FDis) | 0.681 | 0.268 | 0.052 | 0.47          | H1 (LC, VS, SP)      |
+
+Table: (\#tab:hypSupport) Summed Akaike weights (w) of each hypothesis across all 25 candidate models, and the evidence ratio for an effect of harvest intensity (ER~intensity~ = [w(H2) + w(H3)] / w(H1)). Covariate groups in the best-supported model: LC, land cover; VS, vegetation structure; SP, survey context. The model with sampling effort and random effects only had a weight < 0.001 for every response.
+
+The interaction between time since harvest and harvest intensity was not supported. With all covariate groups included, the interaction model (H3) was 0.6 to 3.7 AICc units worse than the additive model (H2) for every response. H3 improved on H2 by at least 2 AICc units in five comparisons with fewer covariate groups (richness with no covariates or survey context only, and functional evenness with no covariates, land cover only, or survey context only), all of which were at least 8.7 AICc units below the best-supported model.
+
+Excluding vegetation structure changed the strength of evidence for intensity but not its direction for most responses (Table \@ref(tab:S5hypTotal)). Among models without vegetation structure, support weakened for richness (ER = 1.2), strengthened for functional richness (ER = 4.4) and functional divergence (ER > 1,000), and remained absent for Shannon diversity (ER = 0.47) and functional dispersion (ER = 0.42). For functional evenness, the interaction model had the most weight among models without vegetation structure (w = 0.73). Adding vegetation structure to the additive model reduced AICc by 6.6 to 36.7 units for richness, functional richness, evenness, and divergence, and by 0.8 and 3.7 units for Shannon diversity and functional dispersion.
 
 ## Recovery to the pre-harvest baseline
 
-Cluster-bootstrap curves estimated the time since harvest at which each diversity metric reached its modelled pre-harvest baseline (Figures \@ref(fig:recovTax) and \@ref(fig:recovFunc)). We report the first crossing of the baseline, irrespective of whether the metric approaches it from above or below (Table \@ref(tab:firstCross)). Most metrics did not remain at baseline thereafter, instead departing to the opposite side before returning late in the 25-year window; where this occurred we also report the second crossing (Table \@ref(tab:secondCross)), and the interval between the two gives the duration of the departure.
+Cluster-bootstrap curves from the estimation model estimated the time since harvest at which each diversity metric reached its modelled pre-harvest baseline (Figures \@ref(fig:recovTax) and \@ref(fig:recovFunc)). We report the first crossing of the baseline, irrespective of whether the metric approaches it from above or below (Table \@ref(tab:firstCross)). Richness, functional evenness, and functional dispersion did not remain at baseline thereafter, instead departing to the opposite side before returning late in the 25-year window; where this occurred we also report the second crossing (Table \@ref(tab:secondCross)), and the interval between the two gives the duration of the departure.
+
+| Response                     | 0-20             | 20-40            | 40-60            | 60-80            | 80-100          |
+| ---------------------------- | ---------------- | ---------------- | ---------------- | ---------------- | --------------- |
+| Richness                     | 10.0 (8.5–11.5)  | 11.0 (9.0–13.5)  | 12.5 (9.0–16.5)  | 14.5 (8.5–17.5)  | —               |
+| Shannon diversity            | 9.0 (7.0–10.5)   | 9.0 (5.5–12.0)   | 9.0 (4.0–13.3)   | 9.0 (3.0–14.9)   | 8.5 (2.0–15.5)  |
+| Functional richness (FRic)   | 12.0 (10.5–13.5) | 14.0 (11.0–17.0) | 17.5 (10.1–21.5) | —                | —               |
+| Functional evenness (FEve)   | 0.5 (0.5–16.0)   | 4.5 (1.0–16.0)   | —                | —                | —               |
+| Functional divergence (FDiv) | 17.5 (1.0–18.5)  | 20.0 (17.5–22.5) | 22.0 (19.0–25.0) | 24.0 (19.5–25.0) | —               |
+| Functional dispersion (FDis) | 7.0 (5.0–9.0)    | 7.5 (4.0–11.0)   | 8.0 (3.5–13.5)   | 8.5 (2.5–13.5)   | 9.0 (1.5–13.5)  |
+
+Table: (\#tab:firstCross) Years since harvest at which each diversity metric first crosses its modelled pre-harvest baseline, by R$\Delta$NBR class (%), from the estimation model, with 95% bootstrap percentile intervals. — = the median trajectory did not cross within the 25-year window. The 0–20% class lies below the observed range of R$\Delta$NBR (29.5–99.4%).
 
 | Response                     | 0-20             | 20-40            | 40-60            | 60-80            | 80-100           |
 | ---------------------------- | ---------------- | ---------------- | ---------------- | ---------------- | ---------------- |
-| Richness                     | 8.5 (6.5–12.0)   | 11.5 (8.5–16.0)  | —                | —                | —                |
-| Shannon diversity            | 10.0 (6.5–12.0)  | 11.0 (4.8–15.5)  | 11.5 (3.0–16.5)  | 10.0 (3.0–15.5)  | 7.5 (1.9–14.1)   |
-| Functional richness (FRic)   | 15.0 (11.0–17.0) | 15.0 (11.0–18.0) | 14.5 (9.2–21.3)  | 14.0 (7.5–19.5)  | 13.5 (5.8–17.0)  |
-| Functional evenness (FEve)   | 8.0 (3.0–13.0)   | 9.0 (0.5–25.0)   | 6.5 (0.5–12.0)   | 7.0 (3.5–11.0)   | 7.0 (5.0–10.5)   |
-| Functional divergence (FDiv) | 18.0 (6.4–23.5)  | 21.0 (16.5–24.5) | 22.5 (15.5–25.0) | 23.0 (14.5–25.0) | 23.5 (14.0–25.0) |
-| Functional dispersion (FDis) | 7.0 (5.0–8.5)    | 7.0 (4.0–9.5)    | 7.0 (3.0–11.5)   | 7.0 (2.0–12.5)   | 7.0 (1.5–12.0)   |
+| Richness                     | —                | 25.0 (21.5–25.0) | 23.5 (19.0–25.0) | 21.5 (18.5–25.0) | —                |
+| Functional evenness (FEve)   | 15.5 (12.1–19.0) | 11.5 (9.5–16.0)  | —                | —                | —                |
+| Functional dispersion (FDis) | 22.0 (20.0–24.0) | 21.5 (19.5–24.0) | 21.0 (17.5–24.5) | 20.5 (17.0–24.6) | 20.0 (16.5–25.0) |
 
-Table: (\#tab:firstCross) Years since harvest at which each diversity metric first crosses its modelled pre-harvest baseline, by R$\Delta$NBR bin (%), with 95% bootstrap percentile intervals. — = no crossing within the 25-year window.
+Table: (\#tab:secondCross) Second baseline crossing (years since harvest) by response and R$\Delta$NBR class, from the estimation model; — = no second crossing within the 25-year window. Shannon diversity, functional richness, and functional divergence had no second crossing in any class.
 
-| Response                     | 0-20             | 20-40            | 40-60            | 60-80            | 80-100           |
-| ---------------------------- | ---------------- | ---------------- | ---------------- | ---------------- | ---------------- |
-| Richness                     | 21.5 (19.5–24.5) | 20.5 (17.0–24.5) | —                | —                | —                |
-| Shannon diversity            | 24.5 (21.0–25.0) | 23.0 (18.0–25.0) | 23.0 (18.0–25.0) | 24.0 (18.0–25.0) | —                |
-| Functional richness (FRic)   | —                | —                | —                | 25.0 (18.6–25.0) | 20.5 (17.0–25.0) |
-| Functional evenness (FEve)   | 24.0 (19.5–25.0) | 22.5 (19.4–25.0) | —                | 24.5 (14.5–25.0) | 24.5 (14.0–25.0) |
-| Functional dispersion (FDis) | 21.5 (20.0–23.8) | 21.5 (19.5–24.0) | 21.5 (18.5–24.5) | 21.5 (17.8–25.0) | 21.5 (17.0–25.0) |
-
-Table: (\#tab:secondCross) Second baseline crossing (years since harvest) by response and R$\Delta$NBR bin; — = no second crossing within the 25-yr window.
-
-```{r recovTax, fig.cap="Modelled taxonomic diversity over time since harvest by R$\\Delta$NBR bin: (a) species richness, (b) Shannon diversity. Coloured lines are median predictions with 95\\% bootstrap intervals (shading). The dashed horizontal line and grey band give the modelled pre-harvest baseline and its 95\\% interval. Dotted verticals mark the year each curve first crosses the baseline; bins without a vertical did not cross within the 25-year window.", out.width="100%", fig.pos="H"}
-knitr::include_graphics("../3_output/figures/validation/recovery_taxonomic_multipanel_m2_2026-07-05.png")
+```{r recovTax, fig.cap="Modelled taxonomic diversity over time since harvest by R$\\Delta$NBR class: (a) species richness, (b) Shannon diversity. Trajectories are from the additive model with all covariate groups, with vegetation structure held at its mean. Coloured lines are median predictions with 95\\% bootstrap intervals (shading). The dashed horizontal line and grey band give the modelled pre-harvest baseline and its 95\\% interval. Dotted verticals mark the year each curve first crosses the baseline; classes without a vertical did not cross within the 25-year window. Harvest intensity was not supported for Shannon diversity, and its five class curves are nearly coincident.", out.width="100%", fig.pos="H"}
+knitr::include_graphics("../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24.png")
 ```
 
-```{r recovFunc, fig.cap="Modelled functional diversity over time since harvest by R$\\Delta$NBR bin: (a) functional richness (FRic), (b) functional evenness (FEve), (c) functional divergence (FDiv), (d) functional dispersion (FDis). Coloured lines are median predictions with 95\\% bootstrap intervals (shading). The dashed horizontal line and grey band give the modelled pre-harvest baseline and its 95\\% interval. Dotted verticals mark the year each curve first crosses the baseline; bins without a vertical did not cross within the 25-year window. In (d) the five bin curves are nearly coincident.", out.width="100%", fig.pos="H"}
-knitr::include_graphics("../3_output/figures/validation/recovery_functional_multipanel_m2_2026-07-05.png")
+```{r recovFunc, fig.cap="Modelled functional diversity over time since harvest by R$\\Delta$NBR class: (a) functional richness (FRic), (b) functional evenness (FEve), (c) functional divergence (FDiv), (d) functional dispersion (FDis). Trajectories are from the additive model with all covariate groups, with vegetation structure held at its mean. Coloured lines are median predictions with 95\\% bootstrap intervals (shading). The dashed horizontal line and grey band give the modelled pre-harvest baseline and its 95\\% interval. Dotted verticals mark the year each curve first crosses the baseline; classes without a vertical did not cross within the 25-year window. Support for harvest intensity was weak for (a) and (b), and absent for (d), in which the five class curves are nearly coincident.", out.width="100%", fig.pos="H"}
+knitr::include_graphics("../3_output/cjfm_revisions/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24.png")
 ```
+
+Recovery estimates were similar across modelling approaches for Shannon diversity, functional dispersion, and functional divergence, but less so for richness, functional richness, and functional evenness (Table \@ref(tab:S3sens)). First crossings for Shannon diversity were 8.0 to 9.0 years in all approaches except the interaction model (5.0 to 10.0 years), first crossings for functional dispersion were 6.5 to 9.0 years in all approaches, and every approach gave later crossings at higher intensity for functional divergence. For richness, the increase in crossing year with intensity was smaller without vegetation structure (9.0 to 10.5 years) and in the unconditional trajectories (9.0 to 14.5 years, with all classes crossing), and larger in the interaction model (8.0 to 22.0 years). The interaction model reversed the ordering of functional richness crossings among classes (14.5 years at 0–20% to 9.5 years at 80–100%), and the unconditional trajectories reached the functional evenness baseline in all classes at 14.5 to 16.0 years.
 
 ## Species diversity
 
-Species richness was negatively associated with the percentage of shrub cover, and positively associated with fractional water and herb cover, and the standard deviation of canopy height. The top model for species richness included the interaction between R$\Delta$NBR and time since harvest as a fixed effect. Species richness peaked progressively later with increasing harvest intensity, from $\approx$ 14 years post-harvest at the lowest intensities (0–20% R$\Delta$NBR) to beyond 20 years at the highest (80–100%), giving a hump-shaped response whose peak was displaced later and lower as intensity increased. Species richness reached its modelled pre-harvest baseline at a median of 8.5 years (0–20% R$\Delta$NBR) and 11.5 years (20–40%), exceeded baseline levels for 13.0 and 9.0 years respectively, and returned to baseline at 21.5 and 20.5 years. Above 40% R$\Delta$NBR the median curve did not reach the baseline within the 25-year window, and the baseline was not reached in most bootstrap replicates (64–75%, depending on bin).
+Species richness was negatively associated with the percentage of shrub and coniferous cover and with latitude, and positively associated with fractional water and herb cover and the standard deviation of canopy height. Richness followed a hump-shaped response to time since harvest, peaking at approximately 17 to 18 years, and was lower at higher harvest intensity throughout the window. Richness reached its modelled pre-harvest baseline at a median of 10.0 years at 0–20% R$\Delta$NBR, increasing to 14.5 years at 60–80%; at 80–100% the median curve peaked just below the baseline, which was not reached in 51% of bootstrap replicates. Bootstrap intervals for the crossing years overlapped among classes. At 20–80% intensity, richness exceeded baseline levels for 7.0 to 14.0 years before returning to them at 21.5 to 25.0 years, and at 0–20% it remained above baseline to the end of the window.
 
-The linear term for time since harvest was the strongest predictor of species richness (*b* = 0.197, SE = 0.023, *p* < 0.001, semi-partial $R^2$ = 0.037), followed by fractional cover of water (*b* = 0.093, SE = 0.008, *p* < 0.001, semi-partial $R^2$ = 0.034), and the quadratic term for time since harvest (*b* = -0.083, SE = 0.016, *p* < 0.001, semi-partial $R^2$ = 0.014).
+Harvest intensity was negatively associated with richness, but the effect was small and its interval included zero (*b* = -0.034, SE = 0.018, *p* = 0.060; bootstrap 95% CI -0.072 to 0.006), corresponding to approximately 1.2% fewer species per 10-point increase in R$\Delta$NBR. Among the harvest and habitat terms, the linear term for time since harvest had the largest standardized coefficient (*b* = 0.197, SE = 0.025, *p* < 0.001), followed by fractional cover of water (*b* = 0.085, SE = 0.009, *p* < 0.001), the quadratic term for time since harvest (*b* = -0.071, SE = 0.014, *p* < 0.001), and herb cover (*b* = 0.068, SE = 0.013, *p* < 0.001).
 
-Shannon diversity index decreased with the percentage of exposed barren land and shrubs, and increased with the standard deviation of canopy height and the fractional cover of water. The top model for Shannon diversity included quadratic terms for both time since harvest and R$\Delta$NBR: Shannon diversity peaked $\approx$ 16 to 17 years post-harvest at all harvest intensities, and was lowest at $\approx$ 45% harvest intensity. We found no significant interaction between time since harvest and R$\Delta$NBR. Shannon diversity reached its modelled pre-harvest baseline at medians of 7.5 to 11.5 years at all harvest intensities. Stands at 0–80% intensity then exceeded baseline levels for 11.5 to 14.5 years before returning at 23.0 to 24.5 years; at 80–100% intensity Shannon diversity reached baseline earliest (7.5 years) and remained above it for the remainder of the window.
+Shannon diversity index decreased with the percentage of exposed barren land and the distance to the nearest harvest edge, and increased with fractional cover of water; associations with herb cover, shrub cover, and the standard deviation of canopy height were weak (*p* $\geq$ 0.056). Harvest intensity was not supported for Shannon diversity (ER = 0.49; *b* = 0.000, SE = 0.017; bootstrap 95% CI -0.028 to 0.029). Shannon diversity followed a hump-shaped response to time since harvest, peaking at approximately 17 years, and the five intensity classes were nearly indistinguishable. It reached its modelled pre-harvest baseline at 8.5 to 9.0 years in all classes and remained above it for the rest of the window.
 
-The quadratic term for time since harvest was the strongest predictor of Shannon diversity (*b* = -0.046, SE = 0.015, *p* < 0.01, semi-partial $R^2$ = 0.099), followed by the proportion of water (*b* = 0.038, SE = 0.004, *p* < 0.001, semi-partial $R^2$ = 0.016), the linear term for time since harvest (*b* = 0.118, SE = 0.026, *p* < 0.001, semi-partial $R^2$ = 0.013), and the proportion of exposed barren land (*b* = -0.040, SE = 0.008, *p* < 0.001, semi-partial $R^2$ = 0.002).
+The linear term for time since harvest had the largest standardized coefficient for Shannon diversity (*b* = 0.110, SE = 0.025, *p* < 0.001), followed by the quadratic term for time since harvest (*b* = -0.041, SE = 0.014, *p* < 0.01), the proportion of exposed barren land (*b* = -0.040, SE = 0.008, *p* < 0.001), and the proportion of water (*b* = 0.036, SE = 0.004, *p* < 0.001).
 
 ## Functional diversity
 
-Functional richness had a negative response to shrub cover and a positive response to fractional cover of water and herbs. Functional richness increased monotonically with time since harvest at low harvest intensities, but a mild interaction with R$\Delta$NBR produced a hump-shaped response above $\approx$ 60% intensity, peaking 15 to 16 years post-harvest. Functional richness reached the modelled pre-harvest baseline at medians of 13.5 to 15.0 years at all harvest intensities. Below 60% intensity it did not return to baseline within the window; above 60% it exceeded baseline levels for 11.0 years (60–80%) and 7.0 years (80–100%) before returning at 25.0 and 20.5 years, ending the window below reference levels.
+Functional richness had a negative response to shrub and coniferous cover and a positive response to fractional cover of water, herbs, and mixedwood. Functional richness increased with time since harvest and levelled off after approximately 20 years, and was lower at higher harvest intensity throughout the window. Support for an effect of harvest intensity was weak (ER = 2.6; *b* = -0.075, SE = 0.045, *p* = 0.094; bootstrap 95% CI -0.168 to 0.013). Functional richness reached the modelled pre-harvest baseline at medians of 12.0, 14.0, and 17.5 years at 0–20, 20–40, and 40–60% intensity, and did not return below it within the window. At 60–100% intensity the median curves remained below the baseline, which was not reached in 53–68% of replicates. Convergence warnings affected 45% of bootstrap fits of the estimation model for functional richness, so these estimates are less certain than those for other responses.
 
-Among the predictors, fractional cover of water was the strongest predictor of functional richness (*b* = 0.123, SE = 0.016, *p* < 0.001, semi-partial $R^2$ = 0.024), followed by the linear term of time since harvest (*b* = 0.295, SE = 0.065, *p* < 0.001, semi-partial $R^2$ = 0.020), and fractional shrub cover (*b* = -0.125, SE = 0.028, *p* < 0.001, semi-partial $R^2$ = 0.014).
+Among the predictors, the linear term of time since harvest had the largest standardized coefficient for functional richness (*b* = 0.280, SE = 0.063, *p* < 0.001), followed by fractional cover of water (*b* = 0.128, SE = 0.017, *p* < 0.001), shrub cover (*b* = -0.124, SE = 0.028, *p* < 0.001), and coniferous cover (*b* = -0.108, SE = 0.033, *p* < 0.01).
 
-Functional divergence decreased with time since harvest, shrub cover, and the distance to the nearest forested edge, and increased with R$\Delta$NBR. The top model for functional divergence included the interaction between time since harvest and R$\Delta$NBR. Functional divergence began above the baseline at all harvest intensities and declined toward it, reaching baseline at a median of 18.0 years at the lowest harvest intensities and 23.5 years at the highest. It was the only metric that did not subsequently depart from the baseline.
+Functional divergence increased with R$\Delta$NBR, herb cover, and fractional water cover, and decreased with the distance to the nearest harvest edge. Harvest intensity was supported for functional divergence (ER = 15.2; *b* = 0.018, SE = 0.007, *p* < 0.01; bootstrap 95% CI 0.007 to 0.027). Functional divergence was above the baseline at the start of the window in all intensity classes, was higher at higher intensity throughout, and declined toward the baseline after approximately 5 years. It reached the baseline at a median of 17.5 years at 0–20% intensity, 20.0 years at 20–40%, and 22.0 to 24.0 years at 40–80%; at 80–100% it remained above the baseline at 25 years, with no crossing in 57% of replicates. The crossing interval for the 0–20% class did not overlap those for classes above 40%. Functional divergence was the only metric that did not subsequently depart from the baseline.
 
-Time since harvest was the strongest predictor of functional divergence (*b* = -0.021, SE = 0.007, *p* < 0.001, semi-partial $R^2$ = 0.038), followed by R$\Delta$NBR (*b* = 0.028, SE = 0.006, *p* < 0.001, semi-partial $R^2$ = 0.038), and the distance to the nearest forested edge (*b* = -0.022, SE = 0.002, *p* < 0.001, semi-partial $R^2$ = 0.028).
+Herb cover had the largest standardized coefficient for functional divergence (*b* = 0.023, SE = 0.004, *p* < 0.001), followed by the distance to the nearest harvest edge (*b* = -0.019, SE = 0.002, *p* < 0.001), R$\Delta$NBR, and the quadratic term of time since harvest (*b* = -0.011, SE = 0.006, *p* = 0.051).
 
-Functional dispersion was negatively associated with the percentage of exposed barren land and the distance to the nearest forested edge, and positively associated with R$\Delta$NBR. Functional dispersion peaked 10 to 15 years post-harvest, declining thereafter; the top model included a quadratic term for time since harvest, giving a hump-shaped response. Functional dispersion reached the modelled pre-harvest baseline at a median of 7.0 years, uniformly across harvest intensities, exceeded baseline levels for 14.5 years, and returned at 21.5 years, ending the window below reference levels.
+Functional dispersion was negatively associated with coniferous cover, exposed barren land, and the distance to the nearest harvest edge, and positively associated with fractional water and herb cover. Harvest intensity was not supported for functional dispersion (ER = 0.47; *b* = -0.005, SE = 0.012; bootstrap 95% CI -0.027 to 0.014), and the five intensity classes were nearly coincident. Functional dispersion followed a hump-shaped response to time since harvest, peaking at approximately 14 years. It reached the modelled pre-harvest baseline at 7.0 to 9.0 years in all classes, exceeded baseline levels for 11.0 to 15.0 years, and returned at 20.0 to 22.0 years, ending the window below reference levels. Differences in crossing years among classes were small relative to their intervals.
 
-The linear term of time since harvest was the strongest predictor of functional dispersion (*b* = 0.070, SE = 0.017, *p* < 0.001, semi-partial $R^2$ = 0.017), followed by the quadratic term of time since harvest (*b* = -0.039, SE = 0.010, *p* < 0.001, semi-partial $R^2$ = 0.017), and the distance to the nearest forested edge (*b* = -0.021, SE = 0.003, *p* < 0.001, semi-partial $R^2$ = 0.008).
+The linear term of time since harvest had the largest standardized coefficient for functional dispersion (*b* = 0.070, SE = 0.017, *p* < 0.001), followed by the quadratic term of time since harvest (*b* = -0.037, SE = 0.010, *p* < 0.001), coniferous cover (*b* = -0.024, SE = 0.008, *p* < 0.01), and herb cover (*b* = 0.020, SE = 0.007, *p* < 0.01).
 
-Functional evenness responded negatively to water, shrubs, and the standard deviation of canopy height. Functional evenness declined toward the baseline at low harvest intensities, where stands began above the modelled pre-harvest level. Above $\approx$ 50% intensity the response was hump-shaped, peaking 15 to 16 years post-harvest. Functional evenness reached the modelled pre-harvest baseline at medians of 6.5 to 9.0 years across all harvest intensities. Stands then departed to the opposite side of the baseline for 13.5 to 17.5 years, returning at 22.5 to 24.5 years, except at 40–60% intensity where no second crossing occurred within the window.
+Functional evenness decreased with herb cover and increased with latitude and the distance to the nearest harvest edge; associations with water, shrubs, and the standard deviation of canopy height were weak (*p* $\geq$ 0.30). Support for an effect of harvest intensity was weak (ER = 1.7; *b* = -0.010, SE = 0.008, *p* = 0.18; bootstrap 95% CI -0.023 to 0.004), and neither time since harvest term differed from zero (*p* $\geq$ 0.19). Functional evenness rose slightly to a peak at approximately 7 to 8 years and then declined, and was lower at higher intensity throughout. At 0–20% intensity it was at the baseline from the start of the window and fell below it at 15.5 years; at 20–40% it reached the baseline at 4.5 years and fell below it at 11.5 years. Above 40% intensity the median curves remained below the baseline throughout, which was not reached in 60–77% of replicates. All classes ended the window below reference levels.
 
-The interaction between the linear term of time since harvest and R$\Delta$NBR was the strongest predictor of functional evenness (*b* = 0.017, SE = 0.007, *p* < 0.01, semi-partial $R^2$ = 0.010), followed by the interaction between the quadratic term of time since harvest and R$\Delta$NBR (*b* = -0.008, SE = 0.003, *p* < 0.05, semi-partial $R^2$ = 0.005), and the standard deviation of canopy height (*b* = -0.007, SE = 0.004, *p* < 0.075, semi-partial $R^2$ = 0.001).
+Latitude had the largest standardized coefficient for functional evenness (*b* = 0.028, SE = 0.005, *p* < 0.001), followed by herb cover (*b* = -0.016, SE = 0.005, *p* < 0.001) and the distance to the nearest harvest edge (*b* = 0.006, SE = 0.002, *p* < 0.01).
 
 ## Validation
 
-Out-of-sample skill was assessed by grouped 10-fold cross-validation, with whole harvest areas assigned to folds so that no harvest area was split between training and test sets. Out-of-sample $R^2$ ranged from 0.041 (functional dispersion, FDis) to 0.317 (richness), and Spearman rank correlations between observed and predicted values from 0.23 to 0.60 (Table \@ref(tab:cvPerf)).
+Out-of-sample skill of the estimation model was assessed by grouped 10-fold cross-validation, with whole harvest areas assigned to folds so that no harvest area was split between training and test sets. Out-of-sample $R^2$ ranged from 0.072 (functional richness, FRic) to 0.342 (richness), and Spearman rank correlations between observed and predicted values from 0.32 to 0.62 (Table \@ref(tab:cvPerf)).
 
 | Response                     | Spearman | RMSE  | $R^2$ |
 | ---------------------------- | -------- | ----- | ------ |
-| Richness                     | 0.602    | 2.996 | 0.317  |
-| Shannon diversity            | 0.509    | 0.398 | 0.200  |
-| Functional richness (FRic)   | 0.435    | 0.016 | 0.047  |
-| Functional evenness (FEve)   | 0.326    | 0.094 | 0.075  |
-| Functional divergence (FDiv) | 0.335    | 0.090 | 0.082  |
-| Functional dispersion (FDis) | 0.226    | 0.015 | 0.041  |
+| Richness                     | 0.616    | 2.940 | 0.342  |
+| Shannon diversity            | 0.514    | 0.395 | 0.213  |
+| Functional richness (FRic)   | 0.451    | 0.016 | 0.072  |
+| Functional evenness (FEve)   | 0.316    | 0.094 | 0.081  |
+| Functional divergence (FDiv) | 0.332    | 0.090 | 0.090  |
+| Functional dispersion (FDis) | 0.322    | 0.015 | 0.100  |
 
-Table: (\#tab:cvPerf) Grouped cross-validation performance by response. $R^2$ is the out-of-sample coefficient of determination.
+Table: (\#tab:cvPerf) Grouped cross-validation performance of the estimation model by response. $R^2$ is the out-of-sample coefficient of determination.
 
 # Discussion
 
-Spectral harvest intensity (R$\Delta$NBR) and time since harvest appeared in every top model, and fractional cover of water and low-lying vegetation were common top contributors; individually, however, each explained only a modest share of the variation. Harvests producing less spectral change (lower R$\Delta$NBR) departed more modestly from reference conditions, consistent with retained structure buffering community change over time. Departures were greatest early post-harvest and increased with harvest intensity. However, the rates of community recovery varied depending on the intensity of harvesting. Recovery to reference conditions tended to be faster where spectral-change intensity was lower, most clearly for species richness — the response with the highest out-of-sample skill; functional metrics showed weaker or less consistent recovery signals. Additionally, functional richness, functional dispersion, and functional evenness first reached reference levels within the 25-year window across all harvest intensities, as did taxonomic richness at intensities below 40%; above 40%, richness did not reach reference within the time window.
+Lower-intensity harvests, which retain more vegetation, departed less from reference conditions for some but not all measures of bird diversity. Holding post-harvest vegetation structure constant, support for an effect of harvest intensity was strongest for functional divergence and species richness, weak for functional richness and evenness, and absent for Shannon diversity and functional dispersion, which changed with time since harvest alone. Where intensity was supported, its effects were small relative to those of time since harvest and fractional cover of water and low-lying vegetation, and median recovery times to reference conditions were longer at higher intensity. That ordering was clearest for functional divergence, which returned to reference levels 4.5 years later at 40–60% than at 0–20% intensity, with non-overlapping intervals; for richness, the median crossing year increased by 4.5 years between the lowest class and the 60–80% class, but intervals overlapped. Shannon diversity and functional dispersion reached reference levels within approximately 9 years at all harvest intensities, whereas functional evenness did not reach them above 40% intensity.
 
 ## The influence of harvest intensity on diversity
 
-Our study provides evidence that reducing harvest intensity (i.e., magnitude of spectral change) can hasten the recovery of species diversity in post-harvest stands. We found that both richness and Shannon diversity followed a hump-shaped response to time since harvest. Shannon diversity peaked at approximately 16 to 17 years across all harvest intensities, whereas for richness, higher harvest intensity produced a lower peak and later recovery. The richness peak shifted from approximately 14 years at the lowest intensities to beyond 20 years at the highest, and at the highest intensities richness did not reach its reference level within the 25-year window. Shannon diversity responded in the opposite direction: its recovery was not delayed by intensity and was earliest at the highest intensities, at approximately 7.5 years. Increasing harvest intensity therefore delayed the recovery of richness but not of Shannon diversity, which may indicate increased evenness in the distribution of species abundances post-harvest [@hill1973diversity].
+Our results suggest that lower harvest intensity (i.e., magnitude of spectral change) is associated with higher species richness in post-harvest stands, although the estimated effect was small. We found that both richness and Shannon diversity followed a hump-shaped response to time since harvest, peaking at approximately 17 to 18 years. Richness was lower at higher harvest intensity throughout the window, so the median curves for higher-intensity harvests reached the reference level later and, at 80–100% intensity, not within 25 years. Harvest intensity was not supported for Shannon diversity, which reached reference levels at approximately 9 years at all intensities. Harvest intensity was therefore associated with richness but not with Shannon diversity, which may indicate increased evenness in the distribution of species abundances post-harvest [@hill1973diversity].
 
-Retention promoted the recovery of species richness. Mean richness returned to reference levels within about 12 years at harvest intensities < 40%, but at intensities > 40% it did not recover within the 25-year window. Shannon diversity returned to reference at all harvest intensities within roughly 12 years; at intensities > 75% it did so earliest, at approximately 7.5 years, and remained above reference for the rest of the 25-year time window.
+Median recovery times for species richness increased with harvest intensity. Median richness reached reference levels at 10.0 to 11.0 years at intensities below 40% and at 12.5 to 14.5 years at 40–80%, but did not reach them within the 25-year window at 80–100% intensity; the lowest class, however, lies below the observed range of harvest intensity. Shannon diversity reached reference levels at 8.5 to 9.0 years at all harvest intensities and remained above them for the rest of the 25-year time window.
 
 Our findings are consistent with studies that have reported a decrease in species richness following harvests and higher levels of richness in areas with high retention compared to clear-cuts [@priceLongtermResponseForest2020; @odsenBorealSongbirdsVariable2018; @FedrowitzKoricheva2014]. This is likely due to harvest residuals increasing the horizontal and vertical vegetation heterogeneity of regenerating stands. Increases in vegetation heterogeneity can expand the niche space, leading to higher bird species richness [@TewsBrose2004; @Culbert2013].
 
-Our study revealed complex and contrasting trends between functional diversity indices and harvest intensity over time. Functional richness increased steadily with time since harvest, reaching the functional trait space of unharvested reference areas at approximately 13.5 to 15 years across all harvest intensities. Beyond this point the trajectories diverged rather than settling: at low harvest intensities functional richness continued to increase and ended the window above reference levels, whereas above approximately 60% intensity it peaked near 15 to 16 years and declined below reference by 25 years. Harvest intensity therefore had little influence on the size of the functional trait space during the first 15 years of recovery, but an increasing influence thereafter. Given the low out-of-sample skill of the functional richness model, we interpret this divergence as indicative rather than definitive.
+Functional diversity indices differed in their responses to harvest intensity and time since harvest. Functional richness increased steadily with time since harvest, reaching the functional trait space of unharvested reference areas at approximately 12 to 17.5 years at intensities below 60%, and levelled off after approximately 20 years. At higher intensities functional richness remained below reference levels throughout the window, although support for an intensity effect was weak and its interval included zero. Given the low out-of-sample skill and unstable fits of the functional richness model, we interpret this pattern as indicative rather than definitive.
 
-Functional evenness, the regularity of the abundance distribution of species with different traits [@villegerNewMultidimensionalFunctional2008], responded in opposite directions at the two ends of the harvest intensity gradient. At intensities above approximately 50%, functional evenness sat below reference levels early in the window and rose to reach them at approximately 7 years, exceeding reference at 15 to 16 years before returning late in the window. This early depression is consistent with increased dominance of cavity-nesting birds and birds that nest and forage in shrubs, as new recruits establish in open stands [@Schieck2006], and with the reductions in functional evenness reported by Leaver et al. [-@leaver2019response] and Edwards et al. [-@edwards2013impacts] following timber harvests. At the lowest intensities, by contrast, functional evenness began above reference and declined toward it, crossing at approximately 8 to 9 years. Retention therefore appears to prevent the early depression of trait evenness observed at higher intensities, rather than leaving evenness unchanged.
+Functional evenness, the regularity of the abundance distribution of species with different traits [@villegerNewMultidimensionalFunctional2008], was below reference levels for most of the window at all but the lowest harvest intensities, and all intensity classes ended the window below reference levels. This depression is consistent with increased dominance of cavity-nesting birds and birds that nest and forage in shrubs, as new recruits establish in open stands [@Schieck2006], and with the reductions in functional evenness reported by Leaver et al. [-@leaver2019response] and Edwards et al. [-@edwards2013impacts] following timber harvests. Support for an effect of harvest intensity on functional evenness was weak, so the lower evenness at higher intensities should be interpreted with caution.
 
-Functional divergence was elevated relative to reference levels early in the observed window. Functional divergence refers to the extent to which the distribution of individual species abundances maximizes differences between functional traits [@masonFunctionalRichnessFunctional2005]. We found that harvest intensity had a positive linear relationship with functional divergence, providing further evidence of the increased dominance of a few functionally distinct species at higher harvest intensities. Functional divergence then declined steadily across all harvest intensities, reaching reference levels late in the window — at approximately 18 years at the lowest intensities and 22.5 to 23.5 years above 40%. Bootstrap intervals for the higher intensity classes extended to the end of the 25-year window, however, indicating that recovery was not achieved within the window in a substantial proportion of replicates.
+Functional divergence was elevated relative to reference levels early in the observed window. Functional divergence refers to the extent to which the distribution of individual species abundances maximizes differences between functional traits [@masonFunctionalRichnessFunctional2005]. We found that harvest intensity had a positive linear relationship with functional divergence, consistent with the increased dominance of a few functionally distinct species at higher harvest intensities. Functional divergence then declined across all harvest intensities after approximately 5 years, reaching reference levels at 17.5 years at the lowest intensity class and at 22.0 to 24.0 years at 40–80%. At 80–100% intensity it remained above reference levels at 25 years in most bootstrap replicates.
 
-Functional dispersion, a measure of community heterogeneity that estimates the mean distance of species to the centroid of all species in the functional trait space [@laliberteDistancebasedFrameworkMeasuring2010], followed a hump-shaped response to time since harvest that was essentially independent of harvest intensity. It reached reference levels at approximately 7 years at all intensities, peaked between 10 and 15 years, and declined back below reference by approximately 21 years. The elevation of functional heterogeneity between 5 and 15 years post-harvest could be associated with the establishment of early-seral specialists, as also noted by Swanson et al. [-@swanson2011forgotten]. Functional dispersion had the lowest out-of-sample skill of any response, and we therefore interpret its trajectory as indicative rather than definitive.
+Functional dispersion, a measure of community heterogeneity that estimates the mean distance of species to the centroid of all species in the functional trait space [@laliberteDistancebasedFrameworkMeasuring2010], followed a hump-shaped response to time since harvest and was not associated with harvest intensity. It reached reference levels at approximately 7 to 9 years at all intensities, peaked at approximately 14 years, and declined back below reference by 20 to 22 years. The elevation of functional heterogeneity between approximately 7 and 21 years post-harvest could be associated with the establishment of early-seral specialists, as also noted by Swanson et al. [-@swanson2011forgotten]. Functional dispersion had low out-of-sample skill ($R^2$ = 0.10), and we therefore interpret its trajectory as indicative rather than definitive.
 
 ## Convergence with reference areas
 
-The differential response of community metrics to harvest intensity suggests that minimum retention recommendations, which represent a direct and actionable response to degradation risk, may depend on which metrics are used to define recovery and on the timeline over which it is assessed. We found that harvest intensity influenced recovery most clearly for species richness: at intensities below 40%, richness returned to reference levels within approximately 12 years, whereas at higher intensities it did not do so within the 25-year window. Shannon diversity reached reference levels at all harvest intensities within roughly 12 years. The functional metrics were less sensitive to intensity. Functional dispersion reached reference at approximately 7 years irrespective of harvest intensity, and functional richness did so at 13.5 to 15 years across the gradient, while functional evenness showed no consistent ordering with intensity. Among the metrics assessed, functional divergence was the slowest to recover, reaching reference levels only late in the 25-year window at all harvest intensities and, above 40% intensity, not until approximately 22.5 to 23.5 years. Our findings are broadly consistent with forestry research showing that retention can reduce community change and accelerate post-harvest recovery [@gustafssonTreeRetentionConservation2010; @odsenBorealSongbirdsVariable2018].
+The differential response of community metrics to harvest intensity suggests that minimum retention recommendations, which represent a direct and actionable response to degradation risk, may depend on which metrics are used to define recovery and on the timeline over which it is assessed. Harvest intensity had its strongest influence on recovery for functional divergence, which returned to reference levels at 17.5 years at the lowest intensity class and at 22.0 years or later above 40%. For richness, median recovery times increased from 10.0 years at 0–20% to 14.5 years at 60–80% intensity, with no recovery within 25 years at 80–100%, but intervals overlapped among classes. Shannon diversity and functional dispersion reached reference levels within approximately 9 years irrespective of harvest intensity. Functional richness reached reference levels at 12.0 to 17.5 years below 60% intensity, and functional evenness did not reach them above 40%, although support for intensity effects on both was weak. Among the metrics assessed, functional divergence was the slowest to recover. Our findings are broadly consistent with forestry research showing that retention can reduce community change and accelerate post-harvest recovery [@gustafssonTreeRetentionConservation2010; @odsenBorealSongbirdsVariable2018].
 
 ## Moving forward
 
-Our research shows that spectral measures of disturbance derived from Landsat Time Series (LTS) data, particularly the differences in NBR between pre- and post-disturbance forests, can help predict harvest-related change in bird communities and can serve as a useful substitute for common harvest intensity metrics from ground-based stem volume and canopy cover measurements or photo-interpretation of canopy cover; metrics that are often temporally and spatially limited [@bartelsTrendsPostdisturbanceRecovery2016; @whiteConfirmationPostharvestSpectral2018].
+Our research suggests that spectral measures of disturbance derived from Landsat Time Series (LTS) data, particularly the proportional loss of NBR between pre- and post-disturbance forests, can help predict harvest-related change in some bird community metrics, notably functional divergence. These measures are continuous and repeatable, unlike common harvest intensity metrics from ground-based stem volume and canopy cover measurements or photo-interpretation of canopy cover, which are often temporally and spatially limited [@bartelsTrendsPostdisturbanceRecovery2016; @whiteConfirmationPostharvestSpectral2018]. We could not compare the two formally, however, because the CAS-FRI classes available for our harvest areas were dominated by the 96–100% class (Table \@ref(tab:S6obj3)).
 
-However, while $\Delta$NBR is a useful measure of harvest intensity, it does not distinguish between the various silvicultural treatments present in the landscape, nor does it on its own separate the harvest signal from other co-occurring drivers of forest change. On its own, therefore, $\Delta$NBR is best interpreted as a measure of harvest disturbance rather than of degradation; it is the pairing of this spectral signal with biodiversity indicators, such as the taxonomic and functional diversity metrics used here, that begins to capture the biodiversity-relevant change central to assessing degradation. Furthermore, spectral saturation may limit the ability of $\Delta$NBR to detect subtle differences between high-intensity disturbances [@allen2008assessing]. Our study included a variety of treatments, such as understory protection, structural retention, dispersed single-tree retention, and aggregated retention, but we could not differentiate between these treatments when estimating harvest intensity. This is a common limitation in retention studies [@gustafssonTreeRetentionConservation2010]. Because of its 30m resolution, Landsat alone is insufficient to overcome this challenge. At this resolution, it is hard to identify dispersed residual trees and make precise measurements related to the shape and spatial arrangement of residual patches. However, canopy closure and the availability of large trees are closely linked to percent retention and may compensate for the lack of differentiation between treatments [@VANDERWEL2007].
+However, while $\Delta$NBR is a useful measure of harvest intensity, it does not distinguish between the various silvicultural treatments present in the landscape, nor does it on its own separate the harvest signal from other co-occurring drivers of forest change. On its own, therefore, $\Delta$NBR is best interpreted as a measure of harvest disturbance rather than of degradation; it is the pairing of this spectral signal with biodiversity indicators, such as the taxonomic and functional diversity metrics used here, that begins to capture the biodiversity-relevant change central to assessing degradation. Furthermore, spectral saturation may limit the ability of $\Delta$NBR to detect subtle differences between high-intensity disturbances [@allen2008assessing]. Our study included a variety of treatments, such as understory protection, structural retention, dispersed single-tree retention, and aggregated retention, but we could not differentiate between these treatments when estimating harvest intensity. This is a common limitation in retention studies [@gustafssonTreeRetentionConservation2010]. Because of its 30m resolution, Landsat alone is insufficient to overcome this challenge. At this resolution, it is hard to identify dispersed residual trees and make precise measurements related to the shape and spatial arrangement of residual patches. However, canopy closure and the availability of large trees are closely linked to percent retention and may compensate for the lack of differentiation between treatments [@VANDERWEL2007]. Our recovery trajectories also hold post-harvest vegetation structure at its mean, so they describe the effect of harvest intensity conditional on structure. Because harvest intensity itself shapes structure, these conditional effects may differ from the total effect of harvesting. In our data, the intensity effect on richness was stronger when structure was held constant (*b* = -0.034 with structure vs. -0.008 without; Table \@ref(tab:S4intensity)), whereas the effects on functional divergence (0.018 vs. 0.029) and functional evenness (-0.010 vs. -0.019) were weaker. This suggests that the herb and shrub cover that develops after harvest offsets part of the direct effect of harvest intensity on richness, and carries part of its effect on functional divergence and evenness.
 
 Nevertheless, distinguishing between treatments in future research could inform managers about the optimum density and spatial configuration of retained vegetation. For example, aggregated retention may create different habitat conditions than dispersed single tree retention, influencing tree mortality, edge habitat, vegetation heterogeneity, microclimate, which may in turn affect the persistence of mature forest and early-successional bird species [@CurzonKern2020; @VANDERWEL2007; @priceLongtermResponseForest2020; @FedrowitzKoricheva2014; @venierBenefitsAggregateGreen2015]. Responses to harvest intensity may also vary between Natural Regions, which differ in forest composition and, therefore, in post-harvest successional trajectories. Because region was not included as a model term and most harvest areas were in the Boreal (Table \@ref(tab:designTable)), we could not test this, and responses in the Foothills may be less well represented.
 
@@ -239,7 +275,7 @@ To better address the needs of forestry managers, future research should also ta
 
 # Conclusion
 
-Conserving boreal birds requires understanding how forestry affects their populations. Our study used an annual time series of Landsat normalized burn ratio to measure forest harvest intensity and assess its impact on the functional and taxonomic diversity of birds in recovering harvest areas. While previous studies have used categorical harvest intensity metrics to assess retention effects on bird communities, ours is the first to use continuous spectral measures. Our findings indicate that retention forestry can mitigate the impacts of harvesting on bird communities, and that including functional indices as response variables provides a more comprehensive understanding of community response than taxonomic diversity alone [@mouillotFunctionalApproachReveals2013]. We also demonstrated the value of LandTrendr, a cloud-based change detection algorithm, for assessing harvest intensity and recovery in boreal forests: the resulting Landsat change metrics are a scalable, repeatable indicator that, paired with community functional indices, can track the decline and recovery of bird taxonomic and functional diversity following harvest. These tools can guide retention targets that help limit forest degradation and support the post-harvest recovery of bird communities.
+Conserving boreal birds requires understanding how forestry affects their populations. Our study used an annual time series of Landsat normalized burn ratio to measure forest harvest intensity and assess its impact on the functional and taxonomic diversity of birds in recovering harvest areas. While previous studies have used categorical harvest intensity metrics to assess retention effects on bird communities, ours is the first to use continuous spectral measures. Our findings indicate that lower-intensity harvests, which retain more vegetation, are associated with smaller departures from reference conditions for functional divergence and species richness, but not for Shannon diversity or functional dispersion, and that including functional indices as response variables provides a more comprehensive understanding of community response than taxonomic diversity alone [@mouillotFunctionalApproachReveals2013]. We also demonstrated the value of LandTrendr, a cloud-based change detection algorithm, for assessing harvest intensity and recovery in boreal forests: the resulting Landsat change metrics are a scalable, repeatable indicator that, paired with community functional indices, can track the decline and recovery of bird taxonomic and functional diversity following harvest. These tools can guide retention targets that help limit forest degradation and support the post-harvest recovery of bird communities.
 
 \pagebreak
 
@@ -258,121 +294,249 @@ Conserving boreal birds requires understanding how forestry affects their popula
 \renewcommand{\arraystretch}{1}
 
 ```{r appendixSetup, include=FALSE}
-app_dir <- "../3_output/tables/appendix"
-read_app <- function(f) {
+# Supplementary tables and figures come from the m3f run of
+# 1_code/cjfm_revisions/apriori_models_pipeline.R. Until a file
+# exists, its table prints a one-row placeholder (and its figure a
+# note) so the appendix still knits and S-numbering stays fixed.
+app_dir <- "../3_output/cjfm_revisions/tables/manuscript_m3f"
+app_fig_dir <- "../3_output/cjfm_revisions/figures/manuscript_m3f"
+
+# Most recent m3f table for a file stem, or NULL if not yet written.
+read_app <- function(stem) {
+  f <- list.files(
+    app_dir,
+    pattern = paste0("^", stem, "_m3f_.*\\.csv$"),
+    full.names = TRUE
+  )
+  if (!length(f)) return(NULL)
   read.csv(
-    file.path(app_dir, f),
+    sort(f, decreasing = TRUE)[1],
     check.names = FALSE,
     stringsAsFactors = FALSE,
     fileEncoding = "UTF-8"
   )
 }
+# Most recent m3f figure matching a pattern, or NULL.
+find_fig <- function(pattern) {
+  f <- list.files(app_fig_dir, pattern = pattern, full.names = TRUE)
+  if (!length(f)) NULL else sort(f, decreasing = TRUE)[1]
+}
+pending_tab <- function(caption) {
+  kable(
+    data.frame(Status = "Pending the m3f pipeline run"),
+    "latex", booktabs = TRUE, caption = caption
+  )
+}
+
+# LaTeX-safe display text: escape underscores, percent signs and
+# ampersands, and typeset the intensity metric and products.
+tex <- function(x) {
+  x <- gsub("([_%&])", "\\\\\\1", x)
+  x <- gsub("RΔNBR|RdNBR|dNBR\\\\_perc", "R$\\\\Delta$NBR", x)
+  gsub(" × ", " $\\times$ ", x, fixed = TRUE)
+}
+# Round numeric columns and make text columns LaTeX-safe.
+tidy_tab <- function(d, digits = 3) {
+  d[] <- lapply(d, function(col) {
+    if (is.numeric(col)) round(col, digits) else tex(col)
+  })
+  names(d) <- tex(names(d))
+  d
+}
+# Short response codes so repeated label columns fit the page.
+rlab <- c(
+  "Richness" = "Richness", "Taxonomic richness" = "Richness",
+  "Shannon diversity" = "Shannon",
+  "Functional richness (FRic)" = "FRic",
+  "Functional evenness (FEve)" = "FEve",
+  "Functional divergence (FDiv)" = "FDiv",
+  "Functional dispersion (FDis)" = "FDis"
+)
+short_resp <- function(x) ifelse(x %in% names(rlab), rlab[x], x)
+# Harvest terms of each hypothesis, for the candidate-set table.
+render_harvest <- function(h) {
+  t2 <- "T + T\\textsuperscript{2}"
+  unname(c(
+    H1 = t2,
+    H2 = paste0(t2, " + R$\\Delta$NBR"),
+    H3 = paste0("(", t2, ") $\\times$ R$\\Delta$NBR"),
+    M0 = "--"
+  )[h])
+}
+# Coefficient names: time terms, intensity, effort and products.
+render_term <- function(x) {
+  x <- gsub("ss_dst_timelag_nbr^2", "T\\textsuperscript{2}", x,
+            fixed = TRUE)
+  x <- gsub("ss_dst_timelag_nbr", "T", x, fixed = TRUE)
+  x <- gsub("^si_z$", "Sampling effort", x)
+  tex(x)
+}
 ```
 
 ```{r S1aic}
-s1 <- read_app("S1_candidate_models_AIC.csv")
-# Keep only the five best-supported models (lowest AIC) per response; the
-# `model` column is the within-response rank (1 = best).
-s1 <- s1[s1$model <= 5, ]
-# Renumber the Model column sequentially within each response. Rows are ordered
-# by dAIC, but the stored model index is the original dredge rank, so it can
-# read out of sequence (e.g. 1, 2, 3, 5, 4); reset it to 1..n per response.
-s1$model <- ave(s1$model, s1$response, FUN = seq_along)
-# The table builder listed two fit-statistic columns (dAIC, w_AIC) among the
-# model terms; drop them, the implicit intercept, and the constant offset.
-s1$terms <- gsub("\\s*\\+\\s*(dAIC|w_AIC)\\b", "", s1$terms)
-s1$terms <- gsub("\\(Intercept\\) \\+ ", "", s1$terms)
-s1$terms <- gsub(" \\+ offset\\(log\\(sampling_intensity\\)\\)", "", s1$terms)
-
-# Render each model's term list as an equation using the predictor names from
-# the code: degree-2 poly -> linear + quadratic, ':' interaction -> product.
-esc <- function(x) gsub("_", "\\\\_", x) # escape underscores for LaTeX text
-disp <- function(x) if (x == "dNBR_perc") "R$\\Delta$NBR" else x # display name
-render_var <- function(v) {
-  v <- trimws(v)
-  pm <- regmatches(v, regexec("^poly\\(\\s*([A-Za-z_]+)\\s*,", v))[[1]]
-  if (length(pm) == 2) {
-    nm <- esc(disp(pm[2]))
-    return(paste0(nm, " + ", nm, "\\textsuperscript{2}"))
-  }
-  esc(disp(v))
+s1 <- read_app("candidate_sets_all")
+cap_s1 <- "All 25 candidate models for each response, ranked by AICc, with degrees of freedom (df), $\\Delta$AICc, Akaike weight, and marginal ($R^2_m$) and conditional ($R^2_c$) $R^2$. Harvest terms: T, time since harvest; T\\textsuperscript{2}, its quadratic term. Covariate groups: LC, land cover; VS, vegetation structure; SP, survey context."
+if (is.null(s1)) {
+  pending_tab(cap_s1)
+} else {
+  s1 <- data.frame(
+    Response = short_resp(s1$Response),
+    Harvest = render_harvest(s1$Hypothesis),
+    Groups = gsub("_", ", ", sub("^none$", "--", s1[["Covariate groups"]])),
+    VS = ifelse(grepl("VS", s1[["Covariate groups"]]), "Yes", "No"),
+    df = s1$df,
+    AICc = round(s1$AICc, 1),
+    dAICc = round(s1[["dAICc (all 25)"]], 2),
+    Weight = round(s1$Weight, 3),
+    R2m = round(s1$R2m, 3),
+    R2c = round(s1$R2c, 3)
+  )
+  kable(
+    s1, "latex", booktabs = TRUE, longtable = TRUE, escape = FALSE,
+    row.names = FALSE,
+    col.names = c("Response", "Harvest terms", "Covariate groups",
+                  "VS", "df", "AICc", "$\\Delta$AICc", "Weight",
+                  "$R^2_m$", "$R^2_c$"),
+    caption = cap_s1
+  ) %>%
+    kable_styling(latex_options = c("repeat_header"), font_size = 7,
+                  repeat_header_method = "replace",
+                  repeat_header_text = "\\textit{(continued)}")
 }
-render_factor <- function(f) {
-  parts <- vapply(strsplit(f, ":", fixed = TRUE)[[1]], render_var, character(1))
-  parts <- ifelse(grepl("\\+", parts), paste0("(", parts, ")"), parts)
-  paste(parts, collapse = " $\\times$ ")
-}
-render_terms <- function(s) {
-  fac <- strsplit(s, " + ", fixed = TRUE)[[1]]
-  paste(vapply(fac, render_factor, character(1)), collapse = " + ")
-}
-s1$terms <- vapply(s1$terms, render_terms, character(1))
-
-# Short response codes so the repeated label column does not overrun the page.
-rlab <- c(
-  "Taxonomic richness" = "Richness", "Shannon diversity" = "Shannon",
-  "Functional richness (FRic)" = "FRic", "Functional evenness (FEve)" = "FEve",
-  "Functional divergence (FDiv)" = "FDiv", "Functional dispersion (FDis)" = "FDis"
-)
-s1$response <- ifelse(s1$response %in% names(rlab), rlab[s1$response], s1$response)
-
-kable(
-  s1, "latex", booktabs = TRUE, longtable = TRUE, escape = FALSE,
-  row.names = FALSE,
-  col.names = c("Response", "Model", "Terms", "df", "AIC", "$\\Delta$AIC",
-                "weight", "R2m", "R2c"),
-  caption = "The five best-supported candidate models (lowest AIC) for each response, with degrees of freedom (df), AIC, $\\Delta$AIC, Akaike weight, and marginal ($R^2_m$) and conditional ($R^2_c$) pseudo-$R^2$."
-) %>%
-  kable_styling(latex_options = c("repeat_header"), font_size = 6,
-                repeat_header_method = "replace",
-                repeat_header_text = "\\textit{(continued)}") %>%
-  column_spec(1, width = "1.5cm") %>%
-  column_spec(3, width = "6.4cm")
 ```
 
 ```{r S2coef}
-s2 <- read_app("S2_top_model_coefficients.csv")
-# semipartial_R2 is all NA here (partR2 does not support the Gamma models);
-# the reported semi-partial R2 in the main text comes from r2glmm::r2beta.
-s2 <- s2[, c("response", "term", "estimate", "std_error",
-             "conf_low", "conf_high")]
-s2 <- s2[s2$term != "scale(sampling_intensity)", ]
-
-# Format coefficient names to match Table S1: dNBR_perc -> RdNBR (delta),
-# poly(x, 2)1/2 -> x / x^2, scale(x) -> x, ':' interaction -> product.
-esc <- function(x) gsub("_", "\\\\_", x)
-disp <- function(x) if (x == "dNBR_perc") "R$\\Delta$NBR" else esc(x)
-render_part <- function(p) {
-  p <- trimws(p)
-  m <- regmatches(p, regexec("^poly\\(\\s*([A-Za-z_]+)\\s*,.*\\)([12])$", p))[[1]]
-  if (length(m) == 3) {
-    base <- disp(m[2])
-    return(if (m[3] == "2") paste0(base, "\\textsuperscript{2}") else base)
-  }
-  m2 <- regmatches(p, regexec("^scale\\(\\s*([A-Za-z_]+)\\s*\\)$", p))[[1]]
-  if (length(m2) == 2) return(disp(m2[2]))
-  if (p == "(Intercept)") return("(Intercept)")
-  disp(p)
+s2 <- read_app("coefficients_estimation")
+cap_s2 <- "Fixed-effect coefficients of the estimation model (additive, H2, with all covariate groups) and its interaction alternative (H3) for each response, with standard errors (SE), Wald 95\\% confidence intervals, and bootstrap 95\\% percentile intervals. Continuous predictors are standardized. T, time since harvest."
+if (is.null(s2)) {
+  pending_tab(cap_s2)
+} else {
+  s2 <- data.frame(
+    Response = short_resp(s2$Response),
+    Model = ifelse(grepl("^H3", s2$Model), "H3", "H2"),
+    Term = render_term(s2$Term),
+    Estimate = round(s2$estimate, 3),
+    SE = round(s2$se, 3),
+    Wald = sprintf("%.3f to %.3f", s2$wald_lwr, s2$wald_upr),
+    Boot = sprintf("%.3f to %.3f", s2$boot_lwr, s2$boot_upr)
+  )
+  kable(
+    s2, "latex", booktabs = TRUE, longtable = TRUE, escape = FALSE,
+    row.names = FALSE,
+    col.names = c("Response", "Model", "Term", "Estimate", "SE",
+                  "Wald 95\\% CI", "Bootstrap 95\\% CI"),
+    caption = cap_s2
+  ) %>%
+    kable_styling(latex_options = c("repeat_header"), font_size = 7,
+                  repeat_header_method = "replace",
+                  repeat_header_text = "\\textit{(continued)}")
 }
-render_term <- function(t) {
-  parts <- vapply(strsplit(t, ":", fixed = TRUE)[[1]], render_part, character(1))
-  paste(parts, collapse = " $\\times$ ")
-}
-s2$term <- vapply(s2$term, render_term, character(1))
+```
 
-kable(
-  s2, "latex", booktabs = TRUE, longtable = TRUE, escape = FALSE,
-  row.names = FALSE,
-  col.names = c("Response", "Term", "Estimate", "SE",
-                "95\\% CI lower", "95\\% CI upper"),
-  caption = "Fixed-effect coefficients of the reported top model for each response, with standard errors (SE) and Wald 95\\% confidence intervals."
-) %>%
-  kable_styling(latex_options = c("repeat_header"), font_size = 7,
-                repeat_header_method = "replace",
-                repeat_header_text = "\\textit{(continued)}") %>%
-  column_spec(2, width = "6cm")
+```{r S3sens}
+s3 <- read_app("recovery_years_sensitivity")
+cap_s3 <- "First and second baseline crossings (years since harvest, with 95\\% bootstrap intervals) by R$\\Delta$NBR class from the estimation model and the three sensitivity approaches: the interaction model, the additive model without vegetation structure, and unconditional trajectories from each replicate's selected model."
+if (is.null(s3)) {
+  pending_tab(cap_s3)
+} else {
+  kable(
+    tidy_tab(s3), "latex", booktabs = TRUE, longtable = TRUE,
+    escape = FALSE, row.names = FALSE, caption = cap_s3
+  ) %>%
+    kable_styling(latex_options = c("repeat_header"), font_size = 7,
+                  repeat_header_method = "replace",
+                  repeat_header_text = "\\textit{(continued)}")
+}
+```
+
+```{r S4intensity}
+s4 <- read_app("intensity_effect_with_without_VS")
+cap_s4 <- "Coefficient of R$\\Delta$NBR in the additive model with and without vegetation structure, with bootstrap 95\\% intervals, and the change in AICc and marginal $R^2$ from adding vegetation structure."
+if (is.null(s4)) {
+  pending_tab(cap_s4)
+} else {
+  kable(
+    tidy_tab(s4), "latex", booktabs = TRUE, escape = FALSE,
+    row.names = FALSE, caption = cap_s4
+  ) %>%
+    kable_styling(latex_options = c("scale_down", "hold_position"),
+                  font_size = 7)
+}
+```
+
+```{r S5hypTotal}
+s5 <- read_app("hypothesis_weights_total")
+cap_s5 <- "Hypothesis support among the 13 candidate models without vegetation structure: best model per hypothesis, $\\Delta$AICc, summed Akaike weight, marginal $R^2$ of the best model, and the evidence ratio for an effect of harvest intensity."
+if (is.null(s5)) {
+  pending_tab(cap_s5)
+} else {
+  kable(
+    tidy_tab(s5), "latex", booktabs = TRUE, longtable = TRUE,
+    escape = FALSE, row.names = FALSE, caption = cap_s5
+  ) %>%
+    kable_styling(latex_options = c("repeat_header"), font_size = 7,
+                  repeat_header_method = "replace",
+                  repeat_header_text = "\\textit{(continued)}")
+}
+```
+
+```{r S6obj3}
+s6 <- read_app("obj3_comparison")
+cap_s6 <- "Comparison of R$\\Delta$NBR with the CAS-FRI disturbance extent class on harvest areas with a CAS-FRI class: the time-only model (H1), the additive model with R$\\Delta$NBR (H2), and the additive model with the CAS-FRI class in place of R$\\Delta$NBR. The 96--100\\% class made up approximately 90\\% of the classified harvested observations."
+if (is.null(s6)) {
+  pending_tab(cap_s6)
+} else {
+  kable(
+    tidy_tab(s6), "latex", booktabs = TRUE, escape = FALSE,
+    row.names = FALSE, caption = cap_s6
+  ) %>%
+    kable_styling(latex_options = c("scale_down", "hold_position"),
+                  font_size = 7)
+}
+```
+
+```{r S7conv}
+s7 <- read_app("convergence_check")
+cap_s7 <- "Convergence check of the full-data fits that returned convergence warnings: log-likelihood and maximum relative difference in fixed effects under each alternative optimizer, and the verdict applied."
+if (is.null(s7)) {
+  pending_tab(cap_s7)
+} else {
+  # Drop the optimizer message text, which overruns the page.
+  s7 <- s7[, setdiff(names(s7), c("message", "Message"))]
+  kable(
+    tidy_tab(s7), "latex", booktabs = TRUE, longtable = TRUE,
+    escape = FALSE, row.names = FALSE, caption = cap_s7
+  ) %>%
+    kable_styling(latex_options = c("repeat_header"), font_size = 7,
+                  repeat_header_method = "replace",
+                  repeat_header_text = "\\textit{(continued)}")
+}
 ```
 
 \renewcommand{\thetable}{\arabic{table}}
+
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\setcounter{figure}{0}
+
+```{r S1figH3, results="asis", fig.cap="Recovery curves from the interaction model (H3) with all covariate groups, by R$\\Delta$NBR class, with vegetation structure held at its mean. Layout and symbols as in Figures \\ref{fig:recovTax} and \\ref{fig:recovFunc}.", out.width="100%", fig.pos="H"}
+f <- find_fig("^recovery_curves_all_.*H3.*\\.png$")
+if (is.null(f)) {
+  cat("\\textit{Supplementary figure (interaction-model curves) pending the m3f pipeline run.}\n")
+} else {
+  knitr::include_graphics(f)
+}
+```
+
+```{r S2figTotal, results="asis", fig.cap="Recovery curves from the additive model without vegetation structure, by R$\\Delta$NBR class. Layout and symbols as in Figures \\ref{fig:recovTax} and \\ref{fig:recovFunc}.", out.width="100%", fig.pos="H"}
+f <- find_fig("^recovery_curves_all_.*total.*\\.png$")
+if (is.null(f)) {
+  cat("\\textit{Supplementary figure (curves without vegetation structure) pending the m3f pipeline run.}\n")
+} else {
+  knitr::include_graphics(f)
+}
+```
+
+\renewcommand{\thefigure}{\arabic{figure}}
 
 \pagebreak
