@@ -111,11 +111,13 @@
 #     model, bootstrap and table uses the same subset. Covariates
 #     keep the scaling from the full data set (a linear shift that
 #     changes intercepts, not fits); si_z is re-standardized on the
-#     subset as before. The m2 regression check (Section 6) is
-#     skipped (regression_check_applies = FALSE): subset refits
-#     cannot reproduce the published full-data m2 fits. The
-#     checkpoint summary reports it as not applicable, and no
-#     regression_check_m2 table is written.
+#     subset as before. Checks tied to the full data set are off
+#     (full_data_checks = FALSE): the m2 regression check (Section
+#     6) is skipped, since subset refits cannot reproduce the
+#     published full-data m2 fits, and the Phase 0 row counts per
+#     response (expected_rows) are not asserted. The checkpoint
+#     summary reports the regression check as not applicable, and
+#     no regression_check_m2 table is written.
 #   - Sections 12-17 (m3e): allFit convergence check of flagged
 #     fits; hypothesis weights within the total set (no vegetation
 #     structure, VS) and the mediated set (with VS); recovery curves
@@ -310,10 +312,12 @@ data <- data %>%
 # FALSE loads the most recent saved output instead of refitting.
 run_selection <- TRUE # Sections 4-5: fit candidates, select, test
 run_regression_check <- TRUE # Section 6: m2 vs published objects
-# FALSE skips Section 6 entirely: the published m2 fits used all
-# stations, so refits on the v2 Boreal and Foothills subset (1.4)
-# cannot reproduce them. Set TRUE again for full-data runs.
-regression_check_applies <- FALSE
+# FALSE turns off checks tied to the full data set: Section 6 is
+# skipped and the Phase 0 row counts (expected_rows) are not
+# asserted. The published m2 fits and those counts used all
+# stations, so the v2 Boreal and Foothills subset (1.4) cannot
+# match them. Set TRUE again for full-data runs.
+full_data_checks <- FALSE
 # Reuse candidate fits saved earlier today (cheap reruns of 4-6).
 reuse_fits <- TRUE
 run_cv <- TRUE # Section 10: grouped CV of the selected models
@@ -366,7 +370,8 @@ candidate_vars <- unique(c(
   "si_z", "HFI_ID", "survey_year"
 ))
 
-# Rows per response from the Phase 0 recon; asserted below (C5).
+# Rows per response from the Phase 0 recon (full data); asserted
+# in fit_set() only when full_data_checks is TRUE (C5).
 expected_rows <- c(
   richness = 3054, shan = 2941, FRic = 2810,
   FEve = 2810, FDiv = 2810, FDis = 2941
@@ -434,8 +439,8 @@ casfri_file <- paste0(
 )
 # xy_file and regions_file are defined in 1.4.
 casfri_classes <- c(
-  "25" = "1–25", "50" = "26–50", "75" = "51–75",
-  "95" = "76–95", "100" = "96–100"
+  "25" = "1\u201325", "50" = "26\u201350", "75" = "51\u201375",
+  "95" = "76\u201395", "100" = "96\u2013100"
 )
 casfri_regions <- study_regions # same subset as the models (1.4)
 min_class_areas <- 10 # flag classes with fewer harvest areas
@@ -829,7 +834,7 @@ fit_set <- function(resp, positive) {
   ))
   stopifnot(
     attr(d, "rows_dropped") == 0,
-    nrow(d) == expected_rows[[resp]]
+    !full_data_checks || nrow(d) == expected_rows[[resp]]
   )
 
   if (reuse_fits && file.exists(cand_file)) {
@@ -1436,9 +1441,9 @@ resp_lab <- function(r) unname(y_labels[r])
 # Format a point estimate with its 95 % interval.
 fmt_ci <- function(pt, lwr, upr) {
   ifelse(
-    is.na(pt), "—",
+    is.na(pt), "\u2014",
     ifelse(is.finite(lwr) & is.finite(upr),
-      sprintf("%.1f (%.1f–%.1f)", pt, lwr, upr),
+      sprintf("%.1f (%.1f\u2013%.1f)", pt, lwr, upr),
       sprintf("%.1f", pt)
     )
   )
@@ -1631,7 +1636,7 @@ section_msg(6, "Regression check & checkpoint", "START")
 
 ## 6.1 Regression check ----
 # reg_status is "PASS", "FAIL" or "not applicable (subset)".
-if (!regression_check_applies) {
+if (!full_data_checks) {
   reg_status <- "not applicable (subset)"
   cat("  REGRESSION CHECK: skipped,", reg_status, "\n")
 } else if (run_regression_check) {
@@ -3754,8 +3759,8 @@ pretty_term <- function(x) {
       "poly\\(ss_dst_timelag_nbr, 2, raw = TRUE\\)2",
       "ss_dst_timelag_nbr^2", .
     ) %>%
-    gsub("dNBR_perc", "RΔNBR", .) %>%
-    gsub(":", " × ", .) %>%
+    gsub("dNBR_perc", "R\u0394NBR", .) %>%
+    gsub(":", " \u00d7 ", .) %>%
     gsub("^casfri_class", "CAS-FRI class ", .)
 }
 
