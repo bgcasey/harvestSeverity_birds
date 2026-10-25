@@ -7,7 +7,14 @@
 #     bd_cov_processed_scaled_filtered_2023-04-19.rData
 #   - 3_output/models/<resp>_m2_<date>.rData (published m2 fits,
 #     read only, used by the regression check)
+#   - 0_data/manual/spatial/bird/ss_xy.rData (station locations)
+#   - 0_data/external/natural_regions_subregions_of_alberta/
+#     natural_regions_subregions_of_alberta.shp (natural regions,
+#     used to keep Boreal and Foothills stations only)
 # outputs:
+#   - v2 (Boreal and Foothills only): every output listed below is
+#     written under 3_output/cjfm_revisions/v2/ in place of
+#     3_output/cjfm_revisions/, so v1 results stay intact.
 #   - 3_output/cjfm_revisions/models/cand_<resp>_m3_<date>.rds
 #   - 3_output/cjfm_revisions/models/m3_formulas_<date>.rds
 #   - 3_output/cjfm_revisions/tables/selection_<resp>_m3_<date>.csv
@@ -98,7 +105,17 @@
 #   - Section 10 cross-validates the selected models; Section 11
 #     writes every manuscript table and figure plus m2 vs m3
 #     comparisons. Nothing is written outside
-#     3_output/cjfm_revisions/.
+#     3_output/cjfm_revisions/v2/.
+#   - v2 drops stations outside the Boreal and Foothills natural
+#     regions (mainly Rocky Mountain) before any modelling, so every
+#     model, bootstrap and table uses the same subset. Covariates
+#     keep the scaling from the full data set (a linear shift that
+#     changes intercepts, not fits); si_z is re-standardized on the
+#     subset as before. The m2 regression check (Section 6) is
+#     skipped (regression_check_applies = FALSE): subset refits
+#     cannot reproduce the published full-data m2 fits. The
+#     checkpoint summary reports it as not applicable, and no
+#     regression_check_m2 table is written.
 #   - Sections 12-17 (m3e): allFit convergence check of flagged
 #     fits; hypothesis weights within the total set (no vegetation
 #     structure, VS) and the mediated set (with VS); recovery curves
@@ -129,8 +146,8 @@
 #     the weights (its likelihood is not used).
 #   - Deviations from AGENTS.md (user's choice): code sits in
 #     1_code/cjfm_revisions/ rather than a language folder, and
-#     outputs go to 3_output/cjfm_revisions/ rather than a version
-#     folder.
+#     outputs go to 3_output/cjfm_revisions/<version>/ rather than
+#     3_output/<version>/.
 #   - Run from the project root: Rscript
 #     1_code/cjfm_revisions/apriori_models_pipeline.R
 # ---
@@ -174,7 +191,10 @@ model_tag <- "m3"
 # Date stamp of this analysis run, fixed so reruns reuse its saved
 # candidate fits and bootstrap chunks instead of refitting.
 run_date <- as.Date("2026-10-20")
-out_dir <- file.path("3_output", "cjfm_revisions")
+# v2: Boreal and Foothills stations only (see 1.3); kept apart from
+# the v1 outputs in 3_output/cjfm_revisions/ for comparison.
+out_version <- "v2"
+out_dir <- file.path("3_output", "cjfm_revisions", out_version)
 out_sub <- c("models", "tables", "validation", "figures", "logs")
 for (s in out_sub) {
   dir.create(file.path(out_dir, s),
@@ -210,6 +230,51 @@ load(data_file)
 data <- bd_cov_processed_scaled_filtered %>%
   dplyr::filter(n_count <= 5)
 cat("  rows after n_count <= 5:", nrow(data), "\n")
+
+## 1.4 Restrict to Boreal and Foothills ----
+# Drop stations outside the Boreal and Foothills natural regions
+# (mainly Rocky Mountain), whose succession and harvest regimes
+# differ. Filtering here, before any scaling of effort or model
+# fitting, keeps every candidate, bootstrap and CV on one subset.
+# Stations with no region match (outside the polygons) are dropped.
+study_regions <- c("Boreal", "Foothills")
+xy_file <- "0_data/manual/spatial/bird/ss_xy.rData"
+regions_file <- paste0(
+  "0_data/external/natural_regions_subregions_of_alberta/",
+  "natural_regions_subregions_of_alberta.shp"
+)
+stopifnot(file.exists(xy_file), file.exists(regions_file))
+xy_env <- new.env()
+load(xy_file, envir = xy_env) # ss_xy
+nat_regions <- sf::st_read(regions_file, quiet = TRUE)
+station_region <- xy_env$ss_xy %>%
+  ungroup() %>%
+  distinct(SS, geometry) %>%
+  filter(SS %in% data$SS) %>%
+  sf::st_transform(sf::st_crs(nat_regions)) %>%
+  sf::st_join(nat_regions["NRNAME"]) %>%
+  sf::st_drop_geometry() %>%
+  distinct(SS, region = NRNAME)
+# A station on a region boundary can match two polygons; it must
+# fall wholly in the study regions to be kept.
+station_keep <- station_region %>%
+  group_by(SS) %>%
+  summarise(
+    keep = all(!is.na(region) & region %in% study_regions),
+    .groups = "drop"
+  )
+cat("  stations by natural region:\n")
+print(table(station_region$region, useNA = "ifany"))
+n_before <- nrow(data)
+data <- data %>%
+  dplyr::filter(SS %in% station_keep$SS[station_keep$keep])
+cat(
+  "  rows after region filter (",
+  paste(study_regions, collapse = ", "), "):", nrow(data),
+  "of", n_before, "\n"
+)
+stopifnot(nrow(data) > 0)
+rm(xy_env)
 section_msg(1, "Setup", "DONE")
 
 # 2. Parameters and run controls ----
@@ -245,6 +310,10 @@ data <- data %>%
 # FALSE loads the most recent saved output instead of refitting.
 run_selection <- TRUE # Sections 4-5: fit candidates, select, test
 run_regression_check <- TRUE # Section 6: m2 vs published objects
+# FALSE skips Section 6 entirely: the published m2 fits used all
+# stations, so refits on the v2 Boreal and Foothills subset (1.4)
+# cannot reproduce them. Set TRUE again for full-data runs.
+regression_check_applies <- FALSE
 # Reuse candidate fits saved earlier today (cheap reruns of 4-6).
 reuse_fits <- TRUE
 run_cv <- TRUE # Section 10: grouped CV of the selected models
@@ -363,16 +432,12 @@ casfri_file <- paste0(
   "0_data/manual/spatial/",
   "ss_xy_harvest_df_2023-03-16.rData"
 )
-xy_file <- "0_data/manual/spatial/bird/ss_xy.rData"
-regions_file <- paste0(
-  "0_data/external/natural_regions_subregions_of_alberta/",
-  "natural_regions_subregions_of_alberta.shp"
-)
+# xy_file and regions_file are defined in 1.4.
 casfri_classes <- c(
   "25" = "1–25", "50" = "26–50", "75" = "51–75",
   "95" = "76–95", "100" = "96–100"
 )
-casfri_regions <- c("Boreal", "Foothills")
+casfri_regions <- study_regions # same subset as the models (1.4)
 min_class_areas <- 10 # flag classes with fewer harvest areas
 
 ## 2.6 Fixed-model recovery figure ----
@@ -1565,7 +1630,11 @@ section_msg(6, "Regression check & checkpoint", "START")
 # changes those two coefficients but not the likelihood.
 
 ## 6.1 Regression check ----
-if (run_regression_check) {
+# reg_status is "PASS", "FAIL" or "not applicable (subset)".
+if (!regression_check_applies) {
+  reg_status <- "not applicable (subset)"
+  cat("  REGRESSION CHECK: skipped,", reg_status, "\n")
+} else if (run_regression_check) {
   coef_tol <- 1e-4 # abs diff <= tol * max(1, |published|)
   loglik_tol <- 0.01 # absolute log-likelihood units
   reg_check <- purrr::pmap_dfr(
@@ -1619,13 +1688,13 @@ if (run_regression_check) {
     out_path("tables", "regression_check", ".csv", tag = "m2"),
     row.names = FALSE
   )
-  reg_pass <- all(reg_check$pass)
-  cat("  REGRESSION CHECK:", if (reg_pass) "PASS" else "FAIL", "\n")
+  reg_status <- if (all(reg_check$pass)) "PASS" else "FAIL"
+  cat("  REGRESSION CHECK:", reg_status, "\n")
 } else {
   reg_check <- read.csv(
     latest_output("tables", "^regression_check_m2_.*\\.csv$")
   )
-  reg_pass <- all(reg_check$pass)
+  reg_status <- if (all(reg_check$pass)) "PASS" else "FAIL"
 }
 
 ## 6.2 Checkpoint summary ----
@@ -1689,7 +1758,7 @@ checkpoint_md <- c(
   "",
   sprintf(
     "**Regression check (m2 refit vs published objects):** %s",
-    if (reg_pass) "PASS" else "FAIL"
+    reg_status
   ),
   "",
   sprintf(
