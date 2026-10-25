@@ -23,9 +23,11 @@ Files follow `<stem>_<tag>_<id>.<ext>`.
 |---|---|---|
 | `tag` | `m3` | A priori candidate-set analysis (Sections 1–11) |
 | | `m3e` | Extension: total-effect hypotheses, estimation models, Objective 3 (Sections 12–17) |
+| | `m3f` | Manuscript outputs for the fixed curve model `H2_LC_VS_SP` (Section 19) |
 | | `m2` | Regression check against the published `_m2` models |
 | `id` | `2026-10-20` | m3 analysis date and bootstrap run id (`run_date`, `boot_run_id`) |
 | | `2026-10-23` | m3e run date (`m3e_date`) |
+| | `2026-10-24` | m3f run date (`m3f_date`) |
 | | `timing_test` | 5-replicate timing test. These are **placeholders, not for reporting**; they duplicate several m3 files. |
 
 `<resp>` is one of `richness`, `shan`, `FRic`, `FEve`, `FDiv`,
@@ -36,6 +38,8 @@ Files follow `<stem>_<tag>_<id>.<ext>`.
 - `Rscript 1_code/cjfm_revisions/apriori_models_pipeline.R` runs everything.
 - Add `tables` to rebuild the m3 tables and figures from saved outputs.
 - Add `m3e` to run only Sections 12–17, writing nothing with the m3 tag.
+- Add `curvefig` to build only the Section 18 figure.
+- Add `m3f` to run only Section 19 from saved m3 and m3e outputs (about 10 min, most of it CV).
 - Add `test` for the timing test.
 
 ---
@@ -175,6 +179,41 @@ Folders: `tables/manuscript_m3e/` (.csv + .md) and
 | Output | File stem | Description | How it will be reported |
 |---|---|---|---|
 | Review packet | `tables/review_packet_m3e` (.md) | Numbers from Sections 12–16 (convergence, hypothesis support, intensity effect, mediation, recovery comparison, Objective 3) and links to every m3e output | Internal decision document |
+
+## 6b. Fixed curve-model outputs (m3f, Section 19)
+
+Tag `m3f`, id `2026-10-24`. Curve model `H2_LC_VS_SP`; sensitivity
+models `H3_LC_VS_SP` and `H2_LC_SP` (no VS), plus unconditional
+selection over all 25 models. Inputs: `selection_all_m3e` (verdicts
+applied), the m3 bootstrap chunks, saved candidate fits, and the m3e
+Objective 3 and convergence tables. Only the CV refits models.
+
+These are the sources the revised manuscript (`4_manuscript/retn_nbr.md`)
+reads or quotes. The appendix reads `tables/manuscript_m3f/` directly.
+
+| Output | File stem | Description | How it will be reported |
+|---|---|---|---|
+| Hypothesis weights, full | `tables/hypothesis_weights_full` (.csv + .md) | Summed weights per hypothesis over all 25 models, ER_intensity, support label (ER > e supported; ≥ 1 weak) | Main text, Table `hypSupport` |
+| Interaction check | `tables/interaction_check` (.csv + .md) | AICc(H2) − AICc(H3) for each covariate subset; `curve_groups` marks LC_VS_SP | Results text |
+| Bootstrap failure rates | `tables/bootstrap_failure_rates` | Fit errors and convergence warnings for the three fixed models | Results caveat (FRic) |
+| Unconditional hypothesis frequency | `tables/hypothesis_freq_unconditional` | Hypothesis selected per replicate over all 25 models | Response letter |
+| Recovery years, raw | `tables/recovery_years_all` | Crossings for `main`, `H3`, `noVS`, `unconditional` | Source for the tables below |
+| Coefficients, raw | `tables/coefficients_all` | Wald and bootstrap coefficients for the three fixed models | Source for S2 and Results text |
+| Intensity with/without VS, raw | `tables/intensity_effect_with_without_VS` | β of RΔNBR with and without VS, % per 10 points, ΔAICc and ΔR²m from adding VS | Source for S4 and the Discussion limitation |
+| CV, raw | `tables/cv_estimation` | Grouped 10-fold CV of `H2_LC_VS_SP`, Section 10 seeds | Source for Table `cvPerf` |
+| Hypothesis support | `tables/manuscript_m3f/hypothesis_weights_full`, `_total` | Formatted versions | Main text; Table S5 |
+| Recovery years, main | `tables/manuscript_m3f/recovery_years_main` | First and second crossing and % of replicates with no crossing, by class | Tables `firstCross` and `secondCross` |
+| Recovery years, sensitivity | `tables/manuscript_m3f/recovery_years_sensitivity` | All four approaches | Table S3 |
+| Coefficients | `tables/manuscript_m3f/coefficients_estimation` | `H2_LC_VS_SP` and `H3_LC_VS_SP` | Table S2 |
+| Intensity with/without VS | `tables/manuscript_m3f/intensity_effect_with_without_VS` | Formatted | Table S4 |
+| Candidate sets | `tables/manuscript_m3f/candidate_sets_all` | All 25 candidates per response | Table S1 |
+| Objective 3 | `tables/manuscript_m3f/obj3_comparison` | Copy of the m3e comparison (`H2_LC_SP` covariates) | Table S6 |
+| Convergence | `tables/manuscript_m3f/convergence_check` | Copy of the m3e allFit check, without messages | Table S7 |
+| CV | `tables/manuscript_m3f/cv_estimation` | Formatted | Table `cvPerf` |
+| Recovery figures | `figures/manuscript_m3f/recovery_curves_{taxonomic,functional,all}_H2_LC_VS_SP` | Curve model, plain | Figures 3 and 4 |
+| Recovery figures, overlay | `..._H2_LC_VS_SP_overlay` | Same, with unconditional curves dashed | Figures 3 and 4 if the overlay is chosen (D2) |
+| Sensitivity figures | `recovery_curves_all_H3_LC_VS_SP`, `recovery_curves_all_total_H2_LC_SP` | Six-panel H3 and no-VS curves | Figures S1 and S2 |
+| Index | `tables/manuscript_m3f/manuscript_outputs_index_m3f` (.md) | Every m3f file | Internal |
 
 ## 7. Logs
 
