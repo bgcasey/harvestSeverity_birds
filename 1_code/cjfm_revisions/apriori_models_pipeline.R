@@ -2759,9 +2759,12 @@ if (run_m3e) {
     af_out <- readRDS(allfit_file)
     cat("  reusing", allfit_file, "\n")
   } else {
-    # Stored calls hold the symbols `family` and `optimizer`; they
-    # are replaced so allFit can re-evaluate each call, and the
-    # modelling rows are passed explicitly.
+    # Stored calls hold the symbols `family`, `optimizer`, `maxfun`
+    # and `nagq` (local to fit_model()), which do not exist on the
+    # workers. They are replaced so allFit can re-evaluate each
+    # call: nAGQ takes the value the fit used (fits saved before
+    # fit_model() gained `nagq` lack it, so this is a no-op there),
+    # and the modelling rows are passed explicitly.
     tasks <- list()
     for (r in unique(flagged$response)) {
       cand <- load_cand_fits(r)
@@ -2771,6 +2774,7 @@ if (run_m3e) {
         m <- cand$fits[[nm]]$model
         m@call$family <- get_family(r)
         m@call$control <- NULL
+        m@call$nAGQ <- m@devcomp$dims[["nAGQ"]]
         tasks[[length(tasks) + 1]] <- list(
           response = r, model = nm, fit = m, data = d_r
         )
