@@ -130,21 +130,6 @@
 % Print keywords immediately after the abstract environment
 \AtEndEnvironment{abstract}{%
   \par\medskip\noindent\textbf{Keywords:} boreal forest; functional diversity; Landsat time series; retention forestry; songbird communities; spectral recovery}
-\usepackage{booktabs}
-\usepackage{longtable}
-\usepackage{array}
-\usepackage{multirow}
-\usepackage{wrapfig}
-\usepackage{float}
-\usepackage{colortbl}
-\usepackage{pdflscape}
-\usepackage{tabularx}
-\usepackage{xltabular}
-\usepackage{threeparttable}
-\usepackage{threeparttablex}
-\usepackage[normalem]{ulem}
-\usepackage{makecell}
-\usepackage{xcolor}
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
@@ -161,7 +146,7 @@
 
 \title{Predicting avian response to forest harvesting using the Landsat Normalized Burn Ratio}
 \author{Brendan Casey,\orcidlink{0000-0003-4524-2364}\footnote{University of Alberta, Edmonton, AB, Canada. Email: \href{mailto:brendan.casey@ualberta.ca}{\nolinkurl{brendan.casey@ualberta.ca}}} \and Erin Bayne,\orcidlink{0000-0002-0679-4521}\footnote{University of Alberta, Edmonton, AB, Canada.}}
-\date{2026-10-27}
+\date{2026-10-28}
 
 \begin{document}
 \maketitle
@@ -366,7 +351,7 @@ Uncertainty in the recovery trajectories was quantified with a cluster bootstrap
 
 \subsection{Support for the harvest hypotheses}\label{support-for-the-harvest-hypotheses}
 
-Support for an effect of harvest intensity differed among responses (Table \ref{tab:hypSupport}). Models with harvest intensity carried most of the Akaike weight for functional richness (ER = 13.2), functional divergence (ER = 11.4), and species richness (ER = 7.7), weak support for functional evenness (ER = 2.4), and no support for Shannon diversity (ER = 0.56) or functional dispersion (ER = 0.65), for which the time-only hypothesis (H1) had the most weight. The best-supported model for every response included vegetation structure, and the model with sampling effort and random effects only received no weight (\(\Delta\)AICc \(\geq\) 46.0). Marginal \(R^2\) of the best-supported models ranged from 0.095 (functional evenness) to 0.268 (richness).
+Support for an effect of harvest intensity differed among responses (Table \ref{tab:hypSupport}). Harvest intensity was supported for functional richness (ER = 13.2), functional divergence (ER = 11.4), and species richness (ER = 7.7), weakly supported for functional evenness (ER = 2.4), and not supported for Shannon diversity (ER = 0.56) or functional dispersion (ER = 0.65), for which the time-only hypothesis (H1) carried the most weight. The best-supported model for every response included vegetation structure, and the model with sampling effort and random effects only received no weight (\(\Delta\)AICc \(\geq\) 46.0). Marginal \(R^2\) of the best-supported models ranged from 0.095 (functional evenness) to 0.268 (richness).
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.3684}}
@@ -418,13 +403,13 @@ Functional divergence (FDiv) & 0.081 & 0.774 & 0.146 & 11.41 & H2 (LC, VS, SP) \
 Functional dispersion (FDis) & 0.606 & 0.343 & 0.051 & 0.65 & H1 (LC, VS, SP) \\
 \end{longtable}
 
-The interaction between time since harvest and harvest intensity was not supported under our criterion, although it carried substantial weight for two responses. With all covariate groups included, the interaction model (H3) improved on the additive model (H2) by 0.2 AICc units for richness and 1.1 units for functional evenness, below the 2-unit threshold, and was 2.8 to 3.8 units worse for the other responses. The interaction model was nonetheless the single best-ranked model for richness and functional evenness, with summed weights of 0.46 and 0.48. H3 improved on H2 by at least 2 AICc units in seven comparisons with fewer covariate groups (richness with no covariates or survey context only, and functional evenness with no covariates, land cover only, survey context only, land cover and survey context, or land cover and vegetation structure), all of which were at least 10.0 AICc units below the best-supported model.
+The interaction between time since harvest and harvest intensity was not supported under our criterion, although it carried substantial weight for two responses. With all covariate groups included, H3 improved on H2 by 0.2 AICc units for richness and 1.1 units for functional evenness, below the 2-unit threshold, and was 2.8 to 3.8 units worse for the other responses. H3 was nonetheless the best-ranked model for richness and functional evenness, with summed weights of 0.46 and 0.48. H3 improved on H2 by at least 2 AICc units in seven comparisons with fewer covariate groups (richness with no covariates or survey context only; functional evenness with no covariates, land cover only, survey context only, land cover and survey context, or land cover and vegetation structure), but all of these models were at least 10.0 AICc units worse than the best-supported model.
 
-Excluding vegetation structure changed the strength of evidence for intensity but not its direction for most responses (Table \ref{tab:S5hypTotal}). Among models without vegetation structure, support weakened for richness (ER = 1.1), remained for functional richness (ER = 9.1) and functional divergence (ER \textgreater{} 1,000), and remained absent for Shannon diversity (ER = 0.45) and functional dispersion (ER = 0.42). For functional evenness, the interaction model had the most weight among models without vegetation structure (w = 0.89). Adding vegetation structure to the additive model reduced AICc by 4.6 to 31.3 units for every response.
+Excluding vegetation structure changed the strength of evidence for harvest intensity but not its direction for most responses (Table \ref{tab:S5hypTotal}). Among models without vegetation structure, support weakened for richness (ER = 1.1), remained for functional richness (ER = 9.1) and functional divergence (ER \textgreater{} 1,000), and remained absent for Shannon diversity (ER = 0.45) and functional dispersion (ER = 0.42). For functional evenness, H3 carried most of the weight among models without vegetation structure (w = 0.89). Adding vegetation structure to the additive model reduced AICc by 4.6 to 31.3 units for every response.
 
 \subsection{Recovery to the pre-harvest baseline}\label{recovery-to-the-pre-harvest-baseline}
 
-Cluster-bootstrap curves from the estimation model estimated the time since harvest at which each diversity metric reached its modelled pre-harvest baseline (Figures \ref{fig:recovTax} and \ref{fig:recovFunc}). We report the first crossing of the baseline, irrespective of whether the metric approaches it from above or below (Table \ref{tab:firstCross}). Richness, functional evenness, and functional dispersion did not remain at baseline thereafter, instead departing to the opposite side before returning late in the 25-year window; where this occurred we also report the second crossing (Table \ref{tab:secondCross}), and the interval between the two gives the duration of the departure. Shannon diversity at 60--100\% intensity and functional richness at 40--60\% intensity returned to the baseline only at the end of the window.
+Recovery trajectories from the estimation model are shown in Figures \ref{fig:recovTax} and \ref{fig:recovFunc}. We report the first crossing of the baseline, whether the metric approached it from above or below (Table \ref{tab:firstCross}). Richness, functional evenness, and functional dispersion did not remain at the baseline after reaching it, and crossed it a second time within the 25-year window (Table \ref{tab:secondCross}), except richness at 0--20\% intensity, which remained above it. The interval between the two crossings gives the time spent on the opposite side of the baseline. Shannon diversity at 60--100\% intensity and functional richness at 40--60\% intensity also departed from the baseline but returned to it only at the end of the window.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2617}}
@@ -533,39 +518,39 @@ Functional dispersion (FDis) & 22.0 (20.0--24.0) & 21.0 (19.0--23.5) & 20.0 (16.
 \includegraphics[width=1\linewidth,]{../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24} \caption{Modelled functional diversity over time since harvest by R$\Delta$NBR class: (a) functional richness (FRic), (b) functional evenness (FEve), (c) functional divergence (FDiv), (d) functional dispersion (FDis). Trajectories are from the additive model with all covariate groups, with vegetation structure held at its mean. Coloured lines are median predictions with 95\% bootstrap intervals (shading). The dashed horizontal line and grey band give the modelled pre-harvest baseline and its 95\% interval. Dotted verticals mark the year each curve first crosses the baseline; classes without a vertical did not cross within the 25-year window. Support for harvest intensity was weak for (b) and absent for (d), in which the five class curves lie close together.}\label{fig:recovFunc}
 \end{figure}
 
-Recovery estimates were similar across modelling approaches for functional divergence and functional richness, which reached reference levels later at higher intensity in every approach, and less so for richness, Shannon diversity, functional dispersion, and functional evenness (Table \ref{tab:S3sens}). The increase in crossing year with intensity for Shannon diversity (9.5 to 12.0 years) and functional dispersion (7.5 to 12.0 years) in the estimation model was small or absent in the other approaches (Shannon diversity, 7.5 to 10.0 years; functional dispersion, 6.5 to 8.5 years). For richness, crossing years ranged from 9.0 to 10.5 years without vegetation structure, and increased with intensity from 9.0 to 17.5 years in the unconditional trajectories (no crossing at 80--100\%) and from 7.5 to 21.5 years in the interaction model (no crossing at 60--80\%). Functional evenness was the most sensitive: the interaction model and the unconditional trajectories reached its baseline in classes up to 80\% intensity at 15.5 to 23.5 years, whereas the estimation model did so only below 40\%.
+Recovery estimates for functional divergence and functional richness were consistent across modelling approaches, with later crossings at higher intensity in every approach (Table \ref{tab:S3sens}). Estimates for richness, Shannon diversity, functional dispersion, and functional evenness were less consistent. In the estimation model, crossing years increased with intensity for Shannon diversity (9.5 to 12.0 years) and functional dispersion (7.5 to 12.0 years), but this increase was small or absent in the other approaches (Shannon diversity, 7.5 to 10.0 years; functional dispersion, 6.5 to 8.5 years). For richness, crossing years ranged from 9.0 to 10.5 years without vegetation structure, and increased with intensity from 9.0 to 17.5 years in the unconditional trajectories (no crossing at 80--100\%) and from 7.5 to 21.5 years in the interaction model (no crossing at 60--80\%). Functional evenness was the most sensitive: the interaction model and the unconditional trajectories reached its baseline in classes up to 80\% intensity at 15.5 to 23.5 years, whereas the estimation model did so only below 40\%.
 
 \subsection{Species diversity}\label{species-diversity}
 
-Species richness was negatively associated with the percentage of shrub and coniferous cover, latitude, and the distance to the nearest harvest edge, and positively associated with fractional water and herb cover. Richness followed a hump-shaped response to time since harvest, peaking at approximately 17 to 18.5 years, and was lower at higher harvest intensity throughout the window. Richness reached its modelled pre-harvest baseline at a median of 10.0 years at 0--20\% R\(\Delta\)NBR, increasing to 15.5 years at 60--80\%; at 80--100\% the median curve peaked just below the baseline, which was not reached in 58\% of bootstrap replicates. Bootstrap intervals for the crossing years overlapped among classes. At 20--80\% intensity, richness exceeded baseline levels for 5.0 to 13.5 years before returning to them at 20.5 to 25.0 years, and at 0--20\% it remained above baseline to the end of the window.
+Harvest intensity was negatively associated with species richness, but the effect was small and its bootstrap interval included zero (\emph{b} = -0.040, SE = 0.018, \emph{p} = 0.031; bootstrap 95\% CI -0.081 to 0.004), corresponding to approximately 1.3\% fewer species per 10-point increase in R\(\Delta\)NBR. Richness followed a hump-shaped response to time since harvest, peaking at approximately 17 to 18.5 years, and was lower at higher harvest intensity throughout the window. Median richness reached the baseline at 10.0 years at 0--20\% R\(\Delta\)NBR, increasing to 15.5 years at 60--80\%. At 80--100\% the median curve peaked just below the baseline, which was not reached in 58\% of bootstrap replicates. Bootstrap intervals for the crossing years overlapped among classes. At 20--80\% intensity, richness exceeded the baseline for 5.0 to 13.5 years before returning to it at 20.5 to 25.0 years, and at 0--20\% it remained above the baseline to the end of the window.
 
-Harvest intensity was negatively associated with richness, but the effect was small and its bootstrap interval included zero (\emph{b} = -0.040, SE = 0.018, \emph{p} = 0.031; bootstrap 95\% CI -0.081 to 0.004), corresponding to approximately 1.3\% fewer species per 10-point increase in R\(\Delta\)NBR. Among the harvest and habitat terms, the linear term for time since harvest had the largest standardized coefficient (\emph{b} = 0.202, SE = 0.025, \emph{p} \textless{} 0.001), followed by fractional cover of water (\emph{b} = 0.085, SE = 0.008, \emph{p} \textless{} 0.001), the quadratic term for time since harvest (\emph{b} = -0.073, SE = 0.014, \emph{p} \textless{} 0.001), and herb cover (\emph{b} = 0.068, SE = 0.013, \emph{p} \textless{} 0.001).
+Richness was also negatively associated with shrub and coniferous cover, latitude, and the distance to the nearest harvest edge, and positively associated with fractional cover of water and herbs. Among the harvest and habitat terms, the linear term for time since harvest had the largest standardized coefficient (\emph{b} = 0.202, SE = 0.025, \emph{p} \textless{} 0.001), followed by fractional cover of water (\emph{b} = 0.085, SE = 0.008, \emph{p} \textless{} 0.001), the quadratic term for time since harvest (\emph{b} = -0.073, SE = 0.014, \emph{p} \textless{} 0.001), and herb cover (\emph{b} = 0.068, SE = 0.013, \emph{p} \textless{} 0.001).
 
-Shannon diversity index decreased with the percentage of exposed barren land and coniferous cover and the distance to the nearest harvest edge, and increased with fractional cover of water and herbs; associations with shrub cover and the standard deviation of canopy height were weak (\emph{p} \(\geq\) 0.11). Harvest intensity was not supported for Shannon diversity (ER = 0.56; \emph{b} = -0.012, SE = 0.017; bootstrap 95\% CI -0.043 to 0.021). Shannon diversity followed a hump-shaped response to time since harvest, peaking at approximately 17.5 to 18.5 years, and differed little among intensity classes. It reached its modelled pre-harvest baseline at 9.5 to 12.0 years in all classes and remained above it for the rest of the window below 60\% intensity.
+Harvest intensity was not supported for Shannon diversity (ER = 0.56; \emph{b} = -0.012, SE = 0.017; bootstrap 95\% CI -0.043 to 0.021). Shannon diversity followed a hump-shaped response to time since harvest, peaking at approximately 17.5 to 18.5 years, and differed little among intensity classes. It reached the baseline at 9.5 to 12.0 years in all classes and, below 60\% intensity, remained above it for the rest of the window.
 
-The linear term for time since harvest had the largest standardized coefficient for Shannon diversity (\emph{b} = 0.109, SE = 0.025, \emph{p} \textless{} 0.001), followed by the proportion of exposed barren land (\emph{b} = -0.041, SE = 0.008, \emph{p} \textless{} 0.001), the quadratic term for time since harvest (\emph{b} = -0.038, SE = 0.014, \emph{p} \textless{} 0.01), and the proportion of water (\emph{b} = 0.037, SE = 0.004, \emph{p} \textless{} 0.001).
+Shannon diversity decreased with the proportion of exposed barren land, coniferous cover, and the distance to the nearest harvest edge, and increased with fractional cover of water and herbs; associations with shrub cover and the standard deviation of canopy height were weak (\emph{p} \(\geq\) 0.11). The linear term for time since harvest had the largest standardized coefficient (\emph{b} = 0.109, SE = 0.025, \emph{p} \textless{} 0.001), followed by the proportion of exposed barren land (\emph{b} = -0.041, SE = 0.008, \emph{p} \textless{} 0.001), the quadratic term for time since harvest (\emph{b} = -0.038, SE = 0.014, \emph{p} \textless{} 0.01), and the proportion of water (\emph{b} = 0.037, SE = 0.004, \emph{p} \textless{} 0.001).
 
 \subsection{Functional diversity}\label{functional-diversity}
 
-Functional richness had a negative response to shrub and coniferous cover and a positive response to fractional cover of water, herbs, and mixedwood. Harvest intensity was supported for functional richness (ER = 13.2; \emph{b} = -0.105, SE = 0.047, \emph{p} = 0.024; bootstrap 95\% CI -0.209 to -0.003), corresponding to approximately 3.5\% lower functional richness per 10-point increase in R\(\Delta\)NBR. Functional richness increased with time since harvest and levelled off after approximately 20 years, and was lower at higher harvest intensity throughout the window. It reached the modelled pre-harvest baseline at medians of 12.5, 15.5, and 21.5 years at 0--20, 20--40, and 40--60\% intensity. At 60--100\% intensity the median curves remained below the baseline, which was not reached in 66--79\% of replicates. Convergence warnings affected 42\% of bootstrap fits of the estimation model for functional richness, so these estimates are less certain than those for other responses.
+Harvest intensity was supported for functional richness (ER = 13.2; \emph{b} = -0.105, SE = 0.047, \emph{p} = 0.024; bootstrap 95\% CI -0.209 to -0.003), corresponding to approximately 3.5\% lower functional richness per 10-point increase in R\(\Delta\)NBR. Functional richness increased with time since harvest, levelled off after approximately 20 years, and was lower at higher harvest intensity throughout the window. It reached the baseline at medians of 12.5, 15.5, and 21.5 years at 0--20, 20--40, and 40--60\% intensity. At 60--100\% intensity the median curves remained below the baseline, which was not reached in 66--79\% of replicates. Convergence warnings affected 42\% of bootstrap fits of the estimation model for functional richness, so these estimates are less certain than those for other responses.
 
-Among the predictors, the linear term of time since harvest had the largest standardized coefficient for functional richness (\emph{b} = 0.297, SE = 0.065, \emph{p} \textless{} 0.001), followed by shrub cover (\emph{b} = -0.141, SE = 0.031, \emph{p} \textless{} 0.001), fractional cover of water (\emph{b} = 0.128, SE = 0.017, \emph{p} \textless{} 0.001), and R\(\Delta\)NBR.
+Functional richness was negatively associated with shrub and coniferous cover and positively associated with fractional cover of water, herbs, and mixedwood. The linear term for time since harvest had the largest standardized coefficient (\emph{b} = 0.297, SE = 0.065, \emph{p} \textless{} 0.001), followed by shrub cover (\emph{b} = -0.141, SE = 0.031, \emph{p} \textless{} 0.001), fractional cover of water (\emph{b} = 0.128, SE = 0.017, \emph{p} \textless{} 0.001), and R\(\Delta\)NBR.
 
-Functional divergence increased with R\(\Delta\)NBR, herb cover, and fractional water cover, and decreased with the distance to the nearest harvest edge. Harvest intensity was supported for functional divergence (ER = 11.4; \emph{b} = 0.017, SE = 0.007, \emph{p} = 0.011; bootstrap 95\% CI 0.007 to 0.028). Functional divergence was above the baseline at the start of the window in all intensity classes, was higher at higher intensity throughout, and declined toward the baseline after approximately 5 years. It reached the baseline at a median of 17.5 years at 0--20\% intensity, 20.0 years at 20--40\%, and 22.5 to 24.0 years at 40--80\%; at 80--100\% it remained above the baseline at 25 years, with no crossing in 61\% of replicates. The crossing interval for the 0--20\% class did not overlap those for classes above 40\%. Functional divergence was the only metric that did not subsequently depart from the baseline.
+Support for an effect of harvest intensity on functional evenness was weak (ER = 2.4; \emph{b} = -0.010, SE = 0.008, \emph{p} = 0.21; bootstrap 95\% CI -0.023 to 0.003), and neither time since harvest term differed from zero (\emph{p} \(\geq\) 0.066). Functional evenness rose slightly to a peak at approximately 8 years and then declined, and was lower at higher intensity throughout the window. At 0--20\% intensity it was at the baseline from the start of the window and fell below it at 16.0 years; at 20--40\% it reached the baseline at 3.0 years and fell below it at 14.0 years. Above 40\% intensity the median curves remained below the baseline throughout, which was not reached in 48--71\% of replicates. All classes ended the window below reference levels.
 
-Herb cover had the largest standardized coefficient for functional divergence (\emph{b} = 0.024, SE = 0.004, \emph{p} \textless{} 0.001), followed by the distance to the nearest harvest edge (\emph{b} = -0.020, SE = 0.002, \emph{p} \textless{} 0.001), R\(\Delta\)NBR, and the quadratic term of time since harvest (\emph{b} = -0.011, SE = 0.006, \emph{p} = 0.056).
+Functional evenness decreased with herb cover and increased with latitude and the distance to the nearest harvest edge; associations with water, shrubs, and the standard deviation of canopy height were weak (\emph{p} \(\geq\) 0.14). Latitude had the largest standardized coefficient (\emph{b} = 0.020, SE = 0.005, \emph{p} \textless{} 0.001), followed by herb cover (\emph{b} = -0.017, SE = 0.005, \emph{p} \textless{} 0.001) and the distance to the nearest harvest edge (\emph{b} = 0.006, SE = 0.002, \emph{p} \textless{} 0.05).
 
-Functional dispersion was negatively associated with coniferous cover, exposed barren land, and the distance to the nearest harvest edge, and positively associated with fractional water and herb cover. Harvest intensity was not supported for functional dispersion (ER = 0.65; \emph{b} = -0.012, SE = 0.012; bootstrap 95\% CI -0.032 to 0.010), and the five intensity classes lay close together. Functional dispersion followed a hump-shaped response to time since harvest, peaking at approximately 14 years. It reached the modelled pre-harvest baseline at 7.5 to 12.0 years in all classes, exceeded baseline levels for 5.0 to 14.5 years, and returned at 17.0 to 22.0 years, ending the window below reference levels. Differences in crossing years among classes were small relative to their intervals.
+Harvest intensity was supported for functional divergence (ER = 11.4; \emph{b} = 0.017, SE = 0.007, \emph{p} = 0.011; bootstrap 95\% CI 0.007 to 0.028), which was higher at higher intensity throughout the window. Functional divergence was above the baseline at the start of the window in all intensity classes and declined toward it after approximately 5 years. It reached the baseline at a median of 17.5 years at 0--20\% intensity, 20.0 years at 20--40\%, and 22.5 to 24.0 years at 40--80\%; at 80--100\% it remained above the baseline at 25 years, with no crossing in 61\% of replicates. The crossing interval for the 0--20\% class did not overlap those for classes above 40\%. Functional divergence was the only metric that did not depart from the baseline after reaching it.
 
-The linear term of time since harvest had the largest standardized coefficient for functional dispersion (\emph{b} = 0.074, SE = 0.017, \emph{p} \textless{} 0.001), followed by the quadratic term of time since harvest (\emph{b} = -0.038, SE = 0.010, \emph{p} \textless{} 0.001), herb cover (\emph{b} = 0.022, SE = 0.007, \emph{p} \textless{} 0.01), and coniferous cover (\emph{b} = -0.022, SE = 0.008, \emph{p} \textless{} 0.01).
+Functional divergence also increased with herb cover and fractional water cover, and decreased with the distance to the nearest harvest edge. Herb cover had the largest standardized coefficient (\emph{b} = 0.024, SE = 0.004, \emph{p} \textless{} 0.001), followed by the distance to the nearest harvest edge (\emph{b} = -0.020, SE = 0.002, \emph{p} \textless{} 0.001), R\(\Delta\)NBR, and the quadratic term for time since harvest (\emph{b} = -0.011, SE = 0.006, \emph{p} = 0.056).
 
-Functional evenness decreased with herb cover and increased with latitude and the distance to the nearest harvest edge; associations with water, shrubs, and the standard deviation of canopy height were weak (\emph{p} \(\geq\) 0.14). Support for an effect of harvest intensity was weak (ER = 2.4; \emph{b} = -0.010, SE = 0.008, \emph{p} = 0.21; bootstrap 95\% CI -0.023 to 0.003), and neither time since harvest term differed from zero (\emph{p} \(\geq\) 0.066). Functional evenness rose slightly to a peak at approximately 8 years and then declined, and was lower at higher intensity throughout. At 0--20\% intensity it was at the baseline from the start of the window and fell below it at 16.0 years; at 20--40\% it reached the baseline at 3.0 years and fell below it at 14.0 years. Above 40\% intensity the median curves remained below the baseline throughout, which was not reached in 48--71\% of replicates. All classes ended the window below reference levels.
+Harvest intensity was not supported for functional dispersion (ER = 0.65; \emph{b} = -0.012, SE = 0.012; bootstrap 95\% CI -0.032 to 0.010), and the five intensity classes lay close together. Functional dispersion followed a hump-shaped response to time since harvest, peaking at approximately 14 years. It reached the baseline at 7.5 to 12.0 years in all classes, exceeded it for 5.0 to 14.5 years, and returned to it at 17.0 to 22.0 years, ending the window below reference levels. Differences in crossing years among classes were small relative to their intervals.
 
-Latitude had the largest standardized coefficient for functional evenness (\emph{b} = 0.020, SE = 0.005, \emph{p} \textless{} 0.001), followed by herb cover (\emph{b} = -0.017, SE = 0.005, \emph{p} \textless{} 0.001) and the distance to the nearest harvest edge (\emph{b} = 0.006, SE = 0.002, \emph{p} \textless{} 0.05).
+Functional dispersion was negatively associated with coniferous cover, exposed barren land, and the distance to the nearest harvest edge, and positively associated with fractional cover of water and herbs. The linear term for time since harvest had the largest standardized coefficient (\emph{b} = 0.074, SE = 0.017, \emph{p} \textless{} 0.001), followed by the quadratic term for time since harvest (\emph{b} = -0.038, SE = 0.010, \emph{p} \textless{} 0.001), herb cover (\emph{b} = 0.022, SE = 0.007, \emph{p} \textless{} 0.01), and coniferous cover (\emph{b} = -0.022, SE = 0.008, \emph{p} \textless{} 0.01).
 
 \subsection{Validation}\label{validation}
 
-Out-of-sample skill of the estimation model was assessed by grouped 10-fold cross-validation, with whole harvest areas assigned to folds so that no harvest area was split between training and test sets. Out-of-sample \(R^2\) ranged from 0.043 (functional richness, FRic) to 0.336 (richness), and Spearman rank correlations between observed and predicted values from 0.31 to 0.61 (Table \ref{tab:cvPerf}).
+Out-of-sample \(R^2\) of the estimation model ranged from 0.043 (functional richness) to 0.336 (richness), and Spearman correlations between observed and predicted values ranged from 0.31 to 0.61 (Table \ref{tab:cvPerf}).
 
 \begin{longtable}[]{@{}llll@{}}
 \caption{\label{tab:cvPerf} Grouped cross-validation performance of the estimation model by response. \(R^2\) is the out-of-sample coefficient of determination.}\tabularnewline
@@ -1073,233 +1058,17 @@ FDis & -- & -- & No & 5 & -15984.7 & 97.96 & 0.000 & 0.026 & 0.509\\*
 \begin{longtable}[t]{lllrrll}
 \caption{\label{tab:S2coef}Fixed-effect coefficients of the estimation model (additive, H2, with all covariate groups) and its interaction alternative (H3) for each response, with standard errors (SE), Wald 95\% confidence intervals, and bootstrap 95\% percentile intervals. Continuous predictors are standardized. T, time since harvest.}\\
 \toprule
-Response & Model & Term & Estimate & SE & Wald 95\% CI & Bootstrap 95\% CI\\
-\midrule
 \endfirsthead
 \caption[]{\textit{(continued)}}\\
 \toprule
-Response & Model & Term & Estimate & SE & Wald 95\% CI & Bootstrap 95\% CI\\
-\midrule
 \endhead
 
 \endfoot
 \bottomrule
 \endlastfoot
-Richness & H2 & (Intercept) & 1.972 & 0.020 & 1.934 to 2.010 & 1.919 to 2.012\\
-Richness & H2 & T & 0.202 & 0.025 & 0.153 to 0.250 & 0.136 to 0.263\\
-Richness & H2 & T\textsuperscript{2} & -0.073 & 0.014 & -0.100 to -0.045 & -0.111 to -0.029\\
-Richness & H2 & R$\Delta$NBR & -0.040 & 0.018 & -0.076 to -0.004 & -0.081 to 0.004\\
-Richness & H2 & Coniferous & -0.055 & 0.014 & -0.083 to -0.027 & -0.088 to -0.029\\
-\addlinespace
-Richness & H2 & Mixedwood & 0.000 & 0.011 & -0.021 to 0.021 & -0.022 to 0.021\\
-Richness & H2 & Exposed\_Barren\_land & -0.010 & 0.011 & -0.031 to 0.011 & -0.043 to 0.035\\
-Richness & H2 & Water & 0.085 & 0.008 & 0.068 to 0.101 & 0.031 to 0.107\\
-Richness & H2 & canopy\_standard\_deviation & 0.020 & 0.011 & -0.001 to 0.042 & 0.000 to 0.041\\
-Richness & H2 & Shrubs & -0.036 & 0.013 & -0.062 to -0.011 & -0.070 to -0.013\\
-\addlinespace
-Richness & H2 & Herbs & 0.068 & 0.013 & 0.043 to 0.093 & 0.039 to 0.093\\
-Richness & H2 & lat & -0.050 & 0.013 & -0.074 to -0.025 & -0.077 to -0.026\\
-Richness & H2 & dist\_to\_edge & -0.024 & 0.009 & -0.041 to -0.006 & -0.065 to 0.001\\
-Richness & H2 & Sampling effort & 0.174 & 0.010 & 0.155 to 0.193 & 0.149 to 0.194\\
-Richness & H3 & (Intercept) & 2.010 & 0.031 & 1.949 to 2.071 & 1.937 to 2.084\\
-\addlinespace
-Richness & H3 & T & 0.210 & 0.026 & 0.159 to 0.260 & 0.142 to 0.269\\
-Richness & H3 & T\textsuperscript{2} & -0.094 & 0.017 & -0.129 to -0.060 & -0.140 to -0.046\\
-Richness & H3 & R$\Delta$NBR & -0.093 & 0.034 & -0.160 to -0.026 & -0.171 to -0.006\\
-Richness & H3 & Coniferous & -0.054 & 0.015 & -0.082 to -0.025 & -0.087 to -0.029\\
-Richness & H3 & Mixedwood & 0.001 & 0.011 & -0.019 to 0.022 & -0.021 to 0.022\\
-\addlinespace
-Richness & H3 & Exposed\_Barren\_land & -0.008 & 0.011 & -0.029 to 0.013 & -0.041 to 0.039\\
-Richness & H3 & Water & 0.085 & 0.008 & 0.068 to 0.101 & 0.031 to 0.107\\
-Richness & H3 & canopy\_standard\_deviation & 0.019 & 0.011 & -0.003 to 0.040 & -0.001 to 0.040\\
-Richness & H3 & Shrubs & -0.035 & 0.013 & -0.061 to -0.010 & -0.069 to -0.012\\
-Richness & H3 & Herbs & 0.068 & 0.013 & 0.043 to 0.093 & 0.040 to 0.095\\
-\addlinespace
-Richness & H3 & lat & -0.051 & 0.013 & -0.076 to -0.027 & -0.079 to -0.027\\
-Richness & H3 & dist\_to\_edge & -0.024 & 0.009 & -0.041 to -0.006 & -0.064 to 0.001\\
-Richness & H3 & Sampling effort & 0.172 & 0.010 & 0.153 to 0.191 & 0.148 to 0.193\\
-Richness & H3 & T $\times$ R$\Delta$NBR & -0.026 & 0.026 & -0.077 to 0.024 & -0.081 to 0.024\\
-Richness & H3 & T\textsuperscript{2} $\times$ R$\Delta$NBR & 0.045 & 0.022 & 0.001 to 0.089 & -0.004 to 0.090\\
-\addlinespace
-Shannon & H2 & (Intercept) & 0.533 & 0.020 & 0.494 to 0.571 & 0.499 to 0.561\\
-Shannon & H2 & T & 0.109 & 0.025 & 0.060 to 0.157 & 0.070 to 0.151\\
-Shannon & H2 & T\textsuperscript{2} & -0.038 & 0.014 & -0.066 to -0.010 & -0.059 to -0.017\\
-Shannon & H2 & R$\Delta$NBR & -0.012 & 0.017 & -0.046 to 0.022 & -0.043 to 0.021\\
-Shannon & H2 & Coniferous & -0.027 & 0.012 & -0.050 to -0.004 & -0.056 to -0.006\\
-\addlinespace
-Shannon & H2 & Mixedwood & 0.009 & 0.009 & -0.008 to 0.026 & -0.011 to 0.027\\
-Shannon & H2 & Exposed\_Barren\_land & -0.041 & 0.008 & -0.057 to -0.025 & -0.066 to 0.017\\
-Shannon & H2 & Water & 0.037 & 0.004 & 0.028 to 0.045 & 0.010 to 0.051\\
-Shannon & H2 & canopy\_standard\_deviation & 0.013 & 0.008 & -0.003 to 0.028 & -0.003 to 0.026\\
-Shannon & H2 & Shrubs & -0.016 & 0.011 & -0.037 to 0.004 & -0.038 to 0.003\\
-\addlinespace
-Shannon & H2 & Herbs & 0.022 & 0.009 & 0.004 to 0.041 & 0.000 to 0.043\\
-Shannon & H2 & lat & -0.009 & 0.011 & -0.031 to 0.013 & -0.032 to 0.009\\
-Shannon & H2 & dist\_to\_edge & -0.010 & 0.004 & -0.018 to -0.002 & -0.060 to -0.001\\
-Shannon & H2 & Sampling effort & 0.095 & 0.008 & 0.079 to 0.111 & 0.070 to 0.118\\
-Shannon & H3 & (Intercept) & 0.521 & 0.033 & 0.456 to 0.585 & 0.485 to 0.561\\
-\addlinespace
-Shannon & H3 & T & 0.103 & 0.026 & 0.052 to 0.154 & 0.065 to 0.143\\
-Shannon & H3 & T\textsuperscript{2} & -0.040 & 0.020 & -0.078 to -0.001 & -0.068 to -0.015\\
-Shannon & H3 & R$\Delta$NBR & -0.003 & 0.034 & -0.070 to 0.063 & -0.050 to 0.041\\
-Shannon & H3 & Coniferous & -0.029 & 0.012 & -0.052 to -0.005 & -0.057 to -0.006\\
-Shannon & H3 & Mixedwood & 0.009 & 0.009 & -0.008 to 0.025 & -0.012 to 0.027\\
-\addlinespace
-Shannon & H3 & Exposed\_Barren\_land & -0.041 & 0.008 & -0.057 to -0.025 & -0.066 to 0.016\\
-Shannon & H3 & Water & 0.037 & 0.004 & 0.028 to 0.046 & 0.010 to 0.052\\
-Shannon & H3 & canopy\_standard\_deviation & 0.013 & 0.008 & -0.002 to 0.028 & -0.003 to 0.027\\
-Shannon & H3 & Shrubs & -0.015 & 0.011 & -0.036 to 0.005 & -0.038 to 0.004\\
-Shannon & H3 & Herbs & 0.023 & 0.009 & 0.005 to 0.042 & 0.001 to 0.044\\
-\addlinespace
-Shannon & H3 & lat & -0.009 & 0.011 & -0.032 to 0.013 & -0.032 to 0.009\\
-Shannon & H3 & dist\_to\_edge & -0.010 & 0.004 & -0.018 to -0.002 & -0.060 to -0.001\\
-Shannon & H3 & Sampling effort & 0.096 & 0.008 & 0.080 to 0.112 & 0.071 to 0.119\\
-Shannon & H3 & T $\times$ R$\Delta$NBR & 0.018 & 0.024 & -0.030 to 0.065 & -0.024 to 0.051\\
-Shannon & H3 & T\textsuperscript{2} $\times$ R$\Delta$NBR & -0.002 & 0.022 & -0.045 to 0.042 & -0.030 to 0.031\\
-\addlinespace
-FRic & H2 & (Intercept) & -4.163 & 0.051 & -4.263 to -4.063 & -4.264 to -4.074\\
-FRic & H2 & T & 0.297 & 0.065 & 0.170 to 0.424 & 0.164 to 0.431\\
-FRic & H2 & T\textsuperscript{2} & -0.069 & 0.037 & -0.142 to 0.003 & -0.124 to -0.009\\
-FRic & H2 & R$\Delta$NBR & -0.105 & 0.047 & -0.197 to -0.014 & -0.209 to -0.003\\
-FRic & H2 & Coniferous & -0.082 & 0.034 & -0.149 to -0.016 & -0.150 to -0.022\\
-\addlinespace
-FRic & H2 & Mixedwood & 0.058 & 0.025 & 0.010 to 0.106 & 0.013 to 0.098\\
-FRic & H2 & Exposed\_Barren\_land & 0.042 & 0.030 & -0.017 to 0.100 & -0.008 to 0.095\\
-FRic & H2 & Water & 0.128 & 0.017 & 0.095 to 0.161 & 0.028 to 0.153\\
-FRic & H2 & canopy\_standard\_deviation & -0.024 & 0.024 & -0.071 to 0.024 & -0.070 to 0.020\\
-FRic & H2 & Shrubs & -0.141 & 0.031 & -0.202 to -0.080 & -0.242 to -0.059\\
-\addlinespace
-FRic & H2 & Herbs & 0.070 & 0.029 & 0.012 to 0.128 & 0.019 to 0.128\\
-FRic & H2 & lat & -0.055 & 0.030 & -0.115 to 0.005 & -0.118 to -0.003\\
-FRic & H2 & dist\_to\_edge & 0.010 & 0.016 & -0.021 to 0.041 & -0.088 to 0.058\\
-FRic & H2 & Sampling effort & 0.213 & 0.024 & 0.166 to 0.260 & 0.153 to 0.273\\
-FRic & H3 & (Intercept) & -4.230 & 0.083 & -4.393 to -4.067 & -4.353 to -4.085\\
-\addlinespace
-FRic & H3 & T & 0.276 & 0.067 & 0.144 to 0.408 & 0.144 to 0.394\\
-FRic & H3 & T\textsuperscript{2} & -0.054 & 0.049 & -0.149 to 0.042 & -0.131 to 0.013\\
-FRic & H3 & R$\Delta$NBR & -0.038 & 0.088 & -0.210 to 0.134 & -0.183 to 0.079\\
-FRic & H3 & Coniferous & -0.089 & 0.034 & -0.157 to -0.022 & -0.157 to -0.029\\
-FRic & H3 & Mixedwood & 0.056 & 0.025 & 0.008 to 0.104 & 0.010 to 0.097\\
-\addlinespace
-FRic & H3 & Exposed\_Barren\_land & 0.039 & 0.030 & -0.019 to 0.098 & -0.012 to 0.095\\
-FRic & H3 & Water & 0.128 & 0.017 & 0.095 to 0.161 & 0.028 to 0.154\\
-FRic & H3 & canopy\_standard\_deviation & -0.021 & 0.024 & -0.068 to 0.027 & -0.069 to 0.022\\
-FRic & H3 & Shrubs & -0.138 & 0.031 & -0.199 to -0.077 & -0.247 to -0.060\\
-FRic & H3 & Herbs & 0.073 & 0.030 & 0.015 to 0.131 & 0.019 to 0.131\\
-\addlinespace
-FRic & H3 & lat & -0.056 & 0.031 & -0.115 to 0.004 & -0.117 to -0.003\\
-FRic & H3 & dist\_to\_edge & 0.010 & 0.016 & -0.021 to 0.041 & -0.083 to 0.058\\
-FRic & H3 & Sampling effort & 0.217 & 0.024 & 0.169 to 0.264 & 0.155 to 0.277\\
-FRic & H3 & T $\times$ R$\Delta$NBR & 0.072 & 0.064 & -0.054 to 0.198 & -0.049 to 0.182\\
-FRic & H3 & T\textsuperscript{2} $\times$ R$\Delta$NBR & -0.041 & 0.057 & -0.153 to 0.072 & -0.115 to 0.043\\
-\addlinespace
-FEve & H2 & (Intercept) & -0.236 & 0.009 & -0.253 to -0.219 & -0.252 to -0.223\\
-FEve & H2 & T & 0.003 & 0.011 & -0.019 to 0.024 & -0.013 to 0.023\\
-FEve & H2 & T\textsuperscript{2} & -0.012 & 0.006 & -0.024 to 0.001 & -0.022 to -0.003\\
-FEve & H2 & R$\Delta$NBR & -0.010 & 0.008 & -0.025 to 0.006 & -0.023 to 0.003\\
-FEve & H2 & Coniferous & 0.004 & 0.005 & -0.006 to 0.015 & -0.005 to 0.014\\
-\addlinespace
-FEve & H2 & Mixedwood & 0.005 & 0.004 & -0.002 to 0.013 & -0.000 to 0.012\\
-FEve & H2 & Exposed\_Barren\_land & -0.006 & 0.005 & -0.015 to 0.004 & -0.013 to 0.001\\
-FEve & H2 & Water & -0.001 & 0.002 & -0.006 to 0.004 & -0.012 to 0.005\\
-FEve & H2 & canopy\_standard\_deviation & -0.006 & 0.004 & -0.013 to 0.002 & -0.015 to 0.002\\
-FEve & H2 & Shrubs & 0.001 & 0.005 & -0.008 to 0.010 & -0.012 to 0.010\\
-\addlinespace
-FEve & H2 & Herbs & -0.017 & 0.005 & -0.026 to -0.008 & -0.028 to -0.004\\
-FEve & H2 & lat & 0.020 & 0.005 & 0.010 to 0.030 & 0.013 to 0.029\\
-FEve & H2 & dist\_to\_edge & 0.006 & 0.002 & 0.001 to 0.010 & -0.024 to 0.009\\
-FEve & H2 & Sampling effort & -0.030 & 0.004 & -0.037 to -0.022 & -0.036 to -0.025\\
-FEve & H3 & (Intercept) & -0.248 & 0.014 & -0.276 to -0.220 & -0.271 to -0.225\\
-\addlinespace
-FEve & H3 & T & -0.003 & 0.011 & -0.025 to 0.019 & -0.019 to 0.017\\
-FEve & H3 & T\textsuperscript{2} & -0.014 & 0.009 & -0.031 to 0.003 & -0.031 to -0.000\\
-FEve & H3 & R$\Delta$NBR & 0.000 & 0.015 & -0.030 to 0.029 & -0.025 to 0.023\\
-FEve & H3 & Coniferous & 0.003 & 0.005 & -0.008 to 0.013 & -0.007 to 0.013\\
-FEve & H3 & Mixedwood & 0.005 & 0.004 & -0.003 to 0.013 & -0.000 to 0.011\\
-\addlinespace
-FEve & H3 & Exposed\_Barren\_land & -0.006 & 0.005 & -0.015 to 0.004 & -0.014 to 0.000\\
-FEve & H3 & Water & -0.001 & 0.002 & -0.006 to 0.004 & -0.012 to 0.005\\
-FEve & H3 & canopy\_standard\_deviation & -0.005 & 0.004 & -0.012 to 0.003 & -0.014 to 0.002\\
-FEve & H3 & Shrubs & 0.002 & 0.005 & -0.007 to 0.012 & -0.011 to 0.011\\
-FEve & H3 & Herbs & -0.016 & 0.005 & -0.025 to -0.007 & -0.027 to -0.003\\
-\addlinespace
-FEve & H3 & lat & 0.019 & 0.005 & 0.010 to 0.029 & 0.012 to 0.027\\
-FEve & H3 & dist\_to\_edge & 0.006 & 0.002 & 0.001 to 0.010 & -0.024 to 0.010\\
-FEve & H3 & Sampling effort & -0.029 & 0.004 & -0.036 to -0.021 & -0.035 to -0.023\\
-FEve & H3 & T $\times$ R$\Delta$NBR & 0.019 & 0.011 & -0.002 to 0.040 & 0.001 to 0.036\\
-FEve & H3 & T\textsuperscript{2} $\times$ R$\Delta$NBR & -0.002 & 0.010 & -0.021 to 0.018 & -0.017 to 0.014\\
-\addlinespace
-FDiv & H2 & (Intercept) & -0.262 & 0.008 & -0.277 to -0.247 & -0.275 to -0.251\\
-FDiv & H2 & T & -0.004 & 0.010 & -0.023 to 0.014 & -0.023 to 0.010\\
-FDiv & H2 & T\textsuperscript{2} & -0.011 & 0.006 & -0.021 to 0.000 & -0.018 to -0.002\\
-FDiv & H2 & R$\Delta$NBR & 0.017 & 0.007 & 0.004 to 0.031 & 0.007 to 0.028\\
-FDiv & H2 & Coniferous & 0.000 & 0.005 & -0.010 to 0.010 & -0.009 to 0.007\\
-\addlinespace
-FDiv & H2 & Mixedwood & 0.002 & 0.004 & -0.005 to 0.009 & -0.003 to 0.007\\
-FDiv & H2 & Exposed\_Barren\_land & -0.003 & 0.004 & -0.012 to 0.005 & -0.015 to 0.006\\
-FDiv & H2 & Water & 0.009 & 0.003 & 0.003 to 0.014 & -0.002 to 0.010\\
-FDiv & H2 & canopy\_standard\_deviation & 0.003 & 0.004 & -0.004 to 0.011 & -0.006 to 0.011\\
-FDiv & H2 & Shrubs & 0.000 & 0.004 & -0.009 to 0.009 & -0.007 to 0.008\\
-\addlinespace
-FDiv & H2 & Herbs & 0.024 & 0.004 & 0.015 to 0.032 & 0.012 to 0.032\\
-FDiv & H2 & lat & -0.006 & 0.004 & -0.015 to 0.002 & -0.013 to 0.001\\
-FDiv & H2 & dist\_to\_edge & -0.020 & 0.002 & -0.024 to -0.015 & -0.032 to 0.009\\
-FDiv & H2 & Sampling effort & 0.005 & 0.004 & -0.002 to 0.011 & -0.001 to 0.012\\
-FDiv & H3 & (Intercept) & -0.257 & 0.013 & -0.281 to -0.232 & -0.275 to -0.238\\
-\addlinespace
-FDiv & H3 & T & -0.002 & 0.010 & -0.022 to 0.017 & -0.020 to 0.012\\
-FDiv & H3 & T\textsuperscript{2} & -0.011 & 0.007 & -0.025 to 0.004 & -0.019 to 0.000\\
-FDiv & H3 & R$\Delta$NBR & 0.013 & 0.013 & -0.013 to 0.039 & -0.005 to 0.031\\
-FDiv & H3 & Coniferous & 0.001 & 0.005 & -0.009 to 0.011 & -0.008 to 0.009\\
-FDiv & H3 & Mixedwood & 0.002 & 0.004 & -0.005 to 0.009 & -0.003 to 0.007\\
-\addlinespace
-FDiv & H3 & Exposed\_Barren\_land & -0.003 & 0.004 & -0.012 to 0.006 & -0.015 to 0.006\\
-FDiv & H3 & Water & 0.009 & 0.003 & 0.003 to 0.014 & -0.003 to 0.010\\
-FDiv & H3 & canopy\_standard\_deviation & 0.003 & 0.004 & -0.004 to 0.010 & -0.007 to 0.010\\
-FDiv & H3 & Shrubs & 0.000 & 0.004 & -0.009 to 0.009 & -0.007 to 0.008\\
-FDiv & H3 & Herbs & 0.023 & 0.004 & 0.015 to 0.032 & 0.012 to 0.031\\
-\addlinespace
-FDiv & H3 & lat & -0.006 & 0.004 & -0.015 to 0.003 & -0.013 to 0.001\\
-FDiv & H3 & dist\_to\_edge & -0.020 & 0.002 & -0.024 to -0.015 & -0.032 to 0.009\\
-FDiv & H3 & Sampling effort & 0.004 & 0.004 & -0.003 to 0.011 & -0.002 to 0.012\\
-FDiv & H3 & T $\times$ R$\Delta$NBR & -0.007 & 0.010 & -0.026 to 0.012 & -0.021 to 0.006\\
-FDiv & H3 & T\textsuperscript{2} $\times$ R$\Delta$NBR & 0.002 & 0.009 & -0.015 to 0.019 & -0.010 to 0.014\\
-\addlinespace
-FDis & H2 & (Intercept) & -2.396 & 0.013 & -2.421 to -2.370 & -2.411 to -2.379\\
-FDis & H2 & T & 0.074 & 0.017 & 0.041 to 0.106 & 0.044 to 0.099\\
-FDis & H2 & T\textsuperscript{2} & -0.038 & 0.010 & -0.058 to -0.019 & -0.051 to -0.026\\
-FDis & H2 & R$\Delta$NBR & -0.012 & 0.012 & -0.034 to 0.011 & -0.032 to 0.010\\
-FDis & H2 & Coniferous & -0.022 & 0.008 & -0.038 to -0.006 & -0.036 to -0.007\\
-\addlinespace
-FDis & H2 & Mixedwood & 0.003 & 0.006 & -0.009 to 0.015 & -0.010 to 0.014\\
-FDis & H2 & Exposed\_Barren\_land & -0.014 & 0.006 & -0.026 to -0.003 & -0.028 to 0.011\\
-FDis & H2 & Water & 0.015 & 0.004 & 0.008 to 0.023 & 0.008 to 0.024\\
-FDis & H2 & canopy\_standard\_deviation & 0.002 & 0.006 & -0.010 to 0.013 & -0.011 to 0.013\\
-FDis & H2 & Shrubs & -0.008 & 0.007 & -0.022 to 0.006 & -0.025 to 0.007\\
-\addlinespace
-FDis & H2 & Herbs & 0.022 & 0.007 & 0.008 to 0.036 & 0.003 to 0.038\\
-FDis & H2 & lat & -0.011 & 0.007 & -0.025 to 0.004 & -0.025 to 0.004\\
-FDis & H2 & dist\_to\_edge & -0.018 & 0.004 & -0.025 to -0.011 & -0.026 to 0.007\\
-FDis & H2 & Sampling effort & 0.026 & 0.006 & 0.014 to 0.037 & 0.015 to 0.037\\
-FDis & H3 & (Intercept) & -2.403 & 0.022 & -2.446 to -2.360 & -2.431 to -2.372\\
-\addlinespace
-FDis & H3 & T & 0.071 & 0.017 & 0.037 to 0.105 & 0.043 to 0.094\\
-FDis & H3 & T\textsuperscript{2} & -0.037 & 0.013 & -0.063 to -0.011 & -0.055 to -0.022\\
-FDis & H3 & R$\Delta$NBR & -0.004 & 0.023 & -0.048 to 0.040 & -0.033 to 0.024\\
-FDis & H3 & Coniferous & -0.023 & 0.008 & -0.039 to -0.007 & -0.037 to -0.007\\
-FDis & H3 & Mixedwood & 0.003 & 0.006 & -0.009 to 0.014 & -0.010 to 0.014\\
-\addlinespace
-FDis & H3 & Exposed\_Barren\_land & -0.014 & 0.006 & -0.026 to -0.003 & -0.028 to 0.011\\
-FDis & H3 & Water & 0.016 & 0.004 & 0.008 to 0.023 & 0.008 to 0.024\\
-FDis & H3 & canopy\_standard\_deviation & 0.002 & 0.006 & -0.009 to 0.014 & -0.011 to 0.013\\
-FDis & H3 & Shrubs & -0.008 & 0.007 & -0.022 to 0.006 & -0.026 to 0.007\\
-FDis & H3 & Herbs & 0.023 & 0.007 & 0.009 to 0.037 & 0.003 to 0.039\\
-\addlinespace
-FDis & H3 & lat & -0.011 & 0.007 & -0.025 to 0.004 & -0.025 to 0.004\\
-FDis & H3 & dist\_to\_edge & -0.018 & 0.004 & -0.025 to -0.011 & -0.026 to 0.007\\
-FDis & H3 & Sampling effort & 0.026 & 0.006 & 0.015 to 0.038 & 0.015 to 0.037\\
-FDis & H3 & T $\times$ R$\Delta$NBR & 0.008 & 0.016 & -0.023 to 0.040 & -0.014 to 0.033\\
-FDis & H3 & T\textsuperscript{2} $\times$ R$\Delta$NBR & -0.004 & 0.015 & -0.033 to 0.025 & -0.025 to 0.016\\*
+Response & Model & Term & Estimate & SE & Wald 95\% CI & Bootstrap 95\% CI\\
+
+*
 \end{longtable}
 \endgroup{}
 
