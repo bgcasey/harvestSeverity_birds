@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.7.23)  28 OCT 2026 03:32
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.7.23)  31 OCT 2026 05:36
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -767,82 +767,84 @@ File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <5> on input line 153.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <10.95> on input line 154.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <8> on input line 154.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <6> on input line 154.
 
 
 [1
 
-{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}]
+{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}]
 
 [2]
 
 [3]
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <12> on input line 172.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <8> on input line 172.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <6> on input line 172.
 
 
-[4{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}]
+[4{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathsy.enc}]
 
 [5]
-<../3_output/maps/study_area_map_2026-10-02.png, id=155, 542.025pt x 638.1441pt>
+<../3_output/maps/study_area_map_2026-10-02.png, id=167, 542.025pt x 638.1441pt>
 File: ../3_output/maps/study_area_map_2026-10-02.png Graphic file (type png)
 <use ../3_output/maps/study_area_map_2026-10-02.png>
-Package pdftex.def Info: ../3_output/maps/study_area_map_2026-10-02.png  used on input line 189.
+Package pdftex.def Info: ../3_output/maps/study_area_map_2026-10-02.png  used on input line 191.
 (pdftex.def)             Requested size: 469.75502pt x 553.07762pt.
 
 
 [6]
+Overfull \vbox (21.44765pt too high) has occurred while \output is active []
+
+
 
 [7 <../3_output/maps/study_area_map_2026-10-02.png>]
 
 [8]
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10.95> on input line 204.
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
 
 
 [9]
 
 [10{c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc}]
 
-LaTeX Warning: Citation `ref-jarronDifferentiationAlternateHarvesting2016' on page 11 undefined on input line 264.
-
-
-
 [11]
-<figures_tables_images/harvest-nbr/NBR_workflow.pdf, id=269, 580.4411pt x 541.56367pt>
+<figures_tables_images/harvest-nbr/NBR_workflow.pdf, id=286, 580.4411pt x 541.56367pt>
 File: figures_tables_images/harvest-nbr/NBR_workflow.pdf Graphic file (type pdf)
 <use figures_tables_images/harvest-nbr/NBR_workflow.pdf>
-Package pdftex.def Info: figures_tables_images/harvest-nbr/NBR_workflow.pdf  used on input line 271.
+Package pdftex.def Info: figures_tables_images/harvest-nbr/NBR_workflow.pdf  used on input line 275.
 (pdftex.def)             Requested size: 469.75502pt x 438.29231pt.
 
 
 [12]
-Overfull \hbox (33.4886pt too wide) in alignment at lines 284--289
+Overfull \hbox (33.4886pt too wide) in alignment at lines 288--293
  [] [] [] [] 
  []
 
 
-Overfull \hbox (33.4886pt too wide) in alignment at lines 289--294
+Overfull \hbox (33.4886pt too wide) in alignment at lines 293--298
  [] [] [] [] 
  []
 
 
-Overfull \hbox (33.4886pt too wide) in alignment at lines 294--296
+Overfull \hbox (33.4886pt too wide) in alignment at lines 298--300
  [] [] [] [] 
  []
 
 
-Overfull \hbox (33.4886pt too wide) in alignment at lines 296--298
+Overfull \hbox (33.4886pt too wide) in alignment at lines 300--302
  [] [] [] [] 
  []
 
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <9> on input line 299.
+(Font)              <9> on input line 303.
 
-Overfull \hbox (33.4886pt too wide) in alignment at lines 298--311
+Overfull \hbox (33.4886pt too wide) in alignment at lines 302--315
  [] [] [] [] 
  []
 
@@ -853,68 +855,59 @@ Overfull \hbox (33.4886pt too wide) in alignment at lines 298--311
 [15]
 
 [16]
-
-[17]
-Overfull \hbox (5.34744pt too wide) in paragraph at lines 368--369
-[]\T1/lmr/m/n/12 w(H1)  
- []
-
-
 Overfull \hbox (5.34744pt too wide) in paragraph at lines 370--371
-[]\T1/lmr/m/n/12 w(H2)  
+[]\T1/lmr/m/n/12 w(H1)  
  []
 
 
 Overfull \hbox (5.34744pt too wide) in paragraph at lines 372--373
-[]\T1/lmr/m/n/12 w(H3)  
- []
-
-
-Overfull \hbox (5.34744pt too wide) in paragraph at lines 384--385
-[]\T1/lmr/m/n/12 w(H1)  
- []
-
-
-Overfull \hbox (5.34744pt too wide) in paragraph at lines 386--387
 []\T1/lmr/m/n/12 w(H2)  
  []
 
 
-Overfull \hbox (5.34744pt too wide) in paragraph at lines 388--389
+Overfull \hbox (5.34744pt too wide) in paragraph at lines 374--375
 []\T1/lmr/m/n/12 w(H3)  
  []
 
 
+Overfull \hbox (5.34744pt too wide) in paragraph at lines 386--387
+[]\T1/lmr/m/n/12 w(H1)  
+ []
 
-[18]
 
-[19]
+Overfull \hbox (5.34744pt too wide) in paragraph at lines 388--389
+[]\T1/lmr/m/n/12 w(H2)  
+ []
 
-[20]
-<../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24.pdf, id=441, 722.7pt x 289.08pt>
+
+Overfull \hbox (5.34744pt too wide) in paragraph at lines 390--391
+[]\T1/lmr/m/n/12 w(H3)  
+ []
+
+[17]
+
+[18] [19] [20]
+<../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24.pdf, id=454, 722.7pt x 289.08pt>
 File: ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24.pdf Graphic file (type pdf)
 <use ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24.pdf>
-Package pdftex.def Info: ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24.pdf  used on input line 514.
+Package pdftex.def Info: ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24.pdf  used on input line 516.
 (pdftex.def)             Requested size: 469.75502pt x 187.90417pt.
-
-
-[21]
-<../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24.pdf, id=446, 722.7pt x 578.16pt>
+<../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24.pdf, id=455, 722.7pt x 578.16pt>
 File: ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24.pdf Graphic file (type pdf)
 <use ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24.pdf>
-Package pdftex.def Info: ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24.pdf  used on input line 518.
+Package pdftex.def Info: ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24.pdf  used on input line 520.
 (pdftex.def)             Requested size: 469.75502pt x 375.80836pt.
 
 
-[22 <../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24.pdf>]
+[21 <../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24.pdf>]
 
-[23 <../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24.pdf>]
+[22 <../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24.pdf>]
+
+[23]
 
 [24]
 
-[25]
-
-[26]
+[25] [26]
 
 [27]
 
@@ -947,145 +940,81 @@ Package pdftex.def Info: ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/re
 [41]
 
 [42] [43] [44] [45]
-Overfull \hbox (40.76662pt too wide) in alignment at lines 1077--1082
- [] [] [] [] [] [] 
- []
 
-
-Overfull \hbox (40.76662pt too wide) in alignment at lines 1082--1087
- [] [] [] [] [] [] 
- []
-
-
-Overfull \hbox (40.76662pt too wide) in alignment at lines 1087--1089
- [] [] [] [] [] [] 
- []
-
-
-Overfull \hbox (40.76662pt too wide) in alignment at lines 1089--1091
- [] [] [] [] [] [] 
- []
-
-
-Overfull \hbox (40.76662pt too wide) in alignment at lines 1091--1235
- [] [] [] [] [] [] 
- []
-
-
-
-[46]
+[46] [47] [48] [49] [50]
 pdfTeX warning (ext4): destination with the same identifier (name{table.3}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.1235 \end{longtable}
-                       [47] [48]
-
-[49]
-Overfull \hbox (89.29507pt too wide) in alignment at lines 1261--1266
- [] [] [] [] [] [] [] [] [] 
- []
-
-
-Overfull \hbox (89.29507pt too wide) in alignment at lines 1266--1271
- [] [] [] [] [] [] [] [] [] 
- []
-
-
-Overfull \hbox (89.29507pt too wide) in alignment at lines 1271--1273
- [] [] [] [] [] [] [] [] [] 
- []
-
-
-Overfull \hbox (89.29507pt too wide) in alignment at lines 1273--1275
- [] [] [] [] [] [] [] [] [] 
- []
-
-
-Overfull \hbox (89.29507pt too wide) in alignment at lines 1275--1304
- [] [] [] [] [] [] [] [] [] 
- []
-
-
-pdfTeX warning (ext4): destination with the same identifier (name{table.5}) has been already used, duplicate ignored
-<to be read again> 
-                   \relax 
-l.1304 \end{longtable}
+l.1329 \end{longtable}
                       
-
-LaTeX Warning: `!h' float specifier changed to `!ht'.
-
-
-Overfull \hbox (49.08348pt too wide) in alignment at lines 1344--1349
+Overfull \hbox (40.76662pt too wide) in alignment at lines 1334--1339
  [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (49.08348pt too wide) in alignment at lines 1349--1354
+Overfull \hbox (40.76662pt too wide) in alignment at lines 1339--1344
  [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (49.08348pt too wide) in alignment at lines 1354--1356
+Overfull \hbox (40.76662pt too wide) in alignment at lines 1344--1346
  [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (49.08348pt too wide) in alignment at lines 1356--1358
+Overfull \hbox (40.76662pt too wide) in alignment at lines 1346--1348
  [] [] [] [] [] [] 
  []
 
 
-Overfull \hbox (49.08348pt too wide) in alignment at lines 1358--1452
+Overfull \hbox (40.76662pt too wide) in alignment at lines 1348--1492
  [] [] [] [] [] [] 
  []
 
 
 
-[50]
-pdfTeX warning (ext4): destination with the same identifier (name{table.7}) has been already used, duplicate ignored
+[51]
+pdfTeX warning (ext4): destination with the same identifier (name{table.4}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.1452 \end{longtable}
-                       [51] [52]
-<../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_H3_LC_VS_SP_m3f_2026-10-24.pdf, id=761, 722.7pt x 794.97pt>
+l.1492 \end{longtable}
+                       [52] [53]
+<../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_H3_LC_VS_SP_m3f_2026-10-24.pdf, id=779, 722.7pt x 794.97pt>
 File: ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_H3_LC_VS_SP_m3f_2026-10-24.pdf Graphic file (type pdf)
 <use ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_H3_LC_VS_SP_m3f_2026-10-24.pdf>
-Package pdftex.def Info: ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_H3_LC_VS_SP_m3f_2026-10-24.pdf  used on input line 1462.
+Package pdftex.def Info: ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_H3_LC_VS_SP_m3f_2026-10-24.pdf  used on input line 1502.
 (pdftex.def)             Requested size: 469.75502pt x 516.73651pt.
 
 
-[53]
-<../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_total_H2_LC_SP_m3f_2026-10-24.pdf, id=771, 722.7pt x 794.97pt>
+[54]
+<../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_total_H2_LC_SP_m3f_2026-10-24.pdf, id=788, 722.7pt x 794.97pt>
 File: ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_total_H2_LC_SP_m3f_2026-10-24.pdf Graphic file (type pdf)
 <use ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_total_H2_LC_SP_m3f_2026-10-24.pdf>
-Package pdftex.def Info: ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_total_H2_LC_SP_m3f_2026-10-24.pdf  used on input line 1466.
+Package pdftex.def Info: ../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_total_H2_LC_SP_m3f_2026-10-24.pdf  used on input line 1506.
 (pdftex.def)             Requested size: 469.75502pt x 516.73651pt.
 
 
-[54 <../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_H3_LC_VS_SP_m3f_2026-10-24.pdf>]
+[55 <../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_H3_LC_VS_SP_m3f_2026-10-24.pdf>]
 
-[55 <../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_total_H2_LC_SP_m3f_2026-10-24.pdf>] (./harvestSeverity_manuscript.aux)
+[56 <../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_all_total_H2_LC_SP_m3f_2026-10-24.pdf>] (./harvestSeverity_manuscript.aux)
  ***********
 LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2025-01-18>
  ***********
-
-LaTeX Warning: There were undefined references.
-
  ) 
 Here is how much of TeX's memory you used:
- 25526 strings out of 475172
- 488922 string characters out of 5763658
- 1002225 words of memory out of 5000000
- 47888 multiletter control sequences out of 15000+600000
- 653587 words of font info for 105 fonts, out of 8000000 for 9000
+ 25522 strings out of 475172
+ 488941 string characters out of 5763658
+ 1001818 words of memory out of 5000000
+ 47884 multiletter control sequences out of 15000+600000
+ 650589 words of font info for 104 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 99i,13n,101p,2603b,839s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 99i,13n,101p,2003b,839s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmbx10.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmbx12.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmex10.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmmi10.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmmi12.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmmi5.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmmi7.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmmi8.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr10.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr12.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr17.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr5.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr7.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr8.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmr9.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmri10.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmri12.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmss8.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmsy10.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmsy7.pfb><c:/Users/brendancasey/AppData/Roaming/TinyTeX/texmf-dist/fonts/type1/public/lm/lmsy8.pfb>
-Output written on harvestSeverity_manuscript.pdf (55 pages, 5537285 bytes).
+Output written on harvestSeverity_manuscript.pdf (56 pages, 5535921 bytes).
 PDF statistics:
- 1022 PDF objects out of 1200 (max. 8388607)
- 837 compressed objects within 9 object streams
+ 1037 PDF objects out of 1200 (max. 8388607)
+ 850 compressed objects within 9 object streams
  169 named destinations out of 1000 (max. 500000)
  211 words of extra memory for PDF output out of 10000 (max. 10000000)
 
