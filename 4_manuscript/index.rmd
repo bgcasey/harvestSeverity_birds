@@ -1,8 +1,8 @@
 ---
 title: "Predicting avian response to forest harvesting using the Landsat Normalized Burn Ratio"
 author:
-  - 'Brendan Casey\,\orcidlink{0000-0003-4524-2364}^[University of Alberta, Edmonton, AB, Canada. Email: brendan.casey@ualberta.ca]'
-  - 'Erin Bayne\,\orcidlink{0000-0002-0679-4521}^[University of Alberta, Edmonton, AB, Canada.]'
+  - 'Brendan Casey \orcidlink{0000-0003-4524-2364}^[University of Alberta, Edmonton, AB, Canada. Email: brendan.casey@ualberta.ca]'
+  - 'Erin Bayne \orcidlink{0000-0002-0679-4521}^[University of Alberta, Edmonton, AB, Canada.]'
 abstract: |
   Forest harvesting is a dominant pressure in the boreal and can contribute to forest degradation, yet its effects on bird communities are difficult to measure across broad areas. Remote sensing offers one solution: continuous measures of harvest intensity can be derived from relative change in the Normalized Burn Ratio (R$\Delta$NBR) from publicly available Landsat imagery. We combined R$\Delta$NBR with bird point counts from human observers and acoustic recorders in Alberta, Canada, and used mixed-effects models to test a priori hypotheses about how harvest intensity and time since harvest influence the taxonomic and functional diversity of birds relative to unharvested mature forest. Time since harvest and fractional cover of low-lying vegetation were among the strongest predictors of bird diversity. Adding R$\Delta$NBR improved model fit for species richness, functional richness, and functional divergence, but its estimated effects were small. For these metrics, median recovery was slower at higher intensity, and the highest harvest intensities did not reach reference levels within 25 years. Shannon diversity and functional dispersion reached reference levels within 12 years at all harvest intensities. Our findings suggest that retention can shorten recovery for some measures of bird diversity, and that R$\Delta$NBR offers a continuous, repeatable indicator of harvest intensity.
 keywords: 

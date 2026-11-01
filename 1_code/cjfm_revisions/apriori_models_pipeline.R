@@ -1423,7 +1423,7 @@ plot_recovery <- function(pdat, cdat, ylab, title = NULL,
       values = nbr_pal,
       name = expression(R * Delta * "NBR bin (%)"),
       limits = as.character(dnbr_levels),
-      labels = dnbr_labels,
+      labels = gsub("-", "\u2013", dnbr_labels),
       drop = FALSE
     ) +
     scale_fill_manual(
@@ -1438,11 +1438,16 @@ plot_recovery <- function(pdat, cdat, ylab, title = NULL,
 
 resp_lab <- function(r) unname(y_labels[r])
 
-# Format a point estimate with its 95 % interval.
+# Format a point estimate with its 95 % interval. The point is the
+# crossing of the median curve and the interval comes only from
+# replicates that crossed, so the point can fall outside it; the
+# interval is then dropped, as it does not describe the point.
 fmt_ci <- function(pt, lwr, upr) {
+  covers <- is.finite(lwr) & is.finite(upr) &
+    pt >= round(lwr, 1) & pt <= round(upr, 1)
   ifelse(
     is.na(pt), "\u2014",
-    ifelse(is.finite(lwr) & is.finite(upr),
+    ifelse(covers,
       sprintf("%.1f (%.1f\u2013%.1f)", pt, lwr, upr),
       sprintf("%.1f", pt)
     )
