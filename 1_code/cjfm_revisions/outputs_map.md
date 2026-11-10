@@ -5,6 +5,8 @@ This map lists every output of
 is, where it lives, which script section writes it, and how it is
 intended to be used. All paths are relative to the repository root
 and sit under `3_output/cjfm_revisions/`, which is gitignored.
+Section 6c covers the companion script
+[`methods_descriptives.R`](methods_descriptives.R).
 
 > **Reporting status.** "Current manuscript slot" means the file
 > replaces or adds to an item in the existing manuscript
@@ -214,6 +216,38 @@ reads or quotes. The appendix reads `tables/manuscript_m3f/` directly.
 | Recovery figures, overlay | `..._H2_LC_VS_SP_overlay` | Same, with unconditional curves dashed | Figures 3 and 4 if the overlay is chosen (D2) |
 | Sensitivity figures | `recovery_curves_all_H3_LC_VS_SP`, `recovery_curves_all_total_H2_LC_SP` | Six-panel H3 and no-VS curves | Figures S1 and S2 |
 | Index | `tables/manuscript_m3f/manuscript_outputs_index_m3f` (.md) | Every m3f file | Internal |
+
+## 6c. Methods descriptives (`methods_descriptives.R`)
+
+Run with `Rscript 1_code/cjfm_revisions/methods_descriptives.R`
+(under a minute). It reads the modelling data, station locations
+and Natural Regions layer, and uses the same rows as the v2 models
+and design table: `n_count <= 5`, non-missing harvest area, and
+stations wholly inside the Boreal or Foothills (2,964 of 3,054
+station-years). Written to `v2/tables/`, without a tag or date.
+
+| Output | File stem | Description | How it will be reported |
+|---|---|---|---|
+| Methods descriptives | `v2/tables/methods_descriptives` (.csv + .md) | One row per quantity: computed value, value printed in the manuscript, `matches_text` flag, definition | Methods text (Study area, Forest harvest data, Bird data, Model covariates, Model evaluation) |
+
+Values as of 2026-11-10 (all match `4_manuscript/manuscript.md`):
+
+| Quantity | Value | Definition |
+|---|---|---|
+| Study area | 447,478 km² | Summed area of the Boreal and Foothills Natural Regions (EPSG:3400) |
+| Harvest-area size | 2.2–677.6 ha; median 20.6; IQR 11.8–42.1 | One value per harvest area (HFI_ID), harvested rows |
+| Survey years | 1993–2022 | Range of `survey_year` |
+| Point counts | 8,494 | Sum of `n_count` over station-years |
+| Survey locations | 1,604 (1,069 human, 535 ARU) | Distinct stations, by survey method |
+| Harvest areas | 610 | Distinct HFI_ID among harvested rows |
+| Years after harvest | 1–31 | Time since harvest, harvested rows |
+| Visits per location per year | 1–5 (median 3) | `n_count` per station-year |
+| Pre-disturbance NBR | 0.67 ± 0.04 | `dNBR / dNBR_perc / 1000`, one value per harvest area |
+| Observed RΔNBR | 29.5–99.4% | Harvested rows |
+
+The study area (previously 413,161 km²) and survey years
+(previously 1995–2021) were corrected in the manuscript on
+2026-11-10 because neither could be reproduced from the data.
 
 ## 7. Logs
 
