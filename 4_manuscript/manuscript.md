@@ -35,7 +35,7 @@ Bird community data were collected within harvest areas across 447,478 km$^2$ of
 
 ## Forest harvest data
 
-We used two sources of data to identify harvest areas (individual mapped harvest polygons): the Common Attribute Schema for Forest Resource Inventories (CAS-FRI) [@Cumming2011a] and the Wall-to-Wall Human Footprint Inventory (HFI) [@abmi2019HFI]. CAS-FRI provides standardized 2 ha forest attributes derived from 1:10,000 to 1:40,000 aerial photography flown between 1987 and 2010 [@Cumming2011a]. HFI contains human footprint attributes interpreted from aerial and SPOT satellite imagery acquired between 1950 and 2019 [@abmi2019HFI]. We selected harvests spanning a range of CAS-FRI disturbance extent classes (1–25, 26–50, 51–75, 76–95, and 96–100%), which estimate the proportion of each harvest polygon affected by harvesting [@Cumming2011a]. No explicit minimum-area threshold was applied when selecting harvest areas; however, the pixel-availability filters applied to the NBR metrics (Section \@ref(model-covariates)) imposed an effective minimum size, and harvest areas included in the analysis ranged from 2.2 to 677.6 ha (median = 20.6 ha, interquartile range = 11.8–42.1 ha). Unharvested mature forest reference areas (stand age >60 years) were identified using CAS-FRI, HFI, and historical wildfire data [@Cumming2011a; @abmi2019HFI; @governmentofalbertaHistoricalWildfirePerimeter2022]. Reference areas were within 500 to 1000 m of sampled harvest areas.
+We used two sources of data to identify harvest areas (individual mapped harvest polygons): the Common Attribute Schema for Forest Resource Inventories (CAS-FRI) [@Cumming2011a] and the Wall-to-Wall Human Footprint Inventory (HFI) [@abmi2019HFI]. CAS-FRI provides standardized 2 ha forest attributes derived from 1:10,000 to 1:40,000 aerial photography flown between 1987 and 2010 [@Cumming2011a]. HFI contains human footprint attributes interpreted from aerial and SPOT satellite imagery acquired between 1950 and 2019 [@abmi2019HFI]. We selected harvests spanning a range of CAS-FRI disturbance extent classes (1–25, 26–50, 51–75, 76–95, and 96–100%), which estimate the proportion of each harvest polygon affected by harvesting [@Cumming2011a]. No explicit minimum-area threshold was applied when selecting harvest areas; however, the pixel-availability filters applied to the NBR metrics (Section \@ref(model-covariates)) imposed an effective minimum size, and harvest areas included in the analysis ranged from 2.2 to 677.6 ha (median = 20.6 ha, interquartile range = 11.8–42.1 ha). Harvest areas, and their cumulative area, were unevenly distributed among R$\Delta$NBR bins (Section \@ref(model-covariates)): most fell between 40 and 80% (Table \@ref(tab:S5harvestArea)). Unharvested mature forest reference areas (stand age >60 years) were identified using CAS-FRI, HFI, and historical wildfire data [@Cumming2011a; @abmi2019HFI; @governmentofalbertaHistoricalWildfirePerimeter2022]. Reference areas were within 500 to 1000 m of sampled harvest areas.
 
 ## Bird data
 
@@ -537,6 +537,34 @@ if (is.null(s4)) {
     kable_styling(latex_options = c("repeat_header"), font_size = 7,
                   repeat_header_method = "replace",
                   repeat_header_text = "\\textit{(continued)}")
+}
+```
+
+```{r S5harvestArea}
+# Cumulative harvest area by RdNBR bin, from
+# 1_code/cjfm_revisions/harvest_area_by_rdnbr_bin.R (one row per
+# harvest area, Boreal and Foothills modelling rows).
+s5_file <- "../3_output/cjfm_revisions/v2/tables/harvest_area_by_rdnbr_bin.csv"
+cap_s5 <- "Number of harvest areas and their cumulative area by R$\\Delta$NBR bin (\\%). Each harvest area is counted once, in the bin of its R$\\Delta$NBR value. No harvest area had an R$\\Delta$NBR below 20\\%."
+if (!file.exists(s5_file)) {
+  pending_tab(cap_s5)
+} else {
+  s5 <- read.csv(s5_file, check.names = FALSE,
+                 stringsAsFactors = FALSE,
+                 fileEncoding = "UTF-8-BOM")[, 1:4]
+  s5$cumulative_area_ha <- formatC(s5$cumulative_area_ha,
+                                   format = "f", digits = 1,
+                                   big.mark = ",")
+  kable(
+    s5, "latex", booktabs = TRUE, row.names = FALSE,
+    align = "lrrr",
+    # Gap above the Total row only.
+    linesep = c(rep("", nrow(s5) - 2), "\\addlinespace"),
+    col.names = c("R$\\Delta$NBR bin (\\%)", "Harvest areas",
+                  "\\% of harvest areas", "Cumulative area (ha)"),
+    escape = FALSE, caption = cap_s5
+  ) %>%
+    kable_styling(latex_options = "hold_position", font_size = 8)
 }
 ```
 
