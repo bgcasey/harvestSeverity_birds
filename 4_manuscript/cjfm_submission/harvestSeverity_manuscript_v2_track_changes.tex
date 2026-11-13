@@ -1,7 +1,7 @@
 % Options for packages loaded elsewhere
 %DIF LATEXDIFF DIFFERENCE FILE
-%DIF DEL cjfm_submission/harvestSeverity_manuscript_old_base.tex   Tue Nov 10 05:34:49 2026
-%DIF ADD cjfm_submission/harvestSeverity_manuscript_v2_clean.tex   Tue Nov 10 05:34:22 2026
+%DIF DEL cjfm_submission/harvestSeverity_manuscript_old_base.tex   Wed Nov 11 07:52:05 2026
+%DIF ADD cjfm_submission/harvestSeverity_manuscript_v2_clean.tex   Wed Nov 11 07:45:44 2026
 \PassOptionsToPackage{unicode}{hyperref}
 \PassOptionsToPackage{hyphens}{url}
 \PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
@@ -137,12 +137,29 @@
 % Print keywords immediately after the abstract environment
 \AtEndEnvironment{abstract}{%
   \par\medskip\noindent\textbf{Keywords:} boreal forest; functional diversity; Landsat time series; retention forestry; songbird communities; spectral recovery}
+%DIF 121a133-147
+\usepackage{booktabs} %DIF > 
+\usepackage{longtable} %DIF > 
+\usepackage{array} %DIF > 
+\usepackage{multirow} %DIF > 
+\usepackage{wrapfig} %DIF > 
+\usepackage{float} %DIF > 
+\usepackage{colortbl} %DIF > 
+\usepackage{pdflscape} %DIF > 
+\usepackage{tabularx} %DIF > 
+\usepackage{xltabular} %DIF > 
+\usepackage{threeparttable} %DIF > 
+\usepackage{threeparttablex} %DIF > 
+\usepackage[normalem]{ulem} %DIF > 
+\usepackage{makecell} %DIF > 
+\usepackage{xcolor} %DIF > 
+%DIF -------
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
 \hypersetup{
   pdftitle={Predicting avian response to forest harvesting using the Landsat Normalized Burn Ratio},
-%DIF 126c138
+%DIF 126c153
 %DIF <   pdfauthor={Brendan Casey,; Erin Bayne,},
 %DIF -------
   pdfauthor={Brendan Casey ; Erin Bayne }, %DIF > 
@@ -157,7 +174,7 @@
 
 \title{Predicting avian response to forest harvesting using the Landsat Normalized Burn Ratio}
 \author{Brendan Casey \DIFdelbegin \DIFdel{,}\DIFdelend \orcidlink{0000-0003-4524-2364}\footnote{University of Alberta, Edmonton, AB, Canada. Email: \href{mailto:brendan.casey@ualberta.ca}{\nolinkurl{brendan.casey@ualberta.ca}}} \and Erin Bayne \DIFdelbegin \DIFdel{,}\DIFdelend \orcidlink{0000-0002-0679-4521}\footnote{University of Alberta, Edmonton, AB, Canada.}}
-\date{\DIFdelbegin \DIFdel{2026-07-30}\DIFdelend \DIFaddbegin \DIFadd{2026-11-10}\DIFaddend }
+\date{\DIFdelbegin \DIFdel{2026-07-30}\DIFdelend \DIFaddbegin \DIFadd{2026-11-11}\DIFaddend }
 %DIF PREAMBLE EXTENSION ADDED BY LATEXDIFF
 %DIF UNDERLINE PREAMBLE %DIF PREAMBLE
 \RequirePackage[normalem]{ulem} %DIF PREAMBLE
@@ -249,7 +266,7 @@ In this study, we used bird point count data, acoustic monitoring tools, and a \
 
 We used two sources of data to identify \DIFdelbegin \DIFdel{forest harvest areas }\DIFdelend \DIFaddbegin \DIFadd{harvest areas (individual mapped harvest polygons)}\DIFaddend : the Common Attribute Schema for Forest Resource Inventories (CAS-FRI) (\citeproc{ref-Cumming2011a}{Cosco, 2011}) and the Wall-to-Wall Human Footprint Inventory (HFI) (\citeproc{ref-abmi2019HFI}{Alberta Biodiversity Monitoring Institute and Alberta Human Footprint Monitoring Program, 2019}). CAS-FRI provides standardized 2 ha forest attributes derived from 1:10,000 to 1:40,000 aerial photography flown between 1987 and 2010 (\citeproc{ref-Cumming2011a}{Cosco, 2011}). HFI contains human footprint attributes interpreted from aerial and SPOT satellite imagery acquired between 1950 and 2019 (\citeproc{ref-abmi2019HFI}{Alberta Biodiversity Monitoring Institute and Alberta Human Footprint Monitoring Program, 2019}). We selected harvests \DIFdelbegin \DIFdel{with }\DIFdelend \DIFaddbegin \DIFadd{spanning }\DIFaddend a range of CAS-FRI \DIFdelbegin \DIFdel{defined categorical harvest intensities (100-95, 95-75, 75-50, 50-25, and 25-1\%). The mean area of individual harvests was 115.4 ha (SD}\DIFdelend \DIFaddbegin \DIFadd{disturbance extent classes (1--25, 26--50, 51--75, 76--95, and 96--100\%), which estimate the proportion of each harvest polygon affected by harvesting (\mbox{%DIFAUXCMD
 \citeproc{ref-Cumming2011a}{Cosco, 2011}}\hskip0pt%DIFAUXCMD
-). No explicit minimum-area threshold was applied when selecting harvest areas; however, the pixel-availability filters applied to the NBR metrics (Section \ref{model-covariates}) imposed an effective minimum size, and harvest areas included in the analysis ranged from 2.2 to 677.6 ha (median }\DIFaddend = \DIFdelbegin \DIFdel{110.2}\DIFdelend \DIFaddbegin \DIFadd{20.6 ha, interquartile range = 11.8--42.1 ha}\DIFaddend ). Unharvested mature forest reference areas (stand age \textgreater60 years) were identified using CAS-FRI, HFI, and historical wildfire data (\citeproc{ref-abmi2019HFI}{Alberta Biodiversity Monitoring Institute and Alberta Human Footprint Monitoring Program, 2019}; \citeproc{ref-Cumming2011a}{Cosco, 2011}; \citeproc{ref-governmentofalbertaHistoricalWildfirePerimeter2022}{Government of Alberta, 2022}). Reference areas were within 500 to 1000 m of sampled harvest areas.
+). No explicit minimum-area threshold was applied when selecting harvest areas; however, the pixel-availability filters applied to the NBR metrics (Section \ref{model-covariates}) imposed an effective minimum size, and harvest areas included in the analysis ranged from 2.2 to 677.6 ha (median }\DIFaddend = \DIFdelbegin \DIFdel{110.2). }\DIFdelend \DIFaddbegin \DIFadd{20.6 ha, interquartile range = 11.8--42.1 ha). Harvest areas, and their cumulative area, were unevenly distributed among R\(\Delta\)NBR bins (Section \ref{model-covariates}): most fell between 40 and 80\% (Table \ref{tab:S5harvestArea}). }\DIFaddend Unharvested mature forest reference areas (stand age \textgreater60 years) were identified using CAS-FRI, HFI, and historical wildfire data (\citeproc{ref-abmi2019HFI}{Alberta Biodiversity Monitoring Institute and Alberta Human Footprint Monitoring Program, 2019}; \citeproc{ref-Cumming2011a}{Cosco, 2011}; \citeproc{ref-governmentofalbertaHistoricalWildfirePerimeter2022}{Government of Alberta, 2022}). Reference areas were within 500 to 1000 m of sampled harvest areas.
 
 \subsection{Bird data}\label{bird-data}
 
@@ -1727,7 +1744,26 @@ FDis & unconditional (all 25) & 80–100 & 7.0 (5.5–8.5) & 21.5 (20.0–24.0) 
 \end{longtable}
 \endgroup{}
 
-\renewcommand{\thetable}{\arabic{table}}
+\DIFaddbegin \begin{table}[!h]
+\centering
+\caption{\label{tab:S5harvestArea}\DIFaddFL{Number of harvest areas and their cumulative area by R$\Delta$NBR bin (\%). Each harvest area is counted once, in the bin of its R$\Delta$NBR value. No harvest area had an R$\Delta$NBR below 20\%.}}
+\centering
+\fontsize{8}{10}\selectfont
+\begin{tabular}[t]{lrrr}
+\toprule
+\DIFaddFL{R$\Delta$NBR bin (\%) }& \DIFaddFL{Harvest areas }& \DIFaddFL{\% of harvest areas }& \DIFaddFL{Cumulative area (ha)}\\
+\midrule
+\DIFaddFL{20–40 }& \DIFaddFL{36 }& \DIFaddFL{5.9 }& \DIFaddFL{578.0}\\
+\DIFaddFL{40–60 }& \DIFaddFL{207 }& \DIFaddFL{33.9 }& \DIFaddFL{7,273.7}\\
+\DIFaddFL{60–80 }& \DIFaddFL{248 }& \DIFaddFL{40.7 }& \DIFaddFL{10,574.6}\\
+\DIFaddFL{80–100 }& \DIFaddFL{119 }& \DIFaddFL{19.5 }& \DIFaddFL{4,596.9}\\
+\addlinespace
+\DIFaddFL{Total }& \DIFaddFL{610 }& \DIFaddFL{100.0 }& \DIFaddFL{23,023.1}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\DIFaddend \renewcommand{\thetable}{\arabic{table}}
 \DIFaddbegin 
 
 \renewcommand{\thefigure}{S\arabic{figure}}

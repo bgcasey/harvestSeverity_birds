@@ -130,6 +130,21 @@
 % Print keywords immediately after the abstract environment
 \AtEndEnvironment{abstract}{%
   \par\medskip\noindent\textbf{Keywords:} boreal forest; functional diversity; Landsat time series; retention forestry; songbird communities; spectral recovery}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{wrapfig}
+\usepackage{float}
+\usepackage{colortbl}
+\usepackage{pdflscape}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{threeparttable}
+\usepackage{threeparttablex}
+\usepackage[normalem]{ulem}
+\usepackage{makecell}
+\usepackage{xcolor}
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
@@ -146,7 +161,7 @@
 
 \title{Predicting avian response to forest harvesting using the Landsat Normalized Burn Ratio}
 \author{Brendan Casey \orcidlink{0000-0003-4524-2364}\footnote{University of Alberta, Edmonton, AB, Canada. Email: \href{mailto:brendan.casey@ualberta.ca}{\nolinkurl{brendan.casey@ualberta.ca}}} \and Erin Bayne \orcidlink{0000-0002-0679-4521}\footnote{University of Alberta, Edmonton, AB, Canada.}}
-\date{2026-11-10}
+\date{2026-11-11}
 
 \begin{document}
 \maketitle
@@ -193,7 +208,7 @@ Bird community data were collected within harvest areas across 447,478 km\(^2\) 
 
 \subsection{Forest harvest data}\label{forest-harvest-data}
 
-We used two sources of data to identify harvest areas (individual mapped harvest polygons): the Common Attribute Schema for Forest Resource Inventories (CAS-FRI) (\citeproc{ref-Cumming2011a}{Cosco, 2011}) and the Wall-to-Wall Human Footprint Inventory (HFI) (\citeproc{ref-abmi2019HFI}{Alberta Biodiversity Monitoring Institute and Alberta Human Footprint Monitoring Program, 2019}). CAS-FRI provides standardized 2 ha forest attributes derived from 1:10,000 to 1:40,000 aerial photography flown between 1987 and 2010 (\citeproc{ref-Cumming2011a}{Cosco, 2011}). HFI contains human footprint attributes interpreted from aerial and SPOT satellite imagery acquired between 1950 and 2019 (\citeproc{ref-abmi2019HFI}{Alberta Biodiversity Monitoring Institute and Alberta Human Footprint Monitoring Program, 2019}). We selected harvests spanning a range of CAS-FRI disturbance extent classes (1--25, 26--50, 51--75, 76--95, and 96--100\%), which estimate the proportion of each harvest polygon affected by harvesting (\citeproc{ref-Cumming2011a}{Cosco, 2011}). No explicit minimum-area threshold was applied when selecting harvest areas; however, the pixel-availability filters applied to the NBR metrics (Section \ref{model-covariates}) imposed an effective minimum size, and harvest areas included in the analysis ranged from 2.2 to 677.6 ha (median = 20.6 ha, interquartile range = 11.8--42.1 ha). Unharvested mature forest reference areas (stand age \textgreater60 years) were identified using CAS-FRI, HFI, and historical wildfire data (\citeproc{ref-abmi2019HFI}{Alberta Biodiversity Monitoring Institute and Alberta Human Footprint Monitoring Program, 2019}; \citeproc{ref-Cumming2011a}{Cosco, 2011}; \citeproc{ref-governmentofalbertaHistoricalWildfirePerimeter2022}{Government of Alberta, 2022}). Reference areas were within 500 to 1000 m of sampled harvest areas.
+We used two sources of data to identify harvest areas (individual mapped harvest polygons): the Common Attribute Schema for Forest Resource Inventories (CAS-FRI) (\citeproc{ref-Cumming2011a}{Cosco, 2011}) and the Wall-to-Wall Human Footprint Inventory (HFI) (\citeproc{ref-abmi2019HFI}{Alberta Biodiversity Monitoring Institute and Alberta Human Footprint Monitoring Program, 2019}). CAS-FRI provides standardized 2 ha forest attributes derived from 1:10,000 to 1:40,000 aerial photography flown between 1987 and 2010 (\citeproc{ref-Cumming2011a}{Cosco, 2011}). HFI contains human footprint attributes interpreted from aerial and SPOT satellite imagery acquired between 1950 and 2019 (\citeproc{ref-abmi2019HFI}{Alberta Biodiversity Monitoring Institute and Alberta Human Footprint Monitoring Program, 2019}). We selected harvests spanning a range of CAS-FRI disturbance extent classes (1--25, 26--50, 51--75, 76--95, and 96--100\%), which estimate the proportion of each harvest polygon affected by harvesting (\citeproc{ref-Cumming2011a}{Cosco, 2011}). No explicit minimum-area threshold was applied when selecting harvest areas; however, the pixel-availability filters applied to the NBR metrics (Section \ref{model-covariates}) imposed an effective minimum size, and harvest areas included in the analysis ranged from 2.2 to 677.6 ha (median = 20.6 ha, interquartile range = 11.8--42.1 ha). Harvest areas, and their cumulative area, were unevenly distributed among R\(\Delta\)NBR bins (Section \ref{model-covariates}): most fell between 40 and 80\% (Table \ref{tab:S5harvestArea}). Unharvested mature forest reference areas (stand age \textgreater60 years) were identified using CAS-FRI, HFI, and historical wildfire data (\citeproc{ref-abmi2019HFI}{Alberta Biodiversity Monitoring Institute and Alberta Human Footprint Monitoring Program, 2019}; \citeproc{ref-Cumming2011a}{Cosco, 2011}; \citeproc{ref-governmentofalbertaHistoricalWildfirePerimeter2022}{Government of Alberta, 2022}). Reference areas were within 500 to 1000 m of sampled harvest areas.
 
 \subsection{Bird data}\label{bird-data}
 
@@ -1449,6 +1464,25 @@ FDis & unconditional (all 25) & 60–80 & 7.0 (5.5–8.5) & 21.5 (20.0–24.2) &
 FDis & unconditional (all 25) & 80–100 & 7.0 (5.5–8.5) & 21.5 (20.0–24.0) & 13\\*
 \end{longtable}
 \endgroup{}
+
+\begin{table}[!h]
+\centering
+\caption{\label{tab:S5harvestArea}Number of harvest areas and their cumulative area by R$\Delta$NBR bin (\%). Each harvest area is counted once, in the bin of its R$\Delta$NBR value. No harvest area had an R$\Delta$NBR below 20\%.}
+\centering
+\fontsize{8}{10}\selectfont
+\begin{tabular}[t]{lrrr}
+\toprule
+R$\Delta$NBR bin (\%) & Harvest areas & \% of harvest areas & Cumulative area (ha)\\
+\midrule
+20–40 & 36 & 5.9 & 578.0\\
+40–60 & 207 & 33.9 & 7,273.7\\
+60–80 & 248 & 40.7 & 10,574.6\\
+80–100 & 119 & 19.5 & 4,596.9\\
+\addlinespace
+Total & 610 & 100.0 & 23,023.1\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \renewcommand{\thetable}{\arabic{table}}
 
