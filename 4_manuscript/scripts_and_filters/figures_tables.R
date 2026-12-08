@@ -544,7 +544,7 @@ kable(
   linesep = ""
 ) %>%
   # scale_down has no effect on longtable, so fix column widths
-  # (~16 cm total) to wrap text within the page margins.
+  # (~14.5 cm total, plus column padding) to wrap text within the page margins.
   kable_styling(
     latex_options = c("repeat_header"),
     repeat_header_text = "\\textit{(continued)}",
@@ -553,10 +553,10 @@ kable(
     font_size = 9,
     position = "center"
   ) %>%
-  column_spec(1, width = "2.4cm") %>%
-  column_spec(2, width = "3.4cm") %>%
-  column_spec(3, width = "4.8cm") %>%
-  column_spec(4, width = "5.4cm")
+  column_spec(1, width = "2.1cm") %>%
+  column_spec(2, width = "3.0cm") %>%
+  column_spec(3, width = "4.4cm") %>%
+  column_spec(4, width = "5.0cm")
 # kable_styling(font_size = 6, position = "center", full_width = T)
 
 ## ---- 4responseDes

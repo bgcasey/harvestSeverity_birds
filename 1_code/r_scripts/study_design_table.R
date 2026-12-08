@@ -41,12 +41,12 @@
 #   - Reference surveys are those with no NBR-detected disturbance
 #     (harvest == "n"). They are reported as survey counts only
 #     (locations and station-years); the Reference cell of the
-#     Harvest areas rows is left blank. All reference locations lie
-#     inside HFI harvest polygons (surveyed before harvest, or in
-#     harvests that predate or were missed by the NBR record), so
-#     they are not unharvested areas adjacent to the sampled
-#     harvests. Those inside CAS-FRI cut polygons are listed in
-#     T2_reference_casfri_check.csv.
+#     Harvest areas rows is left blank. Reference locations lie
+#     outside harvest polygons, in unharvested mature forest 500 to
+#     1000 m from the sampled harvests; they carry the HFI_ID of a
+#     neighbouring harvest area for model grouping only. As a data
+#     check, any reference station-years that match a CAS-FRI cut
+#     class are listed in T2_reference_casfri_check.csv for review.
 #   - A harvest area is counted in every region where it has
 #     surveyed stations; the number spanning regions is reported.
 #   Region is assigned by point-in-polygon of station coordinates
@@ -353,7 +353,9 @@ blocks_multi_region <- design %>%
   summarise(n_regions = n_distinct(region), .groups = "drop") %>%
   filter(n_regions > 1)
 
-# Reference station-years that fall in a CAS-FRI cut polygon.
+# Data check: reference locations should lie outside harvest
+# polygons, so list any reference station-years that match a
+# CAS-FRI cut class for review.
 ref_in_casfri <- design %>%
   filter(status == "Reference", !is.na(casfri_class)) %>%
   select(SS, survey_year, region, casfri_class) %>%
