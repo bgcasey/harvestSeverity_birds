@@ -117,13 +117,36 @@ diff_tex <- file.path(
   sub_dir, paste0(stem, "_v", v_new, "_track_changes.tex")
 )
 
+# The appendix tables were rebuilt, so a cell-by-cell diff is
+# unreadable. Copy them into a temporary old version so latexdiff
+# finds no changes there and leaves them unmarked.
+appendix_tables <- function(x) {
+  app <- grep("^\\\\section\\*\\{Appendix", x, useBytes = TRUE)[1]
+  begs <- grep("^\\\\begin\\{longtable\\}", x, useBytes = TRUE)
+  ends <- grep("^\\\\end\\{longtable\\}", x, useBytes = TRUE)
+  stopifnot(!is.na(app), any(begs > app), any(ends > app))
+  c(min(begs[begs > app]), max(ends))
+}
+old_lines <- readLines(old_tex, encoding = "UTF-8", warn = FALSE)
+new_lines <- readLines(new_tex, encoding = "UTF-8", warn = FALSE)
+old_span <- appendix_tables(old_lines)
+new_span <- appendix_tables(new_lines)
+old_base <- file.path(sub_dir, paste0(stem, "_old_base.tex"))
+writeLines(
+  c(old_lines[seq_len(old_span[1] - 1)],
+    new_lines[new_span[1]:new_span[2]],
+    old_lines[(old_span[2] + 1):length(old_lines)]),
+  old_base, useBytes = TRUE
+)
+
 # Write the marked-up .tex (system2 keeps the bytes intact)
 system2(
   "latexdiff",
   c("--type=UNDERLINE", "--math-markup=whole",
-    "--graphics-markup=none", old_tex, new_tex),
+    "--graphics-markup=none", old_base, new_tex),
   stdout = diff_tex
 )
+unlink(old_base)
 
 # Colour added text green; latexdiff's default blue matches the
 # citation links, which keep the same colours as the clean version.
@@ -133,9 +156,23 @@ add_cmd <- paste0(
   "{{\\protect\\color[RGB]{0,170,0}\\uwave{#1}}}"
 )
 tex <- readLines(diff_tex, encoding = "UTF-8", warn = FALSE)
-doc_line <- grep("^\\\\begin\\{document\\}", tex)[1]
+doc_line <- grep("^\\\\begin\\{document\\}", tex, useBytes = TRUE)[1]
 stopifnot(!is.na(doc_line))
 tex <- append(tex, add_cmd, after = doc_line - 1)
+
+# \addlinespace must open a table row; latexdiff leaves it after
+# \DIFaddbegin, which ends the longtable and hits TeX's error limit.
+trailing <- grepl(".+ \\\\addlinespace$", tex, useBytes = TRUE)
+tex[trailing] <- paste0(
+  "\\addlinespace ",
+  sub(" \\\\addlinespace$", "", tex[trailing], useBytes = TRUE)
+)
+
+# latexdiff drops the space after \textunderscore in deleted text
+tex <- gsub(
+  "\\\\textunderscore([a-z])", "\\\\textunderscore \\1", tex,
+  useBytes = TRUE
+)
 writeLines(tex, diff_tex, useBytes = TRUE)
 
 # Compile twice so cross-references settle
@@ -147,6 +184,14 @@ for (i in 1:2) {
     stdout = FALSE
   )
 }
+
+# xelatex still writes a PDF after errors, so a truncated run looks
+# successful. Stop here to keep the .log for inspection.
+log_txt <- readLines(
+  sub("\\.tex$", ".log", diff_tex), warn = FALSE, encoding = "bytes"
+)
+n_err <- sum(grepl("^!", log_txt, useBytes = TRUE))
+if (n_err > 0) stop(n_err, " LaTeX errors; see the .log")
 
 # Remove LaTeX auxiliary files
 unlink(paste0(
@@ -164,7 +209,11 @@ Notes:
 - `--graphics-markup=none` is required: graphics markup needs the
   `settobox` package, which TinyTeX's frozen repository can't install.
   Figure changes are not marked up. Describe them in the response letter.
+- Appendix tables (and their captions) are shown as in the new version,
+  with no markup. Describe changes to them in the response letter. The
+  appendix heading, text between tables, and figures are still compared.
 - References come already formatted from pandoc citeproc, so no bib step is
   needed.
-- If the PDF is missing or looks wrong, comment out the `unlink()` line
-  and check the `.log` for lines starting with `!`.
+- If the snippet stops with LaTeX errors, or the PDF is missing or looks
+  wrong, check the `.log` for lines starting with `!`. It is kept when
+  the snippet stops; otherwise comment out the `unlink()` line.
