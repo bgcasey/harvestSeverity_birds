@@ -2,6 +2,8 @@
 
 Casey, B. & Bayne, E.
 
+Dataset DOI: <https://doi.org/10.5061/dryad.x0k6djj1v>
+
 This package contains the analysis dataset and the R script that
 reproduces the model results of the manuscript. Each row of
 `model_data.csv` is one surveyed location in one breeding season, in
@@ -96,16 +98,25 @@ data* below). Data cleaning and filtering were done before export.
    full dataset before filtering. Back-transform with
    `raw = z * scale + center` (constants below). Responses,
    `survey_year` and `sampling_intensity` are in raw units. The script
-   standardizes `sampling_intensity` itself (`si_z`).
+   standardizes `sampling_intensity` itself (`si_z`), with the mean
+   (956.873) and SD (522.777) of the original analysis. These were
+   computed on 2,974 rows, before 10 rows with missing harvest area
+   or covariates were dropped.
 2. **Grouping identifiers are anonymized.** Real site (`SS`) and
-   harvest-area (`HFI_ID`) IDs are replaced by `site_1` … `site_1604`
-   and `harvest_1` … `harvest_1097`, one label per original value,
-   numbered in order of first appearance in the file. The nested
-   random-effect structure of the models, `(1 | harvest/survey_year)`,
-   is fully preserved. The labels are arbitrary and cannot be
-   geolocated. Row order matches the order used in the original
-   analysis, which the bootstrap and cross-validation rely on to
-   reproduce the published resamples; do not re-sort the file.
+   harvest-area (`HFI_ID`) IDs are replaced by `site_0001` …
+   `site_1604` and `harvest_0001` … `harvest_1097`, one label per
+   original value. Site labels are numbered in order of first
+   appearance in the file. Harvest labels are numbered in the sorted
+   order of the original IDs (random alphanumeric codes), so `lme4`
+   orders the random-effect levels as in the original analysis; for
+   the less stable functional-diversity models this ordering affects
+   which solution the optimizer reaches. The nested random-effect
+   structure of the models, `(1 | harvest/survey_year)`, is fully
+   preserved. The labels are arbitrary and cannot be geolocated. Row
+   order matches the order used in the original analysis, which the
+   bootstrap and cross-validation rely on to reproduce the published
+   resamples; do not re-sort the file, and keep the labels as they
+   are.
 3. **Reference rows.** Rows with `harvested = "n"` are unharvested
    mature-forest reference locations, 500–1,000 m from sampled harvest
    areas. Their time since harvest and RΔNBR are both 0 (on the raw
@@ -232,4 +243,4 @@ polygons from CAS-FRI and the ABMI Human Footprint Inventory.
 
 Contact: Brendan Casey
 ([brendan.casey@ualberta.ca](mailto:brendan.casey@ualberta.ca)),
-Alberta Biodiversity Monitoring Institute.
+University of Alberta.

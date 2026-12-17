@@ -141,9 +141,16 @@ cat("  rows:", nrow(data), " harvest areas:",
 # for selection, the bootstrap and the convergence check.
 
 ## 2.1 Effort and scaling constants ----
-# Effort (count x duration) is standardized on the modelling rows.
+# Effort (count x duration) is standardized with the mean and SD
+# used in the original analysis. Those were computed before 10
+# rows with missing harvest area or covariates were dropped, so
+# they differ slightly from this file's mean and SD. Using them
+# keeps the optimizer on the same path for the less stable FRic,
+# FEve and FDis fits.
+si_center <- 956.87289845326166
+si_scale <- 522.77717022897878
 data <- data %>%
-  mutate(si_z = as.numeric(scale(sampling_intensity)))
+  mutate(si_z = (sampling_intensity - si_center) / si_scale)
 
 # scale() constants of the full data set before filtering (see
 # README.md), used to predict on the raw time and RdNBR scales.
