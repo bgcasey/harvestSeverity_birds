@@ -26,17 +26,45 @@ kept in [`5_dryad/`](5_dryad/).
 
 ## Repository layout
 
-| Folder | Contents |
-|---|---|
-| `0_data/external/` | Raw inputs (gitignored; see [Data](#data)) |
-| `0_data/processed/` | Intermediate and model-ready data (gitignored) |
-| `0_data/reference/` | Read-only files of record |
-| `1_code/r/` | The pipeline, in run order (`MM_NN_*.R`), and `utils/` |
-| `1_code/javascript/` | Google Earth Engine scripts |
-| `2_pipeline/` | Caches: hillshade, map tiles, private Dryad ID key (gitignored) |
-| `3_output/v2/` | Every final output: models, bootstrap, tables, figures, maps, logs (gitignored) |
-| `5_dryad/` | Dryad package: `model_data.csv`, `harvest_severity_models.R`, README |
-| `archive/` | Deprecated code, earlier outputs and submissions (gitignored, local only; see `archive/README.md`) |
+Dashed folders are gitignored: they exist locally but their contents
+are not in the repository.
+
+
+
+
+```mermaid
+treeView-beta
+    harvestSeverity_birds/
+        0_data/ ## gitignored, data are not shared
+            external/ ## raw inputs
+            processed/ ## intermediate and model-ready data
+            reference/ ## read-only files of record
+        1_code/
+            r/
+                01_01_clean_bird_data.R
+                01_02_process_harvest_polygons.R
+                02_01_process_gee_metrics.R
+                02_02_prepare_model_data.R
+                02_03_study_area_map.R ## Figure 1
+                03_01_study_design_table.R
+                03_02_methods_descriptives.R
+                03_03_harvest_area_by_rdnbr_bin.R ## Table S5
+                04_01_apriori_models_pipeline.R :::highlight ## models, Tables S1–S4, Figs 3–4
+                05_01_prepare_dryad_data.R
+                06_01_outline_figure_fonts.R
+                utils/ ## reference checks, CAS-FRI helpers
+            javascript/ ## Earth Engine scripts
+        2_pipeline/ ## gitignored, caches and private Dryad ID key
+        3_output/v2/ ## gitignored, models, tables, figures, maps
+        4_writing/ ## gitignored, manuscript sources
+        5_dryad/ ## Dryad package
+            model_data.csv
+            harvest_severity_models.R
+            README.md
+        archive/ ## gitignored, local only
+        AGENTS.md
+        README.md
+```
 
 ## Run order
 
