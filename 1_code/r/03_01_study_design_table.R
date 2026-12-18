@@ -78,7 +78,7 @@ casfri_classes <- c(
   "100" = "96–100", "95" = "76–95", "75" = "51–75",
   "50" = "26–50", "25" = "1–25"
 )
-# RdNBR bins (%) as used for the recovery curves (6_validation.R).
+# RdNBR bins (%) as used for the recovery curves.
 rdnbr_breaks <- c(-Inf, 20, 40, 60, 80, Inf)
 rdnbr_labels <- c(
   "0–20", "20–40", "40–60", "60–80", "80–100"

@@ -143,7 +143,7 @@
 # ---
 
 # Helper: section banner ----
-# Print section start and end timestamps (as in 6_validation.R).
+# Print section start and end timestamps.
 n_sections <- 20L
 section_msg <- function(n, title, phase = c("START", "DONE")) {
   phase <- match.arg(phase)
@@ -172,7 +172,7 @@ library(patchwork) # multipanel figures (version: 1.3.2)
 library(parallel) # bootstrap workers (base R 4.5.0)
 library(sf) # CAS-FRI spatial joins, Section 15 (version: 1.1.2)
 # r2glmm (version: 0.1.3) is called as r2glmm::r2beta() in Section
-# 11 for semi-partial R2, matching 7_visualize_results.Rmd.
+# 11 for semi-partial R2.
 
 ## 1.2 Output folders and log ----
 # All revision outputs live under one root so published results in
@@ -207,8 +207,8 @@ sink(log_file, split = TRUE)
 section_msg(1, "Setup", "START")
 
 ## 1.3 Import data ----
-# Same data object and count filter as 5_GLMMs.Rmd and
-# 6_validation.R; n_count is visits per station-year.
+# Same data object and count filter as the m2 models; n_count is
+# visits per station-year.
 data_file <- file.path(
   "0_data",
   "processed",
@@ -271,7 +271,7 @@ section_msg(2, "Parameters & run controls", "START")
 # Standardize effort, record scaling for later back-transformation,
 # and define the a priori model components.
 
-## 2.1 Preprocessing (copied from 6_validation.R) ----
+## 2.1 Preprocessing ----
 effort_var <- "sampling_intensity"
 data <- data %>%
   mutate(si_z = as.numeric(scale(.data[[effort_var]])))
@@ -383,7 +383,6 @@ boot_seed <- 2026 # per-replicate seeds derive from this
 # started on an earlier day.
 boot_run_id <- as.character(run_date)
 timelag_grid <- seq(0, 25, by = 0.5) # yr since harvest, curves
-# Severity bins match 6_validation.R and 8_community_ordination.R.
 dnbr_levels <- c(10, 30, 50, 70, 90) # dNBR midpoints (%)
 dnbr_labels <- c("0-20", "20-40", "40-60", "60-80", "80-100")
 si_z_ref <- 0 # effort at full-data mean for curves
@@ -513,11 +512,11 @@ section_msg(2, "Parameters & run controls", "DONE")
 
 # 3. Response registry and helpers ----
 section_msg(3, "Response registry & helpers", "START")
-# Registry and m2 formulas copied from 6_validation.R; fitting and
-# selection helpers are new.
+# Response registry, m2 formulas, and the fitting and selection
+# helpers.
 
 ## 3.1 Response registry and m2 formulas ----
-# _m2 formulas from 5_GLMMs.Rmd with si_z replacing scale().
+# m2 formulas as published, with si_z replacing scale().
 m2_formulas <- list(
   richness = richness ~
     poly(ss_dst_timelag_nbr, 2, raw = TRUE) *
@@ -595,7 +594,7 @@ get_family <- function(resp) {
 
 ## 3.2 Data preparation ----
 
-#' Filter rows for one response (copied from 6_validation.R)
+#' Filter rows for one response
 #'
 #' Drops missing responses and harvest areas, and enforces
 #' positivity for Gamma responses.
@@ -682,7 +681,7 @@ build_candidates <- function(resp) {
 
 #' Fit one GLMM and record convergence diagnostics
 #'
-#' Uses the same `glmer` call as `fit_m2()` in 6_validation.R.
+#' Uses the same `glmer` call as the m2 fits.
 #' Warnings are captured rather than printed; a fit counts as
 #' non-converged when lme4 or a warning reports a convergence
 #' problem. With `retry = TRUE`, a failed or non-converged bobyqa
@@ -762,7 +761,7 @@ fit_model <- function(formula, data, family, retry = TRUE,
 #' Summarize a fitted candidate
 #'
 #' Marginal and conditional R2 use the first row of
-#' `MuMIn::r.squaredGLMM()` (as in 5_GLMMs.Rmd), with an explicit
+#' `MuMIn::r.squaredGLMM()`, with an explicit
 #' intercept-only null model fitted on the same rows; MuMIn would
 #' otherwise refit the null by evaluating the call's `data` symbol,
 #' which could resolve to the wrong data frame.
@@ -1002,8 +1001,6 @@ hypothesis_tests <- function(tab) {
 
 #' Format a data frame as a GitHub markdown table
 #'
-#' Copied from 6_validation.R Section 9.
-#'
 #' @param df data.frame. Table to format.
 #' @param digits integer. Decimal places for non-integer numbers.
 #' @return character vector of markdown lines.
@@ -1078,9 +1075,9 @@ latest_output <- function(sub, pattern) {
 }
 
 ## 3.8 Bootstrap helpers ----
-# Resampling and crossing helpers are copied from 6_validation.R;
-# the prediction grid fills every candidate covariate at its scaled
-# mean (0), which equals add_covar_means() for any one model.
+# Resampling and crossing helpers. The prediction grid fills every
+# candidate covariate at its scaled mean (0), which equals
+# add_covar_means() for any one model.
 
 #' Resample whole harvest blocks with replacement
 #'
@@ -1161,8 +1158,8 @@ convergence_years <- function(pred_df, ref_mean) {
 
 #' Run one selection-inside-bootstrap replicate
 #'
-#' Resamples blocks, refits all candidates (no optimizer retry, as
-#' in 6_validation.R), reruns the selection rule, and returns
+#' Resamples blocks, refits all candidates (no optimizer retry),
+#' reruns the selection rule, and returns
 #' per-equation statistics, coefficients, curves and convergence
 #' years. Reads `boot_d`, `boot_cands` and `boot_fam`, which are
 #' exported to each worker per response.
@@ -1252,8 +1249,6 @@ boot_replicate <- function(b, resp, seed) {
 
 #' Summarise bootstrap convergence years
 #'
-#' Same summaries as `boot_ci()` in 6_validation.R.
-#'
 #' @param conv tibble. Replicate convergence years with
 #'   `conv_year`, `conv_year2`, `ref_mean`, grouped as required.
 #' @return Summarised tibble.
@@ -1297,8 +1292,8 @@ summarise_pred <- function(pred) {
 }
 
 ## 3.9 Plot and table helpers ----
-# Plot style copied from 6_validation.R Section 6; shared by the m3
-# figures (Section 9) and the m3e figures (Section 14).
+# Plot style shared by the m3 figures (Section 9) and the m3e
+# figures (Section 14).
 nbr_pal <- setNames(
   c("#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#08306b"),
   as.character(dnbr_levels)
@@ -1328,10 +1323,9 @@ theme_val <- theme(
 
 #' Plot bootstrap recovery curves against the pre-harvest baseline
 #'
-#' Adapted from `plot_recovery()` in 6_validation.R to take the
-#' curve and convergence summaries directly. An optional overlay
-#' draws a second set of curves as dashed lines with a lighter
-#' ribbon.
+#' Takes the curve and convergence summaries directly. An optional
+#' overlay draws a second set of curves as dashed lines with a
+#' lighter ribbon.
 #'
 #' @param pdat tibble. `timelag_raw`, `dnbr_raw`, `pred_med`,
 #'   `lwr`, `upr`.
@@ -2087,8 +2081,7 @@ section_msg(9, "Recovery figures", "DONE")
 # 10. Grouped cross-validation ----
 section_msg(10, "Grouped cross-validation", "START")
 # Out-of-sample skill of each selected m3 model: folds of whole
-# harvest blocks and marginal predictions (6_validation.R Part A,
-# with the formula passed in rather than read from m2_formulas).
+# harvest blocks and marginal predictions.
 
 #' Grouped cross-validation by harvest block
 #'
@@ -2128,8 +2121,6 @@ cv_block <- function(resp, positive, formula, k = k_folds) {
 }
 
 #' Summarise cross-validation predictions
-#'
-#' Copied from 6_validation.R.
 #'
 #' @param cv_df tibble. Output of `cv_block()`.
 #' @return One-row tibble: n, Spearman, RMSE, out-of-sample R2.
@@ -2357,7 +2348,7 @@ if (write_m3) {
       by = c("response", "term")
     )
   }
-  # Semi-partial R2 as in 7_visualize_results.Rmd (r2beta, sgv).
+  # Semi-partial R2 (r2beta, sgv).
   # r2beta reports one value per model term, so both poly() time
   # coefficients share their term's value; coefficients are matched
   # to terms by dropping the poly() degree suffix.
