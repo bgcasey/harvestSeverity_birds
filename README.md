@@ -32,7 +32,6 @@ kept in [`5_dryad/`](5_dryad/).
 | `2_pipeline/` | Caches: hillshade, map tiles, private Dryad ID key (gitignored) |
 | `3_output/v2/` | Every final output: models, bootstrap, tables, figures, maps, logs (gitignored) |
 | `4_writing/manuscript/` | Bookdown manuscript, supplement and the CJFR upload folders |
-| `4_writing/reports/` | Output map of the modelling pipeline and the decision record |
 | `5_dryad/` | Dryad package: `model_data.csv`, `harvest_severity_models.R`, README |
 | `archive/` | Deprecated code, earlier outputs and submissions (gitignored, local only; see `archive/README.md`) |
 
@@ -53,10 +52,10 @@ runs from `4_writing/manuscript/`.
 | 03_01 | `03_01_study_design_table` | Survey effort by Natural Region and RΔNBR bin | `3_output/v2/tables/study_design/` | < 1 min |
 | 03_02 | `03_02_methods_descriptives` | Every number quoted in the Methods | `3_output/v2/tables/methods_descriptives.*` | < 1 min |
 | 03_03 | `03_03_harvest_area_by_rdnbr_bin` | Table S5 | `3_output/v2/tables/harvest_area_by_rdnbr_bin.csv` | < 1 min |
-| 04_01 | `04_01_apriori_models_pipeline` | 25 a priori GLMMs per response, selection-inside-bootstrap (500 replicates), recovery curves, CV, manuscript tables and figures | `3_output/v2/` (see [output map](4_writing/reports/04_01_apriori_models_pipeline_outputs.md)) | ~15 h from scratch; minutes with saved fits and chunks |
+| 04_01 | `04_01_apriori_models_pipeline` | 25 a priori GLMMs per response, selection-inside-bootstrap (500 replicates), recovery curves, CV, manuscript tables and figures | `3_output/v2/`; the script header lists every output, and `tables/manuscript_m3f/manuscript_outputs_index_m3f_2026-10-24.md` maps each manuscript item to its file | ~15 h from scratch; minutes with saved fits and chunks |
 | 05_01 | `05_01_prepare_dryad_data` | Anonymized Dryad data | `5_dryad/model_data.csv` | < 1 min |
 | 06_01 | `06_01_outline_figure_fonts` | Text to vector outlines in the recovery-curve PDFs | `*_outlined.pdf` | seconds |
-| — | `4_writing/manuscript/code/build_production_upload.R` | Render manuscript and supplement; build the upload folders | `4_writing/manuscript/cjfm_submission/` | ~2 min |
+| — | `4_writing/manuscript/code/build_production_upload.R` | Render manuscript and supplement from the bookdown source; build the upload folder and the self-contained LaTeX record (`v3_publication_version/`, compiles with `pdflatex` alone) | `4_writing/manuscript/cjfm_submission/` | ~3 min |
 
 `04_01` has run modes for partial reruns from saved outputs
 (`tables`, `m3e`, `curvefig`, `m3f`, `test`); see its header. It

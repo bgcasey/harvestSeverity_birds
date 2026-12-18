@@ -129,9 +129,13 @@
 #     manuscript items and a review packet. `Rscript <script> m3e`
 #     runs these from saved m3 outputs without rewriting them.
 #   - Section 18 draws recovery curves from one model fixed for every
-#     response (`curve_model`, default H2_LC_VS_SP; Option 8 in
-#     exploration_since_m3e.md). `Rscript <script> curvefig` builds
-#     only this figure.
+#     response (`curve_model`, default H2_LC_VS_SP). A fixed,
+#     pre-specified model is easier to defend than each response's
+#     bootstrap winner, whose choice changed curve shapes and
+#     recovery years. H2_LC_VS_SP won the H2/H3-only competition for
+#     5 of 6 responses, and H3_LC_VS_SP was never >= 2 AICc better
+#     (-0.56 to -3.66). `Rscript <script> curvefig` builds only this
+#     figure.
 #   - Section 19 (m3f) writes the manuscript outputs for the fixed
 #     curve model: hypothesis weights over all 25 models, the
 #     interaction check, recovery years from the curve model and
@@ -441,9 +445,8 @@ casfri_regions <- study_regions # same subset as the models (1.4)
 min_class_areas <- 10 # flag classes with fewer harvest areas
 
 ## 2.6 Fixed-model recovery figure ----
-# One pre-specified model for every response (Option 8 in
-# exploration_since_m3e.md), drawn from the saved bootstrap chunks
-# in Section 18.
+# One pre-specified model for every response (see the header
+# notes), drawn from the saved bootstrap chunks in Section 18.
 run_curve_fig <- TRUE
 curve_model <- "H2_LC_VS_SP"
 
@@ -2586,7 +2589,16 @@ if (write_m3) {
   )
 
   ## 11.10 Static figures and index ----
+  # The Figure 2 PDF lives in 4_writing/, which a public copy of the
+  # repository may not include. A missing static figure is skipped
+  # with a message; it feeds no table or result.
   for (nm in names(static_figs)) {
+    if (!file.exists(static_figs[[nm]])) {
+      message(
+        "Static figure not found, skipped: ", static_figs[[nm]]
+      )
+      next
+    }
     ext <- tools::file_ext(nm)
     dest <- ms_file(
       ms_fig_dir, tools::file_path_sans_ext(nm),
@@ -4055,8 +4067,8 @@ section_msg(17, "Review packet (m3e)", "DONE")
 # 18. Fixed-model recovery figure ----
 section_msg(18, "Fixed-model recovery figure", "START")
 # Conditional bootstrap curves from one pre-specified model for every
-# response (`curve_model`; Option 8 in exploration_since_m3e.md),
-# taken from the saved chunks without refitting. Panels carry no
+# response (`curve_model`; rationale in the header notes), taken
+# from the saved chunks without refitting. Panels carry no
 # titles because every panel uses the same model terms.
 if (run_curve_fig) {
   curve_figs <- list()
