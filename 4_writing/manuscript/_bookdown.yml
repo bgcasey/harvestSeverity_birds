@@ -1,0 +1,10 @@
+book_filename: "harvestSeverity_manuscript.Rmd"
+delete_merged_file: true
+output_dir: "manuscript"
+rmd_files: ["index.Rmd", "manuscript.md"]
+language:
+    label: 
+      fig: "FIGURE " 
+      tab: "TABLE " 
+      ui:
+      chapter_name: ""
