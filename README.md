@@ -1,6 +1,6 @@
 # Predicting avian response to forest harvesting using the Landsat Normalized Burn Ratio
 
-![status](https://img.shields.io/badge/status-published-brightgreen)
+![status](https://img.shields.io/badge/status-accepted-brightgreen)
 ![languages](https://img.shields.io/badge/languages-R%20%7C%20JavaScript%20(GEE)-blue)
 
 Code for the article of this title (Casey & Bayne, accepted in the
@@ -10,7 +10,7 @@ Landsat measure of harvest intensity, explains how bird taxonomic
 and functional diversity recover after harvest in the Boreal and
 Foothills Natural Regions of Alberta.
 
-**The article** is published in the *Canadian Journal of Forest
+**The article** is in press in the *Canadian Journal of Forest
 Research*: [DOI to be added]. The accepted manuscript is openly
 available at [ERA link to be added]. 
 
@@ -54,3 +54,23 @@ treeView-beta
             README.md ## Dryad dataset description
         README.md ## this file
 ```
+
+## Running the pipeline
+
+Run the scripts in `1_code/r/` in numeric order from the repository
+root (e.g. `Rscript 1_code/r/01_01_clean_bird_data.R`). Each
+script's header lists its inputs and outputs.
+
+- **Data not shared.** `01_01` needs the BAM and WildTrax bird data,
+  `01_02` the CAS-FRI and HFI 2019 harvest polygons, and `02_01` the
+  tables exported by the Earth Engine scripts in `1_code/javascript/`.
+  None of the data in `0_data/` is in this repository; to
+  reproduce the models, use the anonymized data in `5_dryad/`.
+- **Requirements.** R 4.5 with the packages loaded at the top of
+  each script; Ghostscript for `06_01` (TinyTeX's bundled copy or a
+  system install).
+
+## Licence
+
+The code is released under the [MIT License](LICENSE). The article
+and the Dryad data have their own terms.
