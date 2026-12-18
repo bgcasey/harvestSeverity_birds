@@ -1,10 +1,9 @@
-# Harvest severity and boreal bird recovery
+# Predicting avian response to forest harvesting using the Landsat Normalized Burn Ratio
 
 ![status](https://img.shields.io/badge/status-published-brightgreen)
 ![languages](https://img.shields.io/badge/languages-R%20%7C%20JavaScript%20(GEE)-blue)
 
-Code for *Predicting avian response to forest harvesting using the
-Landsat Normalized Burn Ratio* (Casey & Bayne, accepted in the
+Code for the article of this title (Casey & Bayne, accepted in the
 *Canadian Journal of Forest Research*). The study asks whether
 relative change in the Normalized Burn Ratio (RΔNBR), a continuous
 Landsat measure of harvest intensity, explains how bird taxonomic
@@ -41,7 +40,7 @@ treeView-beta
                 03_01_study_design_table.R ## survey effort by region and bin
                 03_02_methods_descriptives.R ## numbers quoted in the Methods
                 03_03_harvest_area_by_rdnbr_bin.R ## Table S5
-                04_01_apriori_models_pipeline.R :::highlight ## models, Tables S1–S4, Figs 3–4
+                04_01_apriori_models_pipeline.R ## models, Tables S1–S4, Figs 3–4
                 05_01_prepare_dryad_data.R ## anonymized Dryad data
                 06_01_outline_figure_fonts.R ## figure text to vector outlines
                 utils/ ## reference checks, CAS-FRI helpers
