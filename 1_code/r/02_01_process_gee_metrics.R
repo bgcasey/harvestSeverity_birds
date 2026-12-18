@@ -1,7 +1,7 @@
 # ---
 # title: Process Google Earth Engine land-cover and NBR metrics
 # author: Brendan Casey
-# created: 2023-03-16 (as 3_GEE_metrics.Rmd); converted 2026-12-18
+# created: 2023-03-16
 # inputs:
 #   - 0_data/processed/gee_tables/gee_metrics.csv (land cover and
 #     canopy metrics per station x year; exported by
@@ -18,26 +18,16 @@
 # notes:
 #   - Land cover: keeps the land-cover year that matches the survey
 #     year; surveys from 2020 on use 2019, the last year available.
-#   - NBR: reshapes the GEE export to one row per harvest area,
+#   - NBR: reshapes the GEE export to one row per harvest area and
 #     scores confidence (0 very low to 6 very high) from pixel
 #     counts and within-polygon variability, following J. Hird's
 #     ABMI harvest-recovery scheme ("JHird_ABMI_HArecovery_
-#     overview&prelimStats_20191004.pdf") [citation needed], and
-#     flags records with too few usable pixels (flag_pixels == "y").
-#   - Converted from the notebook 3_GEE_metrics.Rmd (archived). The
-#     cut-offs are unchanged; the repeated which() blocks are
-#     written as rule tables. Verified 2026-12-18: both outputs
-#     are identical to the 2023-03-16 files of record, which the
-#     script checks before saving.
-#   - The pixel filters keep >= 20 % unmasked, >= 5 unmasked and
-#     >= 5 connected pixels; the notebook's comments mentioned 50 %
-#     and 9 pixels, but the code (kept here) used these values.
-#   - finalFullTable_flag.rData of record (2023-03-16 09:26) was
-#     made with the pixel filters only. The notebook as committed
-#     later that day also dropped yodConf < 4 and sumConf < 6.9
-#     from the unflagged set and added a highConf column; that
-#     version was never used for the model data, so it is not
-#     reproduced here.
+#     overview&prelimStats_20191004.pdf") [citation needed].
+#   - Records with too few usable pixels are flagged
+#     (flag_pixels == "y"): under 20 % unmasked, or under 5
+#     unmasked or 5 connected pixels.
+#   - Both outputs are checked against the files of record in
+#     0_data/reference/gee/ before saving.
 # ---
 
 # 1. Setup ----

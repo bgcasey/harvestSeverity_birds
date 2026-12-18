@@ -1,7 +1,7 @@
 # ---
 # title: Clean bird detections and compute community metrics
 # author: Brendan Casey
-# created: 2023-02-09 (as 1_birdData.Rmd); converted 2026-12-18
+# created: 2023-02-09
 # inputs:
 #   - 0_data/external/BAM_ss_spp.csv (BAM point counts)
 #   - 0_data/external/wildtrax/wildtrax_raw_2023-02-09.rData
@@ -19,30 +19,19 @@
 #   non-bird, unidentified, rare (<= 5 detections) and flyover
 #   species, and computes richness, Shannon and other diversity
 #   indices plus FD::dbFD functional indices per station-year.
-#   - Converted from the notebook 1_birdData.Rmd (archived) with
-#     the same statements in the same order. Only the code that
-#     produced the files used downstream is kept; the dated
-#     save-then-reload steps were replaced by stable file names.
-#   - Several steps select columns by position (e.g. bd_wide[-c(1:9)])
-#     and so depend on the column order built above them. Do not
-#     reorder columns without checking these.
-#   - The WildTrax download is off by default (download_wildtrax).
-#     WildTrax data change over time, so the 2023-02-09 snapshot is
-#     the raw input of record. To download again, set
-#     WT_USERNAME and WT_PASSWORD in .Renviron (never commit them).
-#     The wildRtrax API has changed since 2023; the download call
-#     is kept as it was run and may need updating.
-#   - R >= 4.5 renamed aggregate()'s `formula` argument to `x`, so
-#     the formula is now passed by position (same computation).
-#   - Checked 2026-12-18 (R 4.5.0, Windows): run from the
-#     2023-02-09 snapshot, bd_community and ss_xy equal the files of
-#     record in every value and in row order, but are not
-#     bit-identical. shan, hill, FRic, FDiv and FDis differ by
-#     < 1e-13 (floating-point noise from vegan and FD on a different
-#     platform), and dplyr >= 1.1 orders the internal grouping
-#     attribute in the C locale. Section 8 therefore keeps the files
-#     of record when a rebuild is equivalent within
-#     reference_tolerance, and stops on any larger difference.
+#   - Some steps select columns by position (e.g. bd_wide[-c(1:9)]),
+#     so don't reorder the columns built above them.
+#   - The WildTrax download is off (download_wildtrax = FALSE): the
+#     2023-02-09 snapshot is the raw input of record. To download
+#     again, set WT_USERNAME and WT_PASSWORD in .Renviron (never
+#     commit them); the wildRtrax call may need updating.
+#   - Section 1.2 sets ICU collation, so string sorting (and with it
+#     row order and factor levels) is the same on every OS.
+#   - Section 8 compares each output with its file of record in
+#     0_data/reference/bird/. An identical rebuild is saved; one
+#     that differs only by floating-point noise or package metadata
+#     (within reference_tolerance) keeps the file of record; any
+#     larger difference stops the script.
 # ---
 
 # 1. Setup ----

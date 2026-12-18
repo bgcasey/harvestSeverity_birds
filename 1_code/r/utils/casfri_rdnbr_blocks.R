@@ -2,9 +2,8 @@
 #'
 #' Pairs each harvest area (HFI_ID) in the model subset with its
 #' RdNBR, LandTrendr year of disturbance, CAS-FRI harvest-intensity
-#' class and CAS-FRI disturbance year. Shared by
-#' casfri_rdnbr_calibration.R and casfri_rdnbr_retention_test.R so
-#' both use identical calibration data.
+#' class and CAS-FRI disturbance year. Used by the CAS-FRI
+#' comparison in 04_01_apriori_models_pipeline.R.
 #'
 #' Steps: (1) harvested station-years in the model subset
 #' (n_count <= max_counts) with RdNBR back-transformed to percent;

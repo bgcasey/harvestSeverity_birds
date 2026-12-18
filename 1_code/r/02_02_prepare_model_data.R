@@ -1,8 +1,7 @@
 # ---
 # title: Join bird, harvest, NBR and land-cover data for modelling
 # author: Brendan Casey
-# created: 2023-03-16 (as 4_prepareData_for_GLMM.Rmd); converted
-#   2026-12-18
+# created: 2023-03-16
 # inputs:
 #   - 0_data/processed/bird/bd_community.rData (01_01)
 #   - 0_data/processed/spatial/ss_xy_harvest_df.rData (01_02)
@@ -18,17 +17,13 @@
 #   effort per station-year; drops surveys in the year of harvest
 #   and NBR records with low pixel or year-of-disturbance
 #   confidence; and standardizes the covariates with scale().
-#   - Converted from the notebook 4_prepareData_for_GLMM.Rmd
-#     (archived). Run from these inputs, it reproduces
-#     bd_cov_processed_scaled_filtered_2023-04-19.rData, the model
-#     data of record, which is kept read only in
-#     0_data/reference/model_data/ and checked before saving.
-#   - Factor levels of SS and surveyType follow the string
-#     collation (as.data.frame(stringsAsFactors = TRUE)). The 2023
-#     file was built on macOS; Section 1.2 sets ICU collation so
-#     the levels sort the same way on Windows.
 #   - Reference (unharvested) rows have NBR_yod = NA; the filters
 #     in Section 3 apply only to harvested rows.
+#   - Factor levels of SS and surveyType follow string collation;
+#     Section 1.2 sets ICU collation so they sort the same way on
+#     every OS.
+#   - The result is checked against the model data of record in
+#     0_data/reference/model_data/ before saving.
 # ---
 
 # 1. Setup ----

@@ -1,5 +1,5 @@
 # ---
-# title: Build the anonymized Dryad dataset for the CJFR revision
+# title: Build the anonymized Dryad dataset
 # author: Brendan Casey
 # created: 2026-12-16
 # inputs:
@@ -20,7 +20,7 @@
 #     (station coordinates, original IDs). It applies the cleaning
 #     steps of 04_01_apriori_models_pipeline.R Sections 1.3-1.4
 #     and the complete-case rule of prep_data_apriori(), so the
-#     shared CSV holds exactly the v2 modelling rows.
+#     shared CSV holds exactly the modelling rows.
 #   - Row order is kept as in the source data. The bootstrap and the
 #     grouped CV draw harvest areas from unique() in order of first
 #     appearance, so the same order and seeds give the same

@@ -1,6 +1,6 @@
 # ---
 # title: Study design table - survey effort by natural region and
-#   harvest intensity (reviewer comments 2a, 2b, 3a; table T2)
+#   harvest intensity
 # author: Brendan Casey
 # created: 2026-10-02
 # inputs:
@@ -20,38 +20,27 @@
 #       T2_reference_casfri_check.csv
 # notes:
 #   Counts the survey locations, harvest areas, reference locations
-#   and station-years used in the models, by Natural Region (Boreal
-#   and Foothills) and by harvest intensity, to show how survey
-#   effort was distributed in the study design.
-#   - Data subset matches the models: n_count <= 5 (5_GLMMs.Rmd,
-#     6_validation.R) and non-missing harvest area, giving the
-#     3,054 rows in model_data.csv. Individual responses drop
-#     further rows (e.g. FRic NA), so per-model n can be lower.
-#   - v2 (the revised manuscript): only stations in the Boreal and
-#     Foothills regions are tabulated (study_regions), matching the
-#     v2 models of 04_01_apriori_models_pipeline.R (610 harvest
-#     areas, 2,964 station-years). Any station outside
-#     study_regions is dropped and the number excluded is printed
-#     when the script runs. Adding "Rocky Mountain" to
-#     study_regions gives the earlier all-station table (627 areas).
+#   and station-years used in the models, by Natural Region and by
+#   harvest intensity, to show how survey effort was distributed.
+#   - Rows match the models: n_count <= 5, non-missing harvest area
+#     and stations in study_regions (Boreal and Foothills: 610
+#     harvest areas, 2,964 station-years). Stations outside
+#     study_regions are dropped and their number is printed.
+#     Individual responses drop further rows (e.g. FRic NA).
 #   - Harvest intensity is reported two ways: (a) the CAS-FRI
-#     categorical disturbance-extent class (% canopy removed), and
-#     (b) the RdNBR bins used for the recovery curves (0-20 ...
-#     80-100 %). Harvests outside CAS-FRI coverage have no class
-#     and are reported as "Not classified".
-#   - Reference surveys are those with no NBR-detected disturbance
-#     (harvest == "n"). They are reported as survey counts only
-#     (locations and station-years); the Reference cell of the
-#     Harvest areas rows is left blank. Reference locations lie
-#     outside harvest polygons, in unharvested mature forest 500 to
-#     1000 m from the sampled harvests; they carry the HFI_ID of a
-#     neighbouring harvest area for model grouping only. As a data
-#     check, any reference station-years that match a CAS-FRI cut
-#     class are listed in T2_reference_casfri_check.csv for review.
+#     disturbance-extent class (% canopy removed), and (b) the RdNBR
+#     bins of the recovery curves (0-20 ... 80-100 %). Harvests
+#     outside CAS-FRI coverage are reported as "Not classified".
+#   - Reference surveys (harvest == "n") lie in unharvested mature
+#     forest 500 to 1000 m from the sampled harvests and are
+#     reported as survey counts only. They carry the HFI_ID of a
+#     neighbouring harvest area for model grouping only. Reference
+#     station-years that match a CAS-FRI cut class are listed in
+#     T2_reference_casfri_check.csv for review.
 #   - A harvest area is counted in every region where it has
 #     surveyed stations; the number spanning regions is reported.
-#   Region is assigned by point-in-polygon of station coordinates
-#   against the Alberta natural regions layer.
+#   - Region is assigned by point-in-polygon of station coordinates
+#     against the Alberta natural regions layer.
 # ---
 
 # 1. Setup ----

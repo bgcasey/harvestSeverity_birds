@@ -1,7 +1,7 @@
 # ---
 # title: Process harvest polygons and join them to survey stations
 # author: Brendan Casey
-# created: 2023-02-09 (as 2_harvestData.Rmd); converted 2026-12-18
+# created: 2023-02-09
 # inputs:
 #   - 0_data/external/casfri/alberta_geo.gdb (CAS-FRI polygons,
 #     layer alberta_geo) and alberta_dst.csv (CAS-FRI disturbance
@@ -24,22 +24,22 @@
 #     HFI attributes, distance to edge and perimeter-area ratio per
 #     station x survey year)
 # notes:
-#   - Converted from the notebook 2_harvestData.Rmd (archived).
-#     Validity checks and unused intermediates were dropped.
-#   - The raw geodatabases are not in the repository (licensed
-#     provincial data; see README). With build_polygons = FALSE
-#     (default) Sections 2-3 are skipped and Section 4 uses the
-#     processed polygons already in 0_data/processed/.
-#   - Checked 2026-12-18: Section 4, run from the processed
-#     polygons with sf 1.1.2 / GEOS 3.14.1, reproduces
-#     ss_xy_harvest_df_2023-03-16.rData except dist_to_edge at 3
-#     stations (6 rows). Each lies inside overlapping HFI polygons,
-#     where st_nearest_feature() breaks the distance-0 tie
-#     differently from the 2023 GEOS version. The check in Section
-#     5 therefore stops by default and keeps the 2023 file of
-#     record. Sections 2-3 could not be rerun without the raw data.
-#   - The "_20220315" file name is kept because the Earth Engine
-#     asset and its export (HA_Polys_ABMI2021_20220315.csv) use it.
+#   Builds CAS-FRI clearcut and partial-cut polygons and repaired
+#   HFI harvest areas, then attaches harvest attributes, distance to
+#   edge and perimeter-area ratio to each station-year.
+#   - The raw geodatabases are licensed provincial data and are not
+#     in the repository. With build_polygons = FALSE (default),
+#     Sections 2-3 are skipped and Section 4 uses the processed
+#     polygons in 0_data/processed/spatial/harvest/.
+#   - Section 5 compares the result with the file of record in
+#     0_data/reference/harvest/ and stops on any difference unless
+#     accept_reference_mismatch = TRUE. Current sf/GEOS versions
+#     break distance-0 ties in st_nearest_feature() differently for
+#     stations inside overlapping HFI polygons, changing
+#     dist_to_edge at 3 stations, so the check stops and the file
+#     of record is kept.
+#   - The "_20220315" file name matches the Earth Engine asset and
+#     its export (HA_Polys_ABMI2021_20220315.csv).
 # ---
 
 # 1. Setup ----

@@ -15,14 +15,12 @@
 #   - the same files with the suffix _outlined.pdf, read by
 #     4_writing/manuscript/manuscript.md and supplementary.Rmd
 # notes:
-#   The ggsave() PDFs of the 2026-10-24 run reference Helvetica and
-#   Symbol without embedding them, so the Delta in the legend is
-#   lost on systems that lack those fonts. Ghostscript rewrites each
-#   PDF with its text drawn as vector paths: ps2write with
-#   -dNoOutputFonts, then pdfwrite. The figure content is unchanged.
-#   - This step was done by hand for the accepted manuscript; this
-#     script reproduces it. Its output was checked against the
-#     submitted _outlined files by rendering both (see README).
+#   The ggsave() PDFs from 04_01 reference Helvetica and Symbol
+#   without embedding them, so the Delta in the legend is lost on
+#   systems that lack those fonts. Ghostscript rewrites each PDF
+#   with its text drawn as vector paths (ps2write with
+#   -dNoOutputFonts, then pdfwrite); the figure content is
+#   unchanged.
 #   - Run from the project root after 04_01 and before rendering
 #     the manuscript.
 # ---

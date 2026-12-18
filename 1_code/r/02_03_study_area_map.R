@@ -19,35 +19,21 @@
 # outputs:
 #   - 3_output/v2/maps/study_area_map.png
 # notes:
-#   Replaces the tmap v3 / read_osm figure code in
-#   the original data-prep notebook (archived), which no longer
-#   runs under tmap >= 4 and required the OpenStreetMap package.
-#   Changes made in response to reviewer comments 15 and 37:
-#   - Main map is panel A; insets are panels B-E, and the callout
-#     labels on the main map use the same letters.
-#   - Stations are small semi-transparent filled points, so dense
-#     areas read as density rather than merged black crosses.
-#   - Survey method (ARU vs human point count) is shown by colour and
-#     shape in the main map and insets, and appears in the legend.
-#   - Inset locations are marked on the main map by open callout
-#     boxes, distinct from the station symbols.
-#   - Insets are chosen by station ID (not by hclust cluster number,
-#     which changes with row order). The previous figure showed the
-#     same Foothills block (RETNO-1-6) in both panels A and D, so the
-#     Boreal Calling Lake inset labelled "A" on the main map never
-#     appeared. Insets B and D keep the original locations and
-#     extents; C (ABCAWAWEST:122:3) and E (Calling Lake) are Boreal,
-#     giving two Boreal and two Foothills insets (reviewer 15d).
-#   Layout follows the original figure: hillshaded natural regions,
-#   location letters, graticule labels without grid lines, a plain
-#   tick scale bar, and insets with outlined harvest blocks and
-#   small projected coordinate labels. Colours depart from the
-#   original (Dark2 regions, red labels and outlines) to be
-#   colour-blind safe; see 1.2.
-#   The main map shows only stations in the Boreal and Foothills
-#   regions (2.4); analysed stations elsewhere are not plotted.
-#   The Alberta outline is the dissolved natural-regions layer, so no
-#   separate provincial boundary file is needed.
+#   Draws Figure 1: hillshaded Boreal and Foothills Natural Regions
+#   with the survey stations (panel A) and four insets of harvest
+#   blocks (panels B-E), keyed to the main map by callout letters.
+#   - Survey method (ARU vs human point count) is shown by colour
+#     and shape. Stations are small semi-transparent points, so
+#     dense areas read as density.
+#   - Insets are chosen by station ID, not by cluster number, so
+#     they don't depend on row order: B and D are Foothills, C
+#     (ABCAWAWEST:122:3) and E (Calling Lake) are Boreal.
+#   - Colours are colour-blind safe (see 1.2). Graticule labels
+#     without grid lines and a plain tick scale bar keep the main
+#     map uncluttered.
+#   - Only stations in the Boreal and Foothills regions are plotted
+#     (2.4). The Alberta outline is the dissolved natural-regions
+#     layer, so no provincial boundary file is needed.
 # ---
 
 # 1. Setup ----

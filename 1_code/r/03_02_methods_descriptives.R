@@ -1,5 +1,5 @@
 # ---
-# title: Methods descriptives for the CJFR revision (v2)
+# title: Descriptive statistics quoted in the Methods
 # author: Brendan Casey
 # created: 2026-11-10
 # inputs:
@@ -14,28 +14,22 @@
 #   - 3_output/v2/tables/methods_descriptives.md
 # notes:
 #   Computes the sample sizes, ranges and summary statistics quoted
-#   in the Methods of 4_writing/manuscript/manuscript.md (Study
-#   area, Forest harvest data, Bird data and Model covariates), so
-#   every number
-#   there comes from code rather than a one-off calculation.
-#   - Rows match the v2 design table (T2b, designTable) and the
-#     model n: n_count <= 5, non-missing harvest area, and stations
-#     wholly inside the Boreal or Foothills Natural Regions (the
-#     rule of 04_01_apriori_models_pipeline.R Section 1.4).
+#   in the Methods (study area, forest harvest data, bird data and
+#   model covariates), so every number there comes from code.
+#   - Rows match the models: n_count <= 5, non-missing harvest area
+#     and stations wholly inside the Boreal or Foothills Natural
+#     Regions (04_01 Section 1.4).
 #   - Harvest-area statistics use one value per harvest area
 #     (HFI_ID), from harvested rows only. Reference rows carry a
 #     neighbouring HFI_ID for model grouping and are excluded.
-#   - Pre-disturbance NBR is not stored in the modelling data. It is
-#     recovered as dNBR / dNBR_perc, because dNBR_perc = dNBR /
-#     preDistMean (4_prepareData_for_GLMM.Rmd:83). NBR is stored
-#     x 1000 (GEE integer scaling), so it is divided by 1000.
+#   - Pre-disturbance NBR is recovered as dNBR / dNBR_perc, since
+#     dNBR_perc = dNBR / preDistMean (02_02). NBR is stored x 1000
+#     (GEE integer scaling), so it is divided by 1000.
 #   - Each output row carries the value printed in the manuscript
 #     (manuscript_value) and whether the computed value matches it,
 #     so a rerun flags any text that needs updating.
 #   - Study area is the summed polygon area of the Boreal and
-#     Foothills Natural Regions in EPSG:3400. It replaced an earlier
-#     413,161 km2 that could not be reproduced from this layer;
-#     survey years (1993-2022) likewise replaced 1995-2021.
+#     Foothills Natural Regions in EPSG:3400.
 # ---
 
 # 1. Setup ----

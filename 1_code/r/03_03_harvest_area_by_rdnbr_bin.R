@@ -1,5 +1,5 @@
 # ---
-# title: Cumulative harvest area by RdNBR bin (CJFR revision, v2)
+# title: Cumulative harvest area by RdNBR bin (Table S5)
 # author: Brendan Casey
 # created: 2026-11-11
 # inputs:
@@ -13,17 +13,16 @@
 #   - 3_output/v2/tables/
 #     harvest_area_by_rdnbr_bin.csv
 # notes:
-#   Responds to the reviewer comment that a mean harvest-area size
-#   is given but not whether the five harvest-intensity categories
-#   were equally represented by cumulative area. Sums harvest-area
-#   size (ha) per RdNBR bin and reports count, share of areas,
-#   share of cumulative area, and size summaries.
-#   - Model subset matches 03_02_methods_descriptives.R: n_count <= 5,
-#     non-missing harvest area, stations wholly inside the Boreal
-#     or Foothills Natural Regions.
-#   - One row per harvest area (HFI_ID), harvested rows only.
-#     RdNBR and area are harvest-area attributes, so each HFI_ID
-#     falls in exactly one bin.
+#   Sums harvest-area size (ha) per RdNBR bin and reports the count,
+#   share of areas, share of cumulative area and size summaries, to
+#   show whether the five intensity bins are equally represented by
+#   area (Table S5).
+#   - Rows match 03_02_methods_descriptives.R: n_count <= 5,
+#     non-missing harvest area, and stations wholly inside the
+#     Boreal or Foothills Natural Regions.
+#   - One row per harvest area (HFI_ID), harvested rows only. RdNBR
+#     and area are harvest-area attributes, so each HFI_ID falls in
+#     exactly one bin.
 #   - Bins match T2b (03_01_study_design_table.R) and the recovery
 #     curves: [0,20), [20,40), [40,60), [60,80), [80,100] %, with
 #     values outside 0-100 % placed in the end bins.

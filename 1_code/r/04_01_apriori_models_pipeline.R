@@ -1,20 +1,19 @@
 # ---
-# title: A priori candidate models for the CJFR revision
+# title: A priori candidate models, bootstrap recovery curves and
+#   article tables
 # author: Brendan Casey
 # created: 2026-10-20
 # inputs:
 #   - 0_data/processed/for_models/
 #     bd_cov_processed_scaled_filtered.rData
-#   - 0_data/reference/m2/<resp>_m2_<date>.rData (published m2 fits,
-#     read only, used by the regression check)
+#   - 0_data/reference/m2/<resp>_m2_<date>.rData (m2 reference
+#     fits, read only; used only by the Section 6 regression check)
 #   - 0_data/processed/spatial/bird/ss_xy.rData (station locations)
 #   - 0_data/external/natural_regions_subregions_of_alberta/
 #     natural_regions_subregions_of_alberta.shp (natural regions,
 #     used to keep Boreal and Foothills stations only)
 # outputs:
-#   - v2 (Boreal and Foothills only): every output listed below is
-#     written under 3_output/v2/. (The superseded v1 run, all
-#     stations, is in the gitignored archive/.)
+#   - Every output below is written under 3_output/v2/.
 #   - 3_output/v2/models/cand_<resp>_m3_<date>.rds
 #   - 3_output/v2/models/m3_formulas_<date>.rds
 #   - 3_output/v2/tables/selection_<resp>_m3_<date>.csv
@@ -79,45 +78,32 @@
 #     0_data/processed/spatial/ss_xy_harvest_df.rData and sources
 #     the function file 1_code/r/utils/casfri_rdnbr_blocks.R.
 # notes:
-#   - Replaces dredge-based selection of the published _m2 models
-#     with an a priori candidate set (reviewer items 1, 7, 8, 10).
-#     Data, filters, random effects, effort covariate (si_z) and
-#     families are copied from the m2 script 6_validation.R
-#     (archived) so m3 stays comparable with m2.
 #   - Hypotheses: H1 succession only, H2 additive harvest intensity,
 #     H3 intensity alters the recovery trajectory. Each is crossed
 #     with every subset of three covariate groups (LC land cover,
 #     VS vegetation structure, SP spatial), plus a base-only M0:
 #     25 models per response, all fitted on identical rows.
-#   - Selection: among eligible models with dAICc < 2, take the
-#     fewest parameters; ties go to the lowest AICc. Eligible means
-#     fitted; models with convergence warnings are kept but flagged
-#     (include_flagged = TRUE, user decision 2026-10-20).
+#   - Data: stations outside the Boreal and Foothills Natural
+#     Regions are dropped before any modelling. Covariates keep the
+#     scaling of the full data set (a linear shift that changes
+#     intercepts, not fits); si_z is re-standardized on the subset.
+#   - Selection: among fitted models with dAICc < 2, take the
+#     fewest parameters; ties go to the lowest AICc. Models with
+#     convergence warnings are kept but flagged
+#     (include_flagged = TRUE).
 #   - Sections 7-9: selection-inside-bootstrap. Each replicate
 #     resamples whole harvest blocks, refits all 25 candidates,
 #     reruns the selection rule, and stores per-equation
 #     coefficients, curves and convergence years. Summaries give
 #     selection frequencies, unconditional curves (from each
-#     replicate's selected model) and per-equation CIs from the same
-#     fits. Chunks are saved as they finish so a run can resume.
-#   - Run `Rscript <script> test` for a 5-replicate timing run
-#     (run id "timing_test"), or `Rscript <script> tables` to
-#     rebuild summaries, figures and tables from saved outputs.
+#     replicate's selected model) and per-equation CIs. Chunks are
+#     saved as they finish, so a run resumes where it stopped.
 #   - Section 10 cross-validates the selected models; Section 11
-#     writes every manuscript table and figure plus m2 vs m3
-#     comparisons. Nothing is written outside 3_output/v2/.
-#   - v2 drops stations outside the Boreal and Foothills natural
-#     regions (mainly Rocky Mountain) before any modelling, so every
-#     model, bootstrap and table uses the same subset. Covariates
-#     keep the scaling from the full data set (a linear shift that
-#     changes intercepts, not fits); si_z is re-standardized on the
-#     subset as before. Checks tied to the full data set are off
-#     (full_data_checks = FALSE): the m2 regression check (Section
-#     6) is skipped, since subset refits cannot reproduce the
-#     published full-data m2 fits, and the Phase 0 row counts per
-#     response (expected_rows) are not asserted. The checkpoint
-#     summary reports the regression check as not applicable, and
-#     no regression_check_m2 table is written.
+#     writes the tables and figures of the m3 run.
+#   - Checks that need the full data set are off
+#     (full_data_checks = FALSE): the Section 6 regression check
+#     against the m2 reference fits, and the per-response row
+#     counts (expected_rows).
 #   - Sections 12-17 (m3e): allFit convergence check of flagged
 #     fits; hypothesis weights within the total set (no vegetation
 #     structure, VS) and the mediated set (with VS); recovery curves
@@ -125,33 +111,35 @@
 #     alternative, the best H2 without VS (re-selected in each
 #     replicate) and unconditional total-set curves, all from the
 #     saved bootstrap chunks; mediation of the RdNBR effect by VS;
-#     an Objective 3 comparison with CAS-FRI classes; candidate
-#     manuscript items and a review packet. `Rscript <script> m3e`
-#     runs these from saved m3 outputs without rewriting them.
+#     a comparison with CAS-FRI classes; and a review packet.
 #   - Section 18 draws recovery curves from one model fixed for every
 #     response (`curve_model`, default H2_LC_VS_SP). A fixed,
 #     pre-specified model is easier to defend than each response's
 #     bootstrap winner, whose choice changed curve shapes and
 #     recovery years. H2_LC_VS_SP won the H2/H3-only competition for
 #     5 of 6 responses, and H3_LC_VS_SP was never >= 2 AICc better
-#     (-0.56 to -3.66). `Rscript <script> curvefig` builds only this
-#     figure.
-#   - Section 19 (m3f) writes the manuscript outputs for the fixed
-#     curve model: hypothesis weights over all 25 models, the
-#     interaction check, recovery years from the curve model and
+#     (-0.56 to -3.66).
+#   - Section 19 (m3f) writes the article's tables and figures for
+#     the fixed curve model: hypothesis weights over all 25 models,
+#     the interaction check, recovery years from the curve model and
 #     three sensitivity approaches (its H3 form, H2_LC_SP without
 #     VS, and unconditional selection over all 25 models),
 #     coefficients, the intensity effect with and without VS,
 #     grouped CV of the curve model, and the supplementary tables.
 #     All are summarized from saved outputs; only the CV refits.
-#     `Rscript <script> m3f` runs only this section.
 #   - m3e assumptions: allFit agreement uses relative differences
 #     with a 0.01 denominator floor; bootstrap failure means a fit
 #     error, with convergence warnings reported separately; the
 #     nAGQ = 0 refit only decides whether a flagged model stays in
 #     the weights (its likelihood is not used).
-#   - Run from the project root: Rscript
-#     1_code/r/04_01_apriori_models_pipeline.R
+#   - Output names carry a run tag and date: m3 (Sections 1-11),
+#     m3e (12-18) and m3f (19). Saved fits and bootstrap chunks are
+#     reused through these tags, so a rerun resumes, not refits.
+#   - Run from the project root:
+#     Rscript 1_code/r/04_01_apriori_models_pipeline.R [mode]
+#     Modes rerun parts from saved outputs: test (5 replicates,
+#     run id "timing_test"), tables, m3e, curvefig (Section 18) and
+#     m3f (Section 19).
 # ---
 
 # Helper: section banner ----
