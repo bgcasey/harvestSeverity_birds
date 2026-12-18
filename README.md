@@ -11,11 +11,6 @@ Landsat measure of harvest intensity, explains how bird taxonomic
 and functional diversity recover after harvest in the Boreal and
 Foothills Natural Regions of Alberta.
 
-The repository runs end to end, from bird and harvest data
-cleaning through Earth Engine covariates and model data to a priori
-GLMMs with selection-inside-bootstrap recovery curves, and the
-tables and figures in the article.
-
 **The article** is published in the *Canadian Journal of Forest
 Research*: [DOI to be added]. The accepted manuscript is openly
 available at [ERA link to be added]. 
