@@ -67,8 +67,9 @@ script's header lists its inputs and outputs.
   None of the data in `0_data/` is in this repository; to
   reproduce the models, use the anonymized data in `5_dryad/`.
 - **Requirements.** R 4.5 with the packages loaded at the top of
-  each script; Ghostscript for `06_01` (TinyTeX's bundled copy or a
-  system install).
+  each script (versions in [`session_info.txt`](session_info.txt));
+  Ghostscript for `06_01` (TinyTeX's bundled copy or a system
+  install).
 
 ## Licence
 
