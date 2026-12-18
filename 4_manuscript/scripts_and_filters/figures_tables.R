@@ -672,8 +672,8 @@ knitr::include_graphics(
 
 ## ---- 4NBRworkflow
 knitr::include_graphics(
-  "figures_tables_images/harvest-nbr/NBR_workflow.pdf",
-  dpi = 300,
+  "../3_output/figures/NBR_workflow_2_final_cropped.pdf",
+  dpi = 600,
   auto_pdf = TRUE
 )
 

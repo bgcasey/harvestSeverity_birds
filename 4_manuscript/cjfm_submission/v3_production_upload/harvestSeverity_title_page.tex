@@ -1,0 +1,82 @@
+% Non-anonymized title page for publication (CJFR double-anonymous
+% review). Holds everything removed from the anonymized manuscript:
+% authors, ORCIDs, affiliation, corresponding author, and the Dryad
+% DOI. Compiled by code/build_production_upload.R. Keep it in step
+% with index.rmd (title, authors) and manuscript.md (Data
+% availability).
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{orcidlink}
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Title page: Predicting avian response to forest
+    harvesting using the Landsat Normalized Burn Ratio},
+  pdfauthor={Brendan Casey; Erin Bayne}
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8em}
+\pagestyle{empty}
+
+\begin{document}
+\onehalfspacing
+
+{\Large\bfseries Predicting avian response to forest harvesting
+using the Landsat Normalized Burn Ratio\par}
+
+\bigskip
+
+\textbf{Authors}
+
+Brendan Casey\,\orcidlink{0000-0003-4524-2364}$^{1,*}$ and
+Erin Bayne\,\orcidlink{0000-0002-0679-4521}$^{1}$
+
+$^{1}$University of Alberta, Edmonton, AB, Canada
+
+$^{*}$Corresponding author: Brendan Casey,
+\href{mailto:brendan.casey@ualberta.ca}{brendan.casey@ualberta.ca}
+
+\textbf{ORCID iDs}
+
+Brendan Casey: \url{https://orcid.org/0000-0003-4524-2364}\\
+Erin Bayne: \url{https://orcid.org/0000-0002-0679-4521}
+
+\textbf{Acknowledgements}
+
+This research was conducted as part of the Boreal Avian Modelling
+Project and the Boreal Ecosystem Recovery and Assessment (BERA)
+project (\url{https://www.bera-project.org}). Funding was provided
+by a Natural Sciences and Engineering Research Council of Canada
+(NSERC) Alliance Grant (ALLRP 548285-19), the Alberta Conservation
+Association, and the Forest Resource Improvement Association of
+Alberta. We thank Jennifer Hird for sharing her workflow and code
+for deriving NBR spectral change metrics.
+
+We used Claude Opus 5.5 (Anthropic) to review code for errors, to
+verify the Methods and Results against the code and outputs, and to
+assist with LaTeX formatting of the manuscript. The authors verified
+all AI-assisted work and take full responsibility for the content.
+
+\textbf{Data availability}
+
+The data and code that support the findings of this study are
+openly available in Dryad at
+\url{https://doi.org/10.5061/dryad.x0k6djj1v} (Casey and Bayne,
+2026). The dataset is de-identified: site coordinates, original
+site identifiers, and harvest polygons are not included and can be
+obtained from the data providers under their data-sharing terms
+(bird surveys from the Boreal Avian Modelling Project and WildTrax,
+\url{https://wildtrax.ca}; harvest polygons from CAS-FRI and the
+Alberta Biodiversity Monitoring Institute Human Footprint
+Inventory).
+
+Casey, B., Bayne, E., 2026. Data and code for: Predicting avian
+response to forest harvesting using the Normalized Burn Ratio
+(Dataset). Dryad. \url{https://doi.org/10.5061/dryad.x0k6djj1v}
+
+\end{document}

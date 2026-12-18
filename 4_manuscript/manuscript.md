@@ -28,14 +28,14 @@ In this study, we used bird point count data, acoustic monitoring tools, and a 2
 
 Bird community data were collected within harvest areas across 447,478 km$^2$ of the Foothills and Boreal Forest Natural Regions of Alberta, Canada [@Downing2006] (Figure \@ref(fig:4studyArea)). The Foothills Natural Region is situated at the eastern edge of the Rocky Mountains and is dominated by mixedwood forests comprising lodgepole pine (*Pinus contorta* Douglas ex Loudon), white spruce (*Picea glauca* (Moench) Voss), trembling aspen (*Populus tremuloides* Michx.), and balsam poplar (*Populus balsamifera* L.) at lower elevations. Lodgepole pine forests are typical of higher elevations [@Downing2006]. The Boreal Forest Natural Region, which spans across most of northern Alberta, comprises coniferous forests dominated by black spruce (*Picea mariana* (Mill.) Britton, Sterns & Poggenb.), white spruce, and jack pine (*Pinus banksiana* Lamb.), mixedwood forests with trembling aspen and balsam poplar, and shrubby black spruce fens [@Downing2006]. Despite the differences in vegetation and topography, there is a significant overlap of bird species between the foothills and boreal. In both regions, oil and gas development (e.g., well sites, pipelines, and seismic lines) and the harvesting of aspen and conifer are common.
 
-(ref:4studyAreaCap) Study area and survey locations. (A) Bird survey locations in the Foothills and Boreal Forest Natural Regions of Alberta, Canada [@Downing2006], by survey method (triangles, autonomous recording units; circles, human point counts), shown over Natural Regions. All locations shown were included in the analysis, including surveys within harvest areas and reference surveys in unharvested forest. Boxes mark the locations of panels B–E. (B–E) Example harvest areas (orange outlines) and survey locations on satellite imagery in the foothills (B, D) and boreal (C, E). Inset coordinates are in metres (NAD83 / Alberta 10-TM Forest, EPSG:3400). Imagery: Esri World Imagery.
+(ref:4studyAreaCap) Study area and survey locations. (A) Bird survey locations in the Foothills and Boreal Forest Natural Regions of Alberta, Canada [@Downing2006], by survey method (triangles, autonomous recording units; circles, human point counts), shown over Natural Regions. All locations shown were included in the analysis, including surveys within harvest areas and reference surveys in unharvested forest. Boxes mark the locations of panels B–E. (B–E) Example harvest areas (orange outlines) and survey locations on satellite imagery in the foothills (B, D) and boreal (C, E). Inset coordinates are in metres (NAD83 / Alberta 10-TM Forest, EPSG:3400). Figure was created using R version 4.5.0 [@rcoreteam2025] (packages ggplot2 4.0.3, sf 1.1.2, terra 1.9.46, tidyterra 0.7.2, ggspatial 1.1.9, maptiles 0.10.0, elevatr 0.99.0, cowplot 1.1.3) and assembled from the following data sources: Natural Regions and Subregions of Alberta [@Downing2006] (Government of Alberta, Open Government Licence – Alberta; <https://geospatial.alberta.ca/titan/rest/services/biota/natural_subregions_alberta_2005/FeatureServer>, accessed 24 September 2026); harvest area polygons, Wall-to-Wall Human Footprint Inventory 2019 [@abmi2019HFI]; hillshade from Terrain Tiles on Amazon Web Services (<https://registry.opendata.aws/terrain-tiles/>, accessed 2 October 2026); survey locations from this study. Inset base map from Esri World Imagery [@esriWorldImagery] (Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community; <https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9>, accessed 2 October 2026).
 
-```{r 4studyArea, fig.cap="(ref:4studyAreaCap)", out.width="90%", fig.pos="H"}
+```{r 4studyArea, fig.cap="(ref:4studyAreaCap)", out.width="68%", fig.pos="H"}
 ```
 
 ## Forest harvest data
 
-We used two sources of data to identify harvest areas (individual mapped harvest polygons): the Common Attribute Schema for Forest Resource Inventories (CAS-FRI) [@Cumming2011a] and the Wall-to-Wall Human Footprint Inventory (HFI) [@abmi2019HFI]. CAS-FRI provides standardized 2 ha forest attributes derived from 1:10,000 to 1:40,000 aerial photography flown between 1987 and 2010 [@Cumming2011a]. HFI contains human footprint attributes interpreted from aerial and SPOT satellite imagery acquired between 1950 and 2019 [@abmi2019HFI]. We selected harvests spanning a range of CAS-FRI disturbance extent classes (1–25, 26–50, 51–75, 76–95, and 96–100%), which estimate the proportion of each harvest polygon affected by harvesting [@Cumming2011a]. No explicit minimum-area threshold was applied when selecting harvest areas; however, the pixel-availability filters applied to the NBR metrics (Section \@ref(model-covariates)) imposed an effective minimum size, and harvest areas included in the analysis ranged from 2.2 to 677.6 ha (median = 20.6 ha, interquartile range = 11.8–42.1 ha). Harvest areas, and their cumulative area, were unevenly distributed among R$\Delta$NBR bins (Section \@ref(model-covariates)): most fell between 40 and 80% (Table \@ref(tab:S5harvestArea)). Unharvested mature forest reference areas (stand age >60 years) were identified using CAS-FRI, HFI, and historical wildfire data [@Cumming2011a; @abmi2019HFI; @governmentofalbertaHistoricalWildfirePerimeter2022]. Reference areas were within 500 to 1000 m of sampled harvest areas.
+We used two sources of data to identify harvest areas (individual mapped harvest polygons): the Common Attribute Schema for Forest Resource Inventories (CAS-FRI) [@Cumming2011a] and the Wall-to-Wall Human Footprint Inventory (HFI) [@abmi2019HFI]. CAS-FRI provides standardized 2 ha forest attributes derived from 1:10,000 to 1:40,000 aerial photography flown between 1987 and 2010 [@Cumming2011a]. HFI contains human footprint attributes interpreted from aerial and SPOT satellite imagery acquired between 1950 and 2019 [@abmi2019HFI]. We selected harvests spanning a range of CAS-FRI disturbance extent classes (1–25, 26–50, 51–75, 76–95, and 96–100%), which estimate the proportion of each harvest polygon affected by harvesting [@Cumming2011a]. No explicit minimum-area threshold was applied when selecting harvest areas; however, the pixel-availability filters applied to the NBR metrics (Section \@ref(model-covariates)) imposed an effective minimum size, and harvest areas included in the analysis ranged from 2.2 to 677.6 ha (median = 20.6 ha, interquartile range = 11.8–42.1 ha). Harvest areas, and their cumulative area, were unevenly distributed among R$\Delta$NBR bins (Section \@ref(model-covariates)): most fell between 40 and 80% (Table S5). Unharvested mature forest reference areas (stand age >60 years) were identified using CAS-FRI, HFI, and historical wildfire data [@Cumming2011a; @abmi2019HFI; @governmentofalbertaHistoricalWildfirePerimeter2022]. Reference areas were within 500 to 1000 m of sampled harvest areas.
 
 ## Bird data
 
@@ -140,9 +140,9 @@ We employed mixed-effects regression models to investigate the impact of NBR har
 
 We evaluated the three hypotheses using an a priori candidate model set, fitted identically for each response variable. Harvest terms defined each hypothesis: time since harvest as a quadratic term (H1); time since harvest plus a linear term for R$\Delta$NBR (H2); and their interaction (H3). Each was combined with every subset of three covariate groups (land cover, vegetation structure, and survey context; Table \@ref(tab:4covDes)), giving 24 models plus a model with random effects only. All models included nested random intercepts for harvest area and survey year. Covariates were screened for collinearity before fitting, and only those with pairwise *r* < 0.5 and VIF < 3 were retained.
 
-Models were ranked by AICc, and Akaike weights were summed for each hypothesis across all 25 models [@burnhamModelSelectionMultimodel2002]. Support for an effect of harvest intensity was summarized as the evidence ratio (ER) of H2 and H3 combined against H1 (i.e., how many times more support the data gave models with harvest intensity than models with time since harvest alone) [@burnhamModelSelectionMultimodel2002]. We describe ER > 2.7 (equivalent to a difference of 2 AICc units) as support, ER between 1 and 2.7 as weak support, and ER < 1 as no support. The interaction between harvest intensity and time since harvest was considered supported only where the H3 model improved on the H2 model with the same covariate groups by at least 2 AICc units. Marginal and conditional $R^2$ were calculated for all models using the *MuMIn* package [@nakagawaGeneralSimpleMethod2013; @bartonMuMInMultimodelInference2020]. All 25 models for each response are reported in Table \@ref(tab:S1aic).
+Models were ranked by AICc, and Akaike weights were summed for each hypothesis across all 25 models [@burnhamModelSelectionMultimodel2002]. Support for an effect of harvest intensity was summarized as the evidence ratio (ER) of H2 and H3 combined against H1 (i.e., how many times more support the data gave models with harvest intensity than models with time since harvest alone) [@burnhamModelSelectionMultimodel2002]. We describe ER > 2.7 (equivalent to a difference of 2 AICc units) as support, ER between 1 and 2.7 as weak support, and ER < 1 as no support. The interaction between harvest intensity and time since harvest was considered supported only where the H3 model improved on the H2 model with the same covariate groups by at least 2 AICc units. Marginal and conditional $R^2$ were calculated for all models using the *MuMIn* package [@nakagawaGeneralSimpleMethod2013; @bartonMuMInMultimodelInference2020]. All 25 models for each response are reported in Table S1.
 
-Hypothesis testing and estimation of recovery trajectories address different questions (Objectives 1 and 2), so we estimated recovery trajectories from a single model specified for all responses: H2 with all three covariate groups. We used the additive form because the interaction model with all covariate groups did not improve on it by 2 or more AICc units for any response, and fitted a common model so that trajectories remained comparable across responses. Fixed-effect coefficients of the recovery estimation models (additive models with all covariate groups) are reported in Table \@ref(tab:S2coef).
+Hypothesis testing and estimation of recovery trajectories address different questions (Objectives 1 and 2), so we estimated recovery trajectories from a single model specified for all responses: H2 with all three covariate groups. We used the additive form because the interaction model with all covariate groups did not improve on it by 2 or more AICc units for any response, and fitted a common model so that trajectories remained comparable across responses. Fixed-effect coefficients of the recovery estimation models (additive models with all covariate groups) are reported in Table S2.
 
 ## Model evaluation and validation
 
@@ -171,7 +171,7 @@ Table: (\#tab:hypSupport) Summed Akaike weights (w) of each hypothesis across al
 
 The interaction between time since harvest and harvest intensity was not supported under our criterion, although interaction models (H3) received close to half of the Akaike weight for richness (w = 0.46) and functional evenness (w = 0.48) and were the best-ranked models for both. However, with all covariate groups included, H3 improved on H2 by only 0.2 AICc units for richness and 1.1 units for functional evenness, below the 2-unit threshold, and was 2.8 to 3.8 units worse for the other responses. H3 improved on H2 by at least 2 AICc units in seven comparisons with fewer covariate groups (richness with no covariates or survey context only; functional evenness with no covariates, land cover only, survey context only, land cover and survey context, or land cover and vegetation structure), but all of these models were at least 10.0 AICc units worse than the best-supported model.
 
-Excluding vegetation structure changed the strength of evidence for harvest intensity but not its direction for most responses (Table \@ref(tab:S3hypTotal)). Among models without vegetation structure, support weakened for richness (ER = 1.1), remained for functional richness (ER = 9.1) and functional divergence (ER > 1,000), and remained absent for Shannon diversity (ER = 0.45) and functional dispersion (ER = 0.42). For functional evenness, H3 carried most of the weight among models without vegetation structure (w = 0.89). Adding vegetation structure to the additive model reduced AICc by 4.6 to 31.3 units for every response.
+Excluding vegetation structure changed the strength of evidence for harvest intensity but not its direction for most responses (Table S3). Among models without vegetation structure, support weakened for richness (ER = 1.1), remained for functional richness (ER = 9.1) and functional divergence (ER > 1,000), and remained absent for Shannon diversity (ER = 0.45) and functional dispersion (ER = 0.42). For functional evenness, H3 carried most of the weight among models without vegetation structure (w = 0.89). Adding vegetation structure to the additive model reduced AICc by 4.6 to 31.3 units for every response.
 
 ## Recovery to the pre-harvest baseline
 
@@ -200,14 +200,18 @@ Table: (\#tab:firstCross) Years since harvest at which each diversity metric fir
 Table: (\#tab:secondCross) Second baseline crossing (years since harvest) by response and R$\Delta$NBR bin, from the recovery estimation model; — = no second crossing within the 25-year window. Intervals are from the replicates with a second crossing. Crossings at 24.5–25.0 years mark median curves that return to the baseline only at the end of the window.
 
 ```{r recovTax, fig.cap="Modelled taxonomic diversity over time since harvest by R$\\Delta$NBR bin: (a) species richness, (b) Shannon diversity. Coloured lines are median predictions with 95\\% bootstrap intervals (shading). The dashed horizontal line and grey band give the modelled pre-harvest baseline and its 95\\% interval. Dotted verticals mark the year each curve first crosses the baseline; bins without a vertical did not cross within the 25-year window.", out.width="100%", fig.pos="H"}
-knitr::include_graphics("../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24.png")
+# Vector PDF with text as outlines (line art must be vector or
+# >= 600 dpi; the ggsave PDF used non-embedded fonts, which lost Δ).
+knitr::include_graphics("../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_taxonomic_H2_LC_VS_SP_m3f_2026-10-24_outlined.pdf")
 ```
 
 ```{r recovFunc, fig.cap="Modelled functional diversity over time since harvest by R$\\Delta$NBR bin: (a) functional richness (FRic), (b) functional evenness (FEve), (c) functional divergence (FDiv), (d) functional dispersion (FDis). Coloured lines are median predictions with 95\\% bootstrap intervals (shading). The dashed horizontal line and grey band give the modelled pre-harvest baseline and its 95\\% interval. Dotted verticals mark the year each curve first crosses the baseline; bins without a vertical did not cross within the 25-year window. In (d) the five bin curves lie close together, consistent with no support for an effect of harvest intensity on functional dispersion.", out.width="100%", fig.pos="H"}
-knitr::include_graphics("../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24.png")
+# Vector PDF with text as outlines (line art must be vector or
+# >= 600 dpi; the ggsave PDF used non-embedded fonts, which lost Δ).
+knitr::include_graphics("../3_output/cjfm_revisions/v2/figures/manuscript_m3f/recovery_curves_functional_H2_LC_VS_SP_m3f_2026-10-24_outlined.pdf")
 ```
 
-Recovery estimates for functional divergence and functional richness were consistent across modelling approaches, with later crossings at higher harvest intensities in every approach (Table \@ref(tab:S4sens); Figures \@ref(fig:S1figH3) and \@ref(fig:S2figTotal)). Estimates for richness, Shannon diversity, functional dispersion, and functional evenness were less consistent. In the recovery estimation model, crossing years increased with intensity for Shannon diversity (9.5 to 12.0 years) and functional dispersion (7.5 to 12.0 years), but this increase was small or absent in the other approaches (Shannon diversity, 7.5 to 10.0 years; functional dispersion, 6.5 to 8.5 years). For richness, crossing years ranged from 9.0 to 10.5 years without vegetation structure, and increased with intensity from 9.0 to 17.5 years when included (no crossing at 80–100%) and from 7.5 to 21.5 years in the interaction model (no crossing at 60–80%). Functional evenness was the most sensitive: the interaction model and the unconditional trajectories reached its baseline in bins up to 80% intensity at 15.5 to 23.5 years, whereas the recovery estimation model trajectories did so only below 40%.
+Recovery estimates for functional divergence and functional richness were consistent across modelling approaches, with later crossings at higher harvest intensities in every approach (Table S4; Figs. S1 and S2). Estimates for richness, Shannon diversity, functional dispersion, and functional evenness were less consistent. In the recovery estimation model, crossing years increased with intensity for Shannon diversity (9.5 to 12.0 years) and functional dispersion (7.5 to 12.0 years), but this increase was small or absent in the other approaches (Shannon diversity, 7.5 to 10.0 years; functional dispersion, 6.5 to 8.5 years). For richness, crossing years ranged from 9.0 to 10.5 years without vegetation structure, and increased with intensity from 9.0 to 17.5 years when included (no crossing at 80–100%) and from 7.5 to 21.5 years in the interaction model (no crossing at 60–80%). Functional evenness was the most sensitive: the interaction model and the unconditional trajectories reached its baseline in bins up to 80% intensity at 15.5 to 23.5 years, whereas the recovery estimation model trajectories did so only below 40%.
 
 ## Species diversity
 
@@ -294,305 +298,22 @@ Conserving boreal birds requires understanding how forestry affects their popula
 
 \pagebreak
 
+# Acknowledgements {-}
+
+This research was conducted as part of the Boreal Avian Modelling Project and the Boreal Ecosystem Recovery and Assessment (BERA) project (<https://www.bera-project.org>). Funding was provided by a Natural Sciences and Engineering Research Council of Canada (NSERC) Alliance Grant (ALLRP 548285-19), the Alberta Conservation Association, and the Forest Resource Improvement Association of Alberta. We thank Jennifer Hird for sharing her workflow and code for deriving NBR spectral change metrics.
+
+We used Claude Opus 5.5 (Anthropic) to review code for errors, to verify the Methods and Results against the code and outputs, and to assist with LaTeX formatting of the manuscript. The authors verified all AI-assisted work and take full responsibility for the content.
+
+# Competing interests {-}
+
+The authors declare there are no competing interests.
+
+# Data availability {-}
+
+The data and code that support the findings of this study are openly available in Dryad at <https://doi.org/10.5061/dryad.x0k6djj1v> [@caseyDryad2026]. The dataset is de-identified: site coordinates, original site identifiers, and harvest polygons are not included and can be obtained from the data providers under their data-sharing terms (bird surveys from the Boreal Avian Modelling Project and WildTrax, <https://wildtrax.ca>; harvest polygons from CAS-FRI and the Alberta Biodiversity Monitoring Institute Human Footprint Inventory).
+
+\pagebreak
+
 # References {-}
 
 <div id="refs"></div>
-
-\pagebreak
-
-# Appendix: Supplementary tables and figures {-}
-
-\renewcommand{\thetable}{S\arabic{table}}
-
-\setcounter{table}{0}
-
-\renewcommand{\arraystretch}{1}
-
-```{r appendixSetup, include=FALSE}
-# Supplementary tables and figures come from the v2 (Boreal and
-# Foothills) m3f run of 1_code/cjfm_revisions/apriori_models_pipeline.R. Until a file
-# exists, its table prints a one-row placeholder (and its figure a
-# note) so the appendix still knits and S-numbering stays fixed.
-app_dir <- "../3_output/cjfm_revisions/v2/tables/manuscript_m3f"
-app_fig_dir <- "../3_output/cjfm_revisions/v2/figures/manuscript_m3f"
-
-# Most recent m3f table for a file stem, or NULL if not yet written.
-read_app <- function(stem) {
-  f <- list.files(
-    app_dir,
-    pattern = paste0("^", stem, "_m3f_.*\\.csv$"),
-    full.names = TRUE
-  )
-  if (!length(f)) return(NULL)
-  f <- sort(f, decreasing = TRUE)[1]
-  # Read raw bytes and mark them UTF-8. A file connection re-encodes
-  # to the session locale (getOption("encoding")), which drops every
-  # row at the first "Δ" when the locale is Windows-1252.
-  txt <- rawToChar(readBin(f, "raw", file.size(f)))
-  Encoding(txt) <- "UTF-8"
-  d <- read.csv(
-    text = txt,
-    check.names = FALSE,
-    stringsAsFactors = FALSE
-  )
-  if (!nrow(d)) stop("No rows read from ", f)
-  d
-}
-# Most recent m3f figure matching a pattern, or NULL.
-find_fig <- function(pattern) {
-  f <- list.files(app_fig_dir, pattern = pattern, full.names = TRUE)
-  if (!length(f)) NULL else sort(f, decreasing = TRUE)[1]
-}
-pending_tab <- function(caption) {
-  kable(
-    data.frame(Status = "Pending the m3f pipeline run"),
-    "latex", booktabs = TRUE, caption = caption
-  )
-}
-
-# LaTeX-safe display text: escape underscores, percent signs and
-# ampersands, and typeset the intensity metric and products.
-tex <- function(x) {
-  x <- gsub("([_%&])", "\\\\\\1", x)
-  x <- gsub("R\u0394NBR|RdNBR|dNBR\\\\_perc", "R$\\\\Delta$NBR", x)
-  gsub(" \u00d7 ", " $\\times$ ", x, fixed = TRUE)
-}
-# Round numeric columns and make text columns LaTeX-safe.
-tidy_tab <- function(d, digits = 3) {
-  d[] <- lapply(d, function(col) {
-    if (is.numeric(col)) round(col, digits) else tex(col)
-  })
-  names(d) <- tex(names(d))
-  d
-}
-# Short response codes so repeated label columns fit the page.
-rlab <- c(
-  "Richness" = "Richness", "Taxonomic richness" = "Richness",
-  "Shannon diversity" = "Shannon",
-  "Functional richness (FRic)" = "FRic",
-  "Functional evenness (FEve)" = "FEve",
-  "Functional divergence (FDiv)" = "FDiv",
-  "Functional dispersion (FDis)" = "FDis"
-)
-short_resp <- function(x) ifelse(x %in% names(rlab), rlab[x], x)
-# Row gaps for kable: one wherever the group changes, replacing the
-# default gap every five rows.
-group_gaps <- function(x) {
-  c(ifelse(x[-length(x)] != x[-1], "\\addlinespace", ""), "")
-}
-# Harvest terms of each hypothesis, for the candidate-set table.
-render_harvest <- function(h) {
-  t2 <- "T + T\\textsuperscript{2}"
-  unname(c(
-    H1 = t2,
-    H2 = paste0(t2, " + R$\\Delta$NBR"),
-    H3 = paste0("(", t2, ") $\\times$ R$\\Delta$NBR"),
-    M0 = "--"
-  )[h])
-}
-# Coefficient names: time terms, intensity and products.
-render_term <- function(x) {
-  x <- gsub("ss_dst_timelag_nbr^2", "T\\textsuperscript{2}", x,
-            fixed = TRUE)
-  x <- gsub("ss_dst_timelag_nbr", "T", x, fixed = TRUE)
-  tex(x)
-}
-```
-
-```{r S1aic}
-s1 <- read_app("candidate_sets_all")
-cap_s1 <- "All 25 candidate models for each response, ranked by AICc, with degrees of freedom (df), $\\Delta$AICc, Akaike weight, and marginal ($R^2_m$) and conditional ($R^2_c$) $R^2$. Harvest terms: T, time since harvest; T\\textsuperscript{2}, its quadratic term. Covariate groups: LC, land cover; VS, vegetation structure; SP, survey context."
-if (is.null(s1)) {
-  pending_tab(cap_s1)
-} else {
-  s1 <- data.frame(
-    Response = short_resp(s1$Response),
-    Harvest = render_harvest(s1$Hypothesis),
-    Groups = gsub("_", ", ", sub("^none$", "--", s1[["Covariate groups"]])),
-    VS = ifelse(grepl("VS", s1[["Covariate groups"]]), "Yes", "No"),
-    df = s1$df,
-    AICc = round(s1$AICc, 1),
-    dAICc = round(s1[["dAICc (all 25)"]], 2),
-    Weight = round(s1$Weight, 3),
-    R2m = round(s1$R2m, 3),
-    R2c = round(s1$R2c, 3)
-  )
-  kable(
-    s1, "latex", booktabs = TRUE, longtable = TRUE, escape = FALSE,
-    row.names = FALSE, linesep = group_gaps(s1$Response),
-    col.names = c("Response", "Harvest terms", "Covariate groups",
-                  "VS", "df", "AICc", "$\\Delta$AICc", "Weight",
-                  "$R^2_m$", "$R^2_c$"),
-    caption = cap_s1
-  ) %>%
-    kable_styling(latex_options = c("repeat_header"), font_size = 7,
-                  repeat_header_method = "replace",
-                  repeat_header_text = "\\textit{(continued)}")
-}
-```
-
-\pagebreak
-
-```{r S2coef}
-s2 <- read_app("coefficients_estimation")
-cap_s2 <- "Fixed-effect coefficients of the estimation model (additive, H2, with all covariate groups) and its interaction alternative (H3) for each response, with standard errors (SE), Wald 95\\% confidence intervals, and bootstrap 95\\% percentile intervals. Continuous predictors are standardized. T, time since harvest."
-if (is.null(s2)) {
-  pending_tab(cap_s2)
-} else {
-  # Sampling effort is a nuisance term, so it is not reported.
-  s2 <- s2[s2$Term != "si_z", ]
-  s2 <- data.frame(
-    Response = short_resp(s2$Response),
-    Model = ifelse(grepl("^H3", s2$Model), "H3", "H2"),
-    Term = render_term(s2$Term),
-    Estimate = round(s2$estimate, 3),
-    SE = round(s2$se, 3),
-    Wald = sprintf("%.3f to %.3f", s2$wald_lwr, s2$wald_upr),
-    Boot = sprintf("%.3f to %.3f", s2$boot_lwr, s2$boot_upr)
-  )
-  # Fail loudly rather than print an empty table.
-  if (!nrow(s2)) stop("Table S2 has no rows after formatting")
-  kable(
-    s2, "latex", booktabs = TRUE, longtable = TRUE, escape = FALSE,
-    row.names = FALSE,
-    linesep = group_gaps(paste(s2$Response, s2$Model)),
-    col.names = c("Response", "Model", "Term", "Estimate", "SE",
-                  "Wald 95\\% CI", "Bootstrap 95\\% CI"),
-    caption = cap_s2
-  ) %>%
-    kable_styling(latex_options = c("repeat_header"), font_size = 7,
-                  repeat_header_method = "replace",
-                  repeat_header_text = "\\textit{(continued)}")
-}
-```
-
-```{r S3hypTotal}
-s3 <- read_app("hypothesis_weights_total")
-cap_s3 <- "Hypothesis support among the 13 candidate models without vegetation structure: covariate groups of the best model per hypothesis, $\\Delta$AICc, summed Akaike weight, marginal $R^2$ ($R^2_m$) of the best model, and the evidence ratio for an effect of harvest intensity (ER = [w(H2) + w(H3)] / w(H1)). Covariate groups: LC, land cover; SP, survey context. M0, the model with sampling effort and random effects only."
-if (is.null(s3)) {
-  pending_tab(cap_s3)
-} else {
-  # One row per response x hypothesis, in the main-text response
-  # order. ER is constant within a response, so it is shown once.
-  resp_order <- c("Richness", "Shannon", "FRic", "FEve", "FDiv",
-                  "FDis")
-  s3$Response <- short_resp(s3$Response)
-  s3 <- s3[order(match(s3$Response, resp_order), s3$Hypothesis), ]
-  first <- !duplicated(s3$Response)
-  groups <- sub("^H[123]_?", "", s3[["Best model"]])
-  groups[s3$Hypothesis == "M0"] <- "--"
-  groups[groups == "" | groups == "none"] <- "None"
-  s3 <- data.frame(
-    Response = ifelse(first, s3$Response, ""),
-    Hypothesis = s3$Hypothesis,
-    Groups = gsub("_", ", ", groups),
-    dAICc = sprintf("%.2f", s3$dAICc),
-    Weight = ifelse(s3[["Summed weight"]] < 0.001, "<0.001",
-                    sprintf("%.3f", s3[["Summed weight"]])),
-    R2m = sprintf("%.3f", s3[["R2m (best)"]]),
-    ER = ifelse(
-      !first, "",
-      ifelse(s3$ER_intensity > 1000, ">1,000",
-             sprintf("%.2f", s3$ER_intensity))
-    )
-  )
-  if (!nrow(s3)) stop("Table S3 has no rows after formatting")
-  kable(
-    s3, "latex", booktabs = TRUE, longtable = TRUE, escape = FALSE,
-    row.names = FALSE, align = "lllrrrr",
-    linesep = group_gaps(cumsum(first)),
-    col.names = c("Response", "Hypothesis", "Best-model groups",
-                  "$\\Delta$AICc", "Summed weight", "$R^2_m$",
-                  "ER"),
-    caption = cap_s3
-  ) %>%
-    kable_styling(latex_options = c("repeat_header"), font_size = 7,
-                  repeat_header_method = "replace",
-                  repeat_header_text = "\textit{(continued)}")
-}
-```
-
-```{r S4sens}
-s4 <- read_app("recovery_years_sensitivity")
-cap_s4 <- "First and second baseline crossings (years since harvest, with 95\\% bootstrap intervals) by R$\\Delta$NBR bin from the estimation model and the three sensitivity approaches: the interaction model, the additive model without vegetation structure, and unconditional trajectories from each replicate's selected model. Intervals are from the replicates with that crossing."
-if (is.null(s4)) {
-  pending_tab(cap_s4)
-} else {
-  # Match Table secondCross: the FRic 40-60% second crossing sits at
-  # the end of the window in only 18 of 500 replicates, so it is
-  # blanked here rather than in the archived output.
-  drop_cross2 <- s4$Response == "Functional richness (FRic)" &
-    s4$Approach == "H2_LC_VS_SP (estimation)" &
-    s4[["RdNBR class"]] == "40-60"
-  stopifnot(sum(drop_cross2) == 1)
-  s4[["Second crossing"]][drop_cross2] <- "\u2014"
-  # Short response codes keep the table inside the margins.
-  s4$Response <- short_resp(s4$Response)
-  s4[["RdNBR class"]] <- gsub("-", "\u2013", s4[["RdNBR class"]])
-  names(s4)[names(s4) == "RdNBR class"] <- "RdNBR bin"
-  kable(
-    tidy_tab(s4), "latex", booktabs = TRUE, longtable = TRUE,
-    escape = FALSE, row.names = FALSE, caption = cap_s4
-  ) %>%
-    kable_styling(latex_options = c("repeat_header"), font_size = 7,
-                  repeat_header_method = "replace",
-                  repeat_header_text = "\\textit{(continued)}")
-}
-```
-
-```{r S5harvestArea}
-# Cumulative harvest area by RdNBR bin, from
-# 1_code/cjfm_revisions/harvest_area_by_rdnbr_bin.R (one row per
-# harvest area, Boreal and Foothills modelling rows).
-s5_file <- "../3_output/cjfm_revisions/v2/tables/harvest_area_by_rdnbr_bin.csv"
-cap_s5 <- "Number of harvest areas and their cumulative area by R$\\Delta$NBR bin (\\%). Each harvest area is counted once, in the bin of its R$\\Delta$NBR value. No harvest area had an R$\\Delta$NBR below 20\\%."
-if (!file.exists(s5_file)) {
-  pending_tab(cap_s5)
-} else {
-  s5 <- read.csv(s5_file, check.names = FALSE,
-                 stringsAsFactors = FALSE,
-                 fileEncoding = "UTF-8-BOM")[, 1:4]
-  s5$cumulative_area_ha <- formatC(s5$cumulative_area_ha,
-                                   format = "f", digits = 1,
-                                   big.mark = ",")
-  kable(
-    s5, "latex", booktabs = TRUE, row.names = FALSE,
-    align = "lrrr",
-    # Gap above the Total row only.
-    linesep = c(rep("", nrow(s5) - 2), "\\addlinespace"),
-    col.names = c("R$\\Delta$NBR bin (\\%)", "Harvest areas",
-                  "\\% of harvest areas", "Cumulative area (ha)"),
-    escape = FALSE, caption = cap_s5
-  ) %>%
-    kable_styling(latex_options = "hold_position", font_size = 8)
-}
-```
-
-\renewcommand{\thetable}{\arabic{table}}
-
-\renewcommand{\thefigure}{S\arabic{figure}}
-
-\setcounter{figure}{0}
-
-```{r S1figH3, results="asis", fig.cap="Recovery curves from the interaction model (H3) with all covariate groups, by R$\\Delta$NBR bin, with vegetation structure held at its mean. Layout and symbols as in Figures \\ref{fig:recovTax} and \\ref{fig:recovFunc}.", out.width="100%", fig.pos="H"}
-f <- find_fig("^recovery_curves_all_.*H3.*\\.png$")
-if (is.null(f)) {
-  cat("\\textit{Supplementary figure (interaction-model curves) pending the m3f pipeline run.}\n")
-} else {
-  knitr::include_graphics(f)
-}
-```
-
-```{r S2figTotal, results="asis", fig.cap="Recovery curves from the additive model without vegetation structure, by R$\\Delta$NBR bin. Layout and symbols as in Figures \\ref{fig:recovTax} and \\ref{fig:recovFunc}.", out.width="100%", fig.pos="H"}
-f <- find_fig("^recovery_curves_all_.*total.*\\.png$")
-if (is.null(f)) {
-  cat("\\textit{Supplementary figure (curves without vegetation structure) pending the m3f pipeline run.}\n")
-} else {
-  knitr::include_graphics(f)
-}
-```
-
-\renewcommand{\thefigure}{\arabic{figure}}
-
-\pagebreak
-

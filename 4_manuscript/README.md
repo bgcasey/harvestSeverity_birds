@@ -17,6 +17,15 @@ bird communities and their recovery over time.
 - `index.rmd` — front matter only (title, abstract, YAML/LaTeX config). **Not the
   full document.**
 - `manuscript.md` — the manuscript body (Introduction, Methods, etc.).
+- `supplementary.Rmd` — standalone supplementary file (Tables S1–S5,
+  Figs. S1–S2), rendered separately as `cjfr-2026-0265suppla.pdf`. The
+  main text cites these items as fixed text ("Table S1"), not `\@ref()`.
+- `library.bib` — only the references the manuscript cites (78). It
+  was trimmed from the full Zotero export, which is in git history. A
+  new Zotero export would bring back the full library. A new citation
+  needs its entry added here by hand.
+- `code/build_production_upload.R` — builds the CJFR production upload
+  folder (see below).
 - `code/figures_tables.R` — code chunks for tables/figures, pulled in via
   `knitr::read_chunk()`.
 - `_bookdown.yml` / `_output.yml` — build configuration.
@@ -55,6 +64,30 @@ Output is written to `manuscript/harvestSeverity_manuscript.pdf`.
 - `pandoc` (bundled with RStudio, or install separately). For non-RStudio R
   sessions on Windows, this folder's `.Rprofile` points `rmarkdown` at the
   bundled RStudio Pandoc when available.
+
+## Production upload folder (CJFR First Look)
+
+From `4_manuscript/`, with R 4.5.0:
+
+```bash
+Rscript code/build_production_upload.R
+```
+
+This renders the main text and the supplementary file. It writes
+`cjfm_submission/v3_production_upload/` with the LaTeX source (flat
+figure paths), `Figure1.pdf` … `Figure4.pdf`, and
+`cjfr-2026-0265suppla.pdf`. It then compiles the `.tex` inside that
+folder and stops if there are LaTeX errors. A clean compile shows the
+folder needs nothing outside itself.
+
+- Figure 1 is the 300 dpi map PNG wrapped pixel-for-pixel in a PDF.
+- Figures 3–4 and S1–S2 use the `*_outlined.pdf` versions of the
+  recovery curves. Their text was converted to vector outlines with
+  Ghostscript, because the original ggsave PDFs left Helvetica and
+  Symbol unembedded and the Δ in the legend was lost. The pipeline now
+  saves PDFs with `cairo_pdf`, which embeds fonts.
+- What was changed for each editorial request is recorded in
+  `cjfm_submission/v3_editorial_task_list.md`.
 
 ## Tracked-changes PDF (CJFR revision)
 

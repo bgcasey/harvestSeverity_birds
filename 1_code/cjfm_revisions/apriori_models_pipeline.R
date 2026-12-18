@@ -2693,7 +2693,12 @@ m3e_save_fig <- function(g, sub, stem, item, width, height,
   ggsave(files, g, width = width, height = height, dpi = 300)
   if (pdf) {
     pdf_file <- m3e_path(sub, stem, ".pdf", tag, date)
-    ggsave(pdf_file, g, width = width, height = height)
+    # cairo_pdf embeds fonts; the default pdf() device leaves
+    # Helvetica and Symbol unembedded, so the Delta in the legend
+    # title can be lost when the figure is converted.
+    ggsave(pdf_file, g, width = width, height = height,
+      device = cairo_pdf
+    )
     files <- c(files, pdf_file)
   }
   m3e_index <<- bind_rows(

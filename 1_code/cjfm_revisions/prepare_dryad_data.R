@@ -25,9 +25,15 @@
 #     grouped CV draw harvest areas from unique() in order of first
 #     appearance, so the same order and seeds give the same
 #     resamples and folds as the pipeline.
-#   - Site (SS) and harvest-area (HFI_ID) IDs are replaced with
-#     labels numbered by first appearance in that row order, so the
-#     labels carry no information about the original IDs.
+#   - Harvest-area IDs (HFI_ID, random GUIDs) are replaced with
+#     zero-padded labels numbered in the sorted order of the GUIDs.
+#     lme4 orders random-effect levels by sorting their labels, so
+#     the new labels give the same level order as the originals;
+#     for the poorly identified FRic and FEve fits, a different
+#     order sends the optimizer to a different solution. The rank
+#     of a random GUID carries no identifying information.
+#   - Site IDs (SS, not a model term) are replaced with labels
+#     numbered by first appearance in row order.
 #   - Scaled predictors (including lat) are exported unrounded as
 #     z-scores; no longitude or other coordinate is exported.
 #   - The private ID key and scaling constants go to 2_pipeline/,
@@ -130,15 +136,21 @@ stopifnot(!anyNA(scaling$center), !anyNA(scaling$scale))
 print(as.data.frame(scaling), digits = 6)
 
 # 4. Anonymize identifiers ----
-# Labels are numbered by first appearance in row order (not by
-# sorted original ID), so they reveal nothing about the original
-# IDs and keep the first-appearance order the bootstrap relies on.
-make_key <- function(x, prefix) {
-  ids <- unique(as.character(x))
-  setNames(paste0(prefix, "_", seq_along(ids)), ids)
+# Harvest labels follow the sorted GUIDs, so they sort (and so
+# enter lme4) in the original level order; zero-padding keeps that
+# true for the bootstrap's "<label>_bs<i>" relabels. Every GUID has
+# the same length, so those relabels sort the same way as before.
+# Site labels follow first appearance in row order.
+make_key <- function(ids, prefix) {
+  setNames(
+    sprintf("%s_%04d", prefix, seq_along(ids)),
+    ids
+  )
 }
-harvest_key <- make_key(data$HFI_ID, "harvest")
-site_key <- make_key(data$SS, "site")
+hfi_ids <- as.character(data$HFI_ID)
+stopifnot(length(unique(nchar(hfi_ids))) == 1)
+harvest_key <- make_key(sort(unique(hfi_ids)), "harvest")
+site_key <- make_key(unique(as.character(data$SS)), "site")
 
 # The source column `harvest` (y/n) becomes `harvested`, so the
 # anonymized harvest-area ID can take the name `harvest`.
@@ -164,10 +176,13 @@ stopifnot(
     n_distinct(paste(data$HFI_ID, data$survey_year)),
   identical(
     match(model_data$harvest, unique(model_data$harvest)),
-    match(
-      as.character(data$HFI_ID),
-      unique(as.character(data$HFI_ID))
-    )
+    match(hfi_ids, unique(hfi_ids))
+  ),
+  # Labels must sort in the same order as the original IDs, as
+  # factor levels do.
+  identical(
+    match(model_data$harvest, sort(unique(model_data$harvest))),
+    match(hfi_ids, levels(droplevels(data$HFI_ID)))
   ),
   !any(as.character(data$SS) %in% unlist(model_data)),
   all(model_data$harvested %in% c("y", "n"))
