@@ -6,7 +6,7 @@
 Code for the article of this title (Casey & Bayne, accepted in the
 *Canadian Journal of Forest Research*). The study asks whether
 relative change in the Normalized Burn Ratio (RΔNBR), a continuous
-Landsat measure of harvest intensity, explains how bird taxonomic
+Landsat measure of harvest intensity, can explain how bird taxonomic
 and functional diversity recover after harvest in the Boreal and
 Foothills Natural Regions of Alberta.
 
